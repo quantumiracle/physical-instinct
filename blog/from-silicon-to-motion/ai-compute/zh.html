@@ -1,0 +1,1258 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}.langsw{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:3;font:500 11.5px/1 var(--f-mono);color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:6px 9px;text-decoration:none}.langsw:hover{color:var(--ink);border-color:var(--ink-2)}
+</style>
+</head>
+<body>
+<title>AI 算力节点拆解</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: full-bleed 3D stage with a datasheet-style panel docked right; on phones the panel becomes a bottom sheet */
+:root{
+  --stage:#E3E8EB; --stage-hi:#F3F6F7;
+  --paper:#FAFBFB; --ink:#13202A; --ink-2:#536271; --rule:#D3DADF; --chip:#EDF1F3;
+  --copper:#A24E28; --on-copper:#FFFFFF; --grid:#C3CCD3;
+  --p-gpu:#3A4A58; --p-sram:#B87E00; --p-hbm:#0D877B; --p-cpu:#2A6CC0; --p-dram:#7A4DCE;
+  --p-opt:#C2307A; --p-elec:#CC5E1C; --p-cold:#2B7DDF; --p-hot:#D93F2E; --p-heat:#E07418;
+  --f-display:"Archivo","Noto Sans SC",system-ui,sans-serif;
+  --f-body:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage:#0D1317; --stage-hi:#18222A;
+    --paper:#11191F; --ink:#E3E9ED; --ink-2:#95A3AE; --rule:#26323B; --chip:#18222A;
+    --copper:#E38B5B; --on-copper:#1A0F09; --grid:#1D2932;
+    --p-gpu:#B9C6D0; --p-sram:#F2B630; --p-hbm:#2FC6B4; --p-cpu:#5E9EF2; --p-dram:#A887F5;
+    --p-opt:#F25FAA; --p-elec:#F08A45; --p-cold:#4C9BFF; --p-hot:#FF6B4E; --p-heat:#FF9A3D;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --stage:#0D1317; --stage-hi:#18222A;
+  --paper:#11191F; --ink:#E3E9ED; --ink-2:#95A3AE; --rule:#26323B; --chip:#18222A;
+  --copper:#E38B5B; --on-copper:#1A0F09; --grid:#1D2932;
+  --p-gpu:#B9C6D0; --p-sram:#F2B630; --p-hbm:#2FC6B4; --p-cpu:#5E9EF2; --p-dram:#A887F5;
+  --p-opt:#F25FAA; --p-elec:#F08A45; --p-cold:#4C9BFF; --p-hot:#FF6B4E; --p-heat:#FF9A3D;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--stage);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,420px)}
+
+/* ---------- stage ---------- */
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(120% 95% at 42% 38%,var(--stage-hi),var(--stage) 72%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#scene:active{cursor:grabbing}
+.brand{position:absolute;top:14px;left:max(16px,env(safe-area-inset-left,0px));pointer-events:none;display:grid;gap:3px;max-width:calc(100% - 32px)}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-body);letter-spacing:.02em}
+.brand p{margin:0;font:500 10.5px/1.4 var(--f-mono);letter-spacing:.1em;color:var(--ink-2);text-transform:uppercase}
+.hint{position:absolute;bottom:12px;left:max(16px,env(safe-area-inset-left,0px));margin:0;pointer-events:none;font:500 11.5px/1.4 var(--f-mono);color:var(--ink-2);transition:opacity .6s}
+.hint.gone{opacity:0}
+.hint .touch{display:none}
+@media (pointer:coarse){.hint .mouse{display:none}.hint .touch{display:inline}}
+.fallback{position:absolute;inset:auto max(16px,env(safe-area-inset-right,0px)) 50% max(16px,env(safe-area-inset-left,0px));transform:translateY(50%);margin:0;padding:14px 16px;border:1px solid var(--rule);background:var(--paper);font-size:14px;max-width:420px}
+
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .35s}
+.pin::before{content:"";position:absolute;left:-.5px;bottom:0;width:1px;height:16px;background:var(--ink-2);opacity:.7}
+.pin::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}
+.tag{position:absolute;left:0;bottom:16px;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:3px 7px 4px 6px;white-space:nowrap;font:500 11.5px/1.25 var(--f-mono);color:var(--ink);background:var(--paper);background:color-mix(in srgb,var(--paper) 90%,transparent);border:1px solid var(--rule);border-radius:3px;transition:background-color .3s,color .3s,border-color .3s}
+.tag i{align-self:center;width:8px;height:8px;flex:none;background:var(--pc)}
+.tag em{font:400 11px/1.25 var(--f-body);font-style:normal;color:var(--ink-2)}
+.pin.on .tag{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pin.on .tag em{color:var(--paper);opacity:.75}
+.pin.dim{opacity:.42}
+
+.finder{position:absolute;left:0;top:0;width:0;height:0;pointer-events:none;opacity:0;transition:opacity .45s}
+.finder.show{opacity:1}
+.finder span{position:absolute;width:14px;height:14px;border:0 solid var(--copper)}
+.finder span:nth-child(1){left:0;top:0;border-top-width:2px;border-left-width:2px}
+.finder span:nth-child(2){right:0;top:0;border-top-width:2px;border-right-width:2px}
+.finder span:nth-child(3){left:0;bottom:0;border-bottom-width:2px;border-left-width:2px}
+.finder span:nth-child(4){right:0;bottom:0;border-bottom-width:2px;border-right-width:2px}
+
+/* ---------- panel ---------- */
+.panel{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper);border-left:1px solid var(--rule)}
+.steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:14px 12px;padding-left:20px;padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent)}
+.steps::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 9px;border:1px solid var(--rule);border-radius:2px;background:transparent;color:var(--ink-2);font:500 12.5px/1 var(--f-body);cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.chip::before{content:"";width:7px;height:7px;background:var(--pc);flex:none}
+.chip .n{font:500 10.5px/1 var(--f-mono);opacity:.75}
+.chip:hover{border-color:var(--ink-2);color:var(--ink)}
+.chip[aria-current="step"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+.card{overflow-y:auto;overscroll-behavior:contain;padding-block:22px 26px;padding-left:24px;padding-right:max(22px,env(safe-area-inset-right,0px))}
+.card > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.card > *:nth-child(2){animation-delay:.03s}
+.card > *:nth-child(3){animation-delay:.06s}
+.card > *:nth-child(n+4){animation-delay:.09s}
+@keyframes rise{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:var(--ink-2);text-transform:uppercase}
+.eyebrow i{width:9px;height:9px;background:var(--pc)}
+.title{margin:0 0 16px;display:grid;gap:6px}
+.title .en{font-family:var(--f-display);font-weight:800;font-stretch:118%;font-size:clamp(27px,2.6vw,36px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+.title .zh{font:500 15px/1.4 var(--f-body);color:var(--ink-2)}
+.lede{margin:0 0 18px;font-size:15.5px;line-height:1.75;max-width:36em}
+.qa{margin:0 0 20px;display:grid;gap:14px}
+.qa dt{font:600 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--copper);margin:0 0 6px}
+.qa dd{margin:0;line-height:1.72}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 18px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)}
+.specs div{display:grid;align-content:start;gap:4px;min-width:0;padding:9px 10px 11px 0}
+.specs div + div{padding-left:10px;border-left:1px solid var(--rule)}
+.specs span{font-size:11.5px;line-height:1.3;color:var(--ink-2)}
+.specs b{font:500 13.5px/1.3 var(--f-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.note + .note{margin-top:8px}
+.note strong{color:var(--ink);font-weight:500}
+
+.legend{list-style:none;margin:0 0 18px;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1.5px solid var(--ink)}
+.legend button{width:100%;display:flex;align-items:baseline;gap:8px;padding:9px 6px 9px 0;border:0;border-bottom:1px solid var(--rule);background:none;text-align:left;cursor:pointer}
+.legend li:nth-child(odd) button{padding-right:12px}
+.legend i{align-self:center;width:8px;height:8px;flex:none;background:var(--pc)}
+.legend b{font:600 13px/1.3 var(--f-mono)}
+.legend span{font-size:12.5px;color:var(--ink-2)}
+.legend button:hover b{color:var(--copper)}
+
+.tiers{margin:0 0 16px;border-top:1.5px solid var(--ink)}
+.tiers .row{display:grid;grid-template-columns:52px repeat(3,minmax(0,1fr));gap:10px;align-items:start;padding:10px 0;border-bottom:1px solid var(--rule)}
+.tiers .head{padding:8px 0 6px}
+.tiers .head span{font-size:11.5px;line-height:1.35;color:var(--ink-2)}
+.tiers .head small{display:block;font:400 10.5px/1.3 var(--f-mono);opacity:.8}
+.tiers .name{display:flex;align-items:center;gap:6px;font:600 12.5px/1.2 var(--f-mono)}
+.tiers .name i{width:8px;height:8px;background:var(--pc)}
+.tiers .m{display:grid;gap:5px;min-width:0}
+.tiers .bar{height:6px;background:var(--chip);position:relative}
+.tiers .bar::after{content:"";position:absolute;inset:0 auto 0 0;width:var(--w);background:var(--pc)}
+.tiers .m b{font:500 11.5px/1.3 var(--f-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+.stages{list-style:none;margin:0 0 18px;padding:0;border-top:1.5px solid var(--ink)}
+.stages li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);transition:color .3s}
+.stages li span{font:600 12px/1.6 var(--f-mono)}
+.stages li.on{color:var(--ink)}
+.stages li.on span{color:var(--copper)}
+
+.controls{position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding-block:12px 14px;padding-left:20px;padding-right:max(16px,env(safe-area-inset-right,0px));border-top:1px solid var(--rule)}
+.progress{position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--copper);transform-origin:left center;transform:scaleX(0)}
+.btn{height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink-2)}
+.btn svg{width:14px;height:14px;flex:none}
+#prev{justify-self:start}
+#next{justify-self:end}
+#play{min-width:116px;background:var(--copper);border-color:var(--copper);color:var(--on-copper)}
+#play:hover{filter:brightness(1.07)}
+
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,50%) minmax(0,1fr)}
+  .panel{border-left:0;border-top:1px solid var(--rule)}
+  .steps{padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .card{padding-block:16px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .controls{padding-block:10px 12px;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .title{margin-bottom:12px}
+  .title .en{font-size:27px}
+  .lede{font-size:15px}
+  .brand{top:10px}
+  .brand h1{font-size:15px}
+  .brand p{font-size:9.5px}
+  .tag{font-size:10.5px;padding:2px 6px 3px 5px}
+  .tag em{font-size:10px}
+  .pin.dim{display:none}
+  .hint{bottom:8px;font-size:10.5px}
+  .btn{padding:0 12px}
+  #play{min-width:104px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card > *{animation:none}
+  .hint,.pin,.finder{transition:none}
+}
+</style>
+
+<div class="app">
+  <section class="stage" id="stage" aria-label="3D 场景">
+    <canvas id="scene" aria-label="可拖动旋转的 3D 模型：一个简化的 AI 计算节点"></canvas>
+    <div class="labels" id="labels" aria-hidden="true"></div>
+    <div class="finder" id="finder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+    <header class="brand">
+      <h1>AI 算力节点拆解</h1>
+      <p>GPU · SRAM · HBM · CPU · DRAM · Optics · Cooling</p>
+    </header>
+    <a class="langsw" id="langsw" href="./" hreflang="en" lang="en">English</a>
+<script>
+(() => {
+  const KEY = 'robot-atlas-lang', HERE = 'zh', OTHER = 'en';
+  let want = new URLSearchParams(location.search).get('lang');
+  if (want !== 'zh' && want !== 'en') { want = null; try { want = localStorage.getItem(KEY); } catch (e) {} }
+  const sw = document.getElementById('langsw');
+  if (want === OTHER) { location.replace(sw.getAttribute('href') + location.hash); return; }
+  sw.addEventListener('click', e => { try { localStorage.setItem(KEY, OTHER); } catch (_) {} e.preventDefault(); location.href = sw.getAttribute('href') + location.hash; });
+})();
+</script>
+    <p class="hint" id="hint"><span class="mouse">拖动旋转 · 滚轮缩放 · 右键平移 · 点部件跳转</span><span class="touch">单指旋转 · 双指缩放 · 点部件跳转</span></p>
+    <p class="fallback" id="fallback" hidden></p>
+  </section>
+
+  <aside class="panel">
+    <nav class="steps" id="steps" aria-label="讲解步骤"></nav>
+    <article class="card" id="card" aria-live="polite"></article>
+    <footer class="controls">
+      <div class="progress" id="progress"></div>
+      <button class="btn" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>上一步</button>
+      <button class="btn" id="play" type="button" aria-pressed="false"></button>
+      <button class="btn" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    </footer>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pad = n => String(n).padStart(2, '0');
+
+/* ================= 讲解内容 ================= */
+const STEPS = [
+  { id:'overview', chip:'总览', color:'--ink', group:'总览', en:'AI Compute Node', zh:'AI 计算节点', dur:10000,
+    lede:'这是一块简化的 AI 服务器主板。GPU 负责计算；数据按离 GPU 的远近，分三层存放；CPU 负责调度；光模块把这台机器接进集群；水冷把芯片发出的热量带走。',
+    legend:[['gpu','--p-gpu','GPU','计算'],['sram','--p-sram','SRAM','片上缓存'],['hbm','--p-hbm','HBM','GPU 显存'],['cpu','--p-cpu','CPU','调度'],['dram','--p-dram','DRAM','内存条'],['optical','--p-opt','光模块','联网'],['cooling','--p-cold','水冷','散热'],['journey','--copper','全流程','串起来看']],
+    notes:['拖动旋转，滚轮或双指缩放。点「下一步」逐个看，也可以直接点图里的部件。','图中尺寸是示意，不是真实比例。冷板暂时抬起（爆炸视图），方便看到下面的芯片。'] },
+  { id:'gpu', chip:'GPU', color:'--p-gpu', group:'计算', en:'GPU', zh:'图形处理器 · AI 加速器', dur:10000,
+    qa:[['是什么','一颗由上百个计算单元（SM）组成的芯片，每个 SM 里有专门做矩阵乘法的 Tensor Core。芯片表面闪烁的格子就是 SM。'],
+        ['负责什么','大模型训练和推理里几乎所有的乘加运算。'],
+        ['为什么重要','大模型的计算本质上是海量矩阵乘法。GPU 能让几万个运算同时进行，算力高低直接决定一次训练要几周还是几个月。']],
+    specs:[['计算单元','100+ 个 SM'],['低精度算力','数 PFLOPS'],['单颗功耗','700–1400 W']] },
+  { id:'sram', chip:'SRAM', color:'--p-sram', group:'存储 · 第 1 层', en:'SRAM', zh:'片上缓存（寄存器 · L1 · L2 Cache）', dur:10000,
+    qa:[['是什么','直接做在 GPU 芯片里的存储。每个 bit 用 6 个晶体管锁存，不需要刷新。图中金色的小块就是：每个 SM 自带一小块，中间横着的长条是共享的 L2 Cache。'],
+        ['负责什么','存放计算单元马上要用的数据，比如矩阵切出来的一小块（tile）。'],
+        ['为什么重要','它最快，但很占芯片面积，所以总共只有几十到一两百 MB。很多算子优化（比如 FlashAttention）的思路，就是让数据在 SRAM 里多用几次，少回 HBM 去取。']],
+    specs:[['容量','几十–上百 MB'],['带宽','数十 TB/s'],['延迟','1–150 ns']] },
+  { id:'hbm', chip:'HBM', color:'--p-hbm', group:'存储 · 第 2 层', en:'HBM', zh:'高带宽内存 High Bandwidth Memory', dur:11000,
+    qa:[['是什么','把 8–12 层 DRAM 芯片竖着叠起来，用硅通孔（TSV）上下打通，再和 GPU 一起放在硅中介层（interposer）上。图中把每一堆的各层拉开了。'],
+        ['负责什么','存放模型权重、KV cache 和中间激活，相当于 GPU 的主内存。'],
+        ['为什么重要','每堆 HBM 有 1024 根数据线，几堆加起来每秒能传几 TB。大模型每生成一个 token 都要把权重读一遍，速度常常卡在 HBM 带宽上，这就是常说的「内存墙」。']],
+    specs:[['容量','80–288 GB'],['带宽','3–8 TB/s'],['延迟','数百 ns']],
+    notes:['HBM 的产能也是 AI 芯片供应的主要瓶颈之一。'] },
+  { id:'cpu', chip:'CPU', color:'--p-cpu', group:'调度', en:'CPU', zh:'中央处理器', dur:10000,
+    qa:[['是什么','通用处理器。核心数从几十到一百多个，远少于 GPU，但每个核心都擅长复杂的逻辑和分支判断。'],
+        ['负责什么','运行操作系统和训练框架：读取数据、做预处理、把计算任务排队发给 GPU，并处理网络和硬盘 I/O。'],
+        ['为什么重要','它是节点里的调度员。CPU 喂数据跟不上，昂贵的 GPU 就只能空等。常见搭配是 1 颗 CPU 带 2–4 颗 GPU。']],
+    specs:[['核心数','几十–100+'],['连 GPU','PCIe 5.0 / NVLink-C2C'],['单向带宽','64–450 GB/s']] },
+  { id:'dram', chip:'DRAM', color:'--p-dram', group:'存储 · 第 3 层', en:'DRAM', zh:'内存条 · DDR5', dur:10000,
+    qa:[['是什么','插在 CPU 旁边的内存条。每个 bit 用一个电容存储，需要不停刷新。'],
+        ['负责什么','CPU 的工作内存：放数据集、预处理结果和 checkpoint 缓冲；HBM 装不下时，也能临时存放 GPU 的数据（offload）。'],
+        ['为什么重要','容量大、单价低，一台服务器能装 1–2 TB 甚至更多。但它离 GPU 远，数据要经过 CPU 和 PCIe 才到得了 GPU，速度比 HBM 慢一个数量级以上。']],
+    specs:[['容量','0.5–2 TB+'],['CPU 侧带宽','300–600 GB/s'],['CPU 侧延迟','约 100 ns']] },
+  { id:'hierarchy', chip:'存储层级', color:'--p-hbm', group:'存储 · 取舍', en:'Memory Hierarchy', zh:'存储层级：快、大、便宜，只能选两个', dur:12000,
+    lede:'数据从 DRAM 搬进 HBM，再分块读进 SRAM 给计算单元用。越靠近计算核心，越快、越小、越贵；越远，越大、越便宜、越慢。图中粒子流动的快慢和疏密代表带宽。',
+    tiers:true,
+    notes:['带宽和延迟按 GPU 的视角算：DRAM 里的数据要经过 CPU 和 PCIe / NVLink-C2C 才能到 GPU。条形是对数刻度，数值是常见量级，各代产品差别很大。','所以写高性能程序，核心就是<strong>让数据尽量待在离计算近的地方</strong>。'] },
+  { id:'optical', chip:'光模块', color:'--p-opt', group:'互联', en:'Optical Transceiver', zh:'光模块', dur:11000,
+    qa:[['是什么','插在网卡或交换机端口上的小模块，里面有 DSP 芯片、激光器和光电探测器（photodiode）。图中把外壳调成了透明。'],
+        ['负责什么','发送时把电信号调制成光脉冲射进光纤，接收时再把光变回电信号。'],
+        ['为什么重要','训练大模型要几千到几万颗 GPU 一起算，彼此要不停交换梯度。高速铜缆只能传几米，光纤能传几百米到几公里。一个万卡集群要用上万只光模块，单只速率已到 800G 和 1.6T。']],
+    specs:[['速率','400G–1.6T'],['功耗','约 10–30 W/只'],['距离','100 m–2 km']],
+    notes:['趋势是把光引擎直接封装到交换芯片或 GPU 旁边（CPO，共封装光学），省掉一段电信号路径，进一步省电。'] },
+  { id:'cooling', chip:'水冷', color:'--p-cold', group:'散热', en:'Liquid Cooling', zh:'水冷 · 冷板 Cold Plate', dur:11000,
+    qa:[['是什么','一块紧贴芯片的铜冷板，内部有细密的微通道。冷却液从一端流入，吸热后从另一端流出，回到机柜外的 CDU（冷却液分配单元）把热量交换出去。'],
+        ['负责什么','带走 GPU 每颗 700–1400 W 的发热，让芯片保持在安全温度、跑满频率。'],
+        ['为什么重要','一个满配 AI 机柜可达 100 kW 以上，风冷一般只能应付三四十 kW。同样体积的水，能吸收的热量约是空气的 3500 倍。']],
+    specs:[['进液温度','约 25–40 °C'],['流经温升','约 10 °C'],['单柜功率','100+ kW']],
+    notes:['冷板已经压到芯片上。管里的颜色代表冷却液温度：蓝色是冷液，流过芯片后变红。'] },
+  { id:'journey', chip:'全流程', color:'--copper', group:'串起来', en:'End to End', zh:'一份数据在节点里走一圈', dur:19000,
+    lede:'把所有部件串起来：跟着发光的小球，看一次请求怎样穿过整个节点。',
+    stages:['光纤送来数据，光模块把光变成电','网卡交给 CPU 预处理，暂存在 DRAM','数据经 PCIe / NVLink 搬进 HBM','分块读进 SRAM，Tensor Core 做矩阵乘','结果变回光信号，发给其他节点'],
+    notes:['整个过程中，冷却液一直在把热量带走。'] },
+];
+const TIERS = [
+  { name:'SRAM', c:'--p-sram', cap:['几十–上百 MB',0.1], bw:['数十 TB/s',30],   lat:['1–150 ns',20] },
+  { name:'HBM',  c:'--p-hbm',  cap:['80–288 GB',150],   bw:['3–8 TB/s',5],     lat:['数百 ns',400] },
+  { name:'DRAM', c:'--p-dram', cap:['0.5–2 TB',1000],   bw:['0.06–0.45 TB/s',0.15], lat:['微秒级',2000] },
+];
+const TIER_SCALE = { cap:[-1.5,3.2], bw:[-1.2,1.6], lat:[0,3.5] }; // log10 范围：GB / TB/s / ns
+const barW = (k, v) => { const [lo, hi] = TIER_SCALE[k]; return Math.max(3, Math.min(100, (Math.log10(v) - lo) / (hi - lo) * 100)).toFixed(1) + '%'; };
+
+/* ================= 面板 UI ================= */
+const stepsNav = $('#steps'), card = $('#card'), btnPlay = $('#play'), progress = $('#progress');
+let cur = 0, playing = false, stepStart = performance.now(), scene3d = null;
+
+stepsNav.innerHTML = STEPS.map((s, i) =>
+  `<button type="button" class="chip" id="chip-${s.id}" data-i="${i}" style="--pc:var(${s.color})"><span class="n">${pad(i + 1)}</span>${s.chip}</button>`).join('');
+
+function tiersHTML() {
+  const head = `<div class="row head"><span></span><span>容量<small>GB · 越大越能装</small></span><span>带宽<small>TB/s · 越高越快</small></span><span>延迟<small>ns · 越低越快</small></span></div>`;
+  const rows = TIERS.map(t => `<div class="row" style="--pc:var(${t.c})"><span class="name"><i></i>${t.name}</span>` +
+    ['cap', 'bw', 'lat'].map(k => `<div class="m"><div class="bar" style="--w:${barW(k, t[k][1])}"></div><b>${t[k][0]}</b></div>`).join('') + `</div>`).join('');
+  return `<div class="tiers" role="table" aria-label="三层存储对比">${head}${rows}</div>`;
+}
+
+function renderCard(i) {
+  const s = STEPS[i];
+  let h = `<p class="eyebrow" style="--pc:var(${s.color})"><i></i>${pad(i + 1)} / ${pad(STEPS.length)} · ${s.group}</p>
+    <h2 class="title"><span class="en">${s.en}</span><span class="zh">${s.zh}</span></h2>`;
+  if (s.lede) h += `<p class="lede">${s.lede}</p>`;
+  if (s.qa) h += `<dl class="qa">${s.qa.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  if (s.legend) h += `<ul class="legend">${s.legend.map(([id, c, n, r]) => `<li><button type="button" data-go="${id}" style="--pc:var(${c})"><i></i><b>${n}</b><span>${r}</span></button></li>`).join('')}</ul>`;
+  if (s.tiers) h += tiersHTML();
+  if (s.stages) h += `<ol class="stages" id="stages">${s.stages.map((t, k) => `<li data-k="${k}"><span>${k + 1}</span><div>${t}</div></li>`).join('')}</ol>`;
+  if (s.specs) h += `<div class="specs">${s.specs.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+  if (s.notes) h += s.notes.map(n => `<p class="note">${n}</p>`).join('');
+  card.innerHTML = h;
+  card.scrollTop = 0;
+}
+
+function goTo(i, instant) {
+  cur = (i + STEPS.length) % STEPS.length;
+  renderCard(cur);
+  stepsNav.querySelectorAll('.chip').forEach((c, k) => { if (k === cur) c.setAttribute('aria-current', 'step'); else c.removeAttribute('aria-current'); });
+  const chip = stepsNav.children[cur];
+  stepsNav.scrollTo({ left: chip.offsetLeft - (stepsNav.clientWidth - chip.offsetWidth) / 2, behavior: instant || reduceMotion ? 'auto' : 'smooth' });
+  stepStart = performance.now();
+  if (scene3d) scene3d.setStep(STEPS[cur].id, instant);
+}
+const goToId = id => { const k = STEPS.findIndex(s => s.id === id); if (k >= 0) goTo(k); };
+
+function setPlaying(on) {
+  playing = on;
+  stepStart = performance.now();
+  btnPlay.setAttribute('aria-pressed', String(on));
+  btnPlay.innerHTML = on
+    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>暂停'
+    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>自动播放';
+  if (!on) progress.style.transform = 'scaleX(0)';
+}
+
+stepsNav.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) goTo(+b.dataset.i); });
+card.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goToId(b.dataset.go); });
+$('#prev').addEventListener('click', () => goTo(cur - 1));
+$('#next').addEventListener('click', () => goTo(cur + 1));
+btnPlay.addEventListener('click', () => setPlaying(!playing));
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight') { goTo(cur + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { goTo(cur - 1); e.preventDefault(); }
+  else if (e.key === ' ' && e.target === document.body) { setPlaying(!playing); e.preventDefault(); }
+});
+
+(function uiTick(now) {
+  if (playing) {
+    const p = (now - stepStart) / STEPS[cur].dur;
+    progress.style.transform = `scaleX(${Math.min(1, p).toFixed(4)})`;
+    if (p >= 1) goTo(cur + 1);
+  }
+  requestAnimationFrame(uiTick);
+})(performance.now());
+
+const ui = {
+  goToId,
+  journeyStage(k) {
+    const list = document.getElementById('stages');
+    if (list) list.querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', j === k));
+  },
+  setJourneyDuration(ms) { STEPS.find(s => s.id === 'journey').dur = ms; },
+};
+
+setPlaying(false);
+const startId = (location.hash || '').slice(1);
+const startIdx = Math.max(0, STEPS.findIndex(s => s.id === startId));
+try {
+  scene3d = initScene(ui);
+} catch (err) {
+  console.warn(err);
+  const fb = $('#fallback');
+  fb.textContent = '3D 场景没能加载（需要 WebGL，并能访问 cdn.jsdelivr.net）。右侧的文字讲解仍然可以正常阅读。';
+  fb.hidden = false;
+  $('#hint').hidden = true;
+}
+goTo(startIdx, true);
+
+/* ================= 3D 场景 ================= */
+function initScene(ui) {
+  const T = window.THREE;
+  if (!T || !T.OrbitControls) throw new Error('three.js 没有加载');
+  T.ColorManagement.legacyMode = false;
+
+  const stageEl = $('#stage'), canvas = $('#scene'), labelsEl = $('#labels'), finderEl = $('#finder');
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.0;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(36, 1, 0.1, 400);
+  camera.position.set(14, 15, 19);
+  const controls = new T.OrbitControls(camera, canvas);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.08;
+  controls.minDistance = 2;
+  controls.maxDistance = 75;
+  controls.maxPolarAngle = Math.PI * 0.49;
+  controls.rotateSpeed = 0.8;
+  controls.zoomSpeed = 0.9;
+  controls.autoRotateSpeed = 0.45;
+  controls.target.set(-0.8, 0.4, -1.8);
+
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smooth = t => t * t * (3 - 2 * t);
+
+  /* ---- 布局常量（单位约等于厘米） ---- */
+  const gx = -4.6, gz = 0.8;          // GPU 封装中心
+  const cx = 4.0, cz = 0.8;           // CPU 中心
+  const nx = -0.6, nz = -4.4;         // 网卡
+  const MODS = [-1.6, 0.4];           // 两只光模块的 x
+  const MX = -11.3, MZS = -6.0, MZR = -4.6; // 冷却液分液器：供液 / 回液
+  const PLATE_DOWN = 0.68, PLATE_UP = 3.3, PLATE_AWAY = 8.6;
+  const DIMM_X = [7.3, 7.95, 8.6, 9.25];
+  const SW = { x: -0.6, y: 0.3, z: -25, w: 9, h: 1.1, d: 4 };
+  const PORT_X = i => SW.x - 3.15 + i * 0.9;
+  const Y = 0.04;                     // 板上走线粒子高度
+  const HBM_POS = [];
+  for (const side of [-1, 1]) for (const dz of [-1.12, 0, 1.12]) HBM_POS.push([gx + side * 1.845, gz + dz, side]);
+
+  // 主板走线（x, z），同时用于贴图和数据流路径
+  const TR = {
+    dram: [...Array(8)].map((_, k) => { const z = cz - 1.4 + k * 0.4; return [[9.6, z], [6.3, z]]; }),
+    cpugpu: [...Array(6)].map((_, k) => { const z = cz - 1.0 + k * 0.4; return [[1.7, z], [-0.9, z]]; }),
+    gpunic: [...Array(4)].map((_, k) => { const x = gx + 0.8 + k * 0.4, zt = nz - 0.45 + k * 0.3, dx = (nx - 0.85) - x; return [[x, gz - 3.1], [x, zt + dx], [nx - 0.85, zt]]; }),
+    nicopt: [[-1.2, -1.75], [-0.95, -1.45], [-0.25, 0.25], [0.0, 0.55]].map(([xs, x]) => [[xs, nz - 0.65], [x, nz - 1.05], [x, -6.0]]),
+    niccpu: [0, 1].map(k => { const z0 = nz - 0.1 + k * 0.3, tx = 2.6 + k * 0.3; return [[nx + 0.85, z0], [tx - 0.4, z0], [tx, z0 + 0.4], [tx, cz - 2.3]]; }),
+  };
+
+  /* ---- 环境光照 ---- */
+  (function buildEnv() {
+    const env = new T.Scene();
+    const geo = new T.SphereGeometry(50, 32, 16);
+    const pos = geo.attributes.position, cols = [];
+    const top = new T.Color('#ffffff'), mid = new T.Color('#8f9ba6'), bot = new T.Color('#2a3037'), c = new T.Color();
+    for (let i = 0; i < pos.count; i++) {
+      const y = pos.getY(i) / 50;
+      if (y > 0) c.copy(mid).lerp(top, y); else c.copy(mid).lerp(bot, -y);
+      cols.push(c.r, c.g, c.b);
+    }
+    geo.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+    env.add(new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+    const soft = (w, h, x, y, z, k) => {
+      const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
+    };
+    soft(40, 14, 0, 42, 0, 3.2); soft(22, 22, 40, 16, 22, 1.8); soft(20, 20, -40, 12, -14, 1.1);
+    const pm = new T.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(env, 0.02).texture;
+    pm.dispose();
+  })();
+  scene.add(new T.HemisphereLight(0xffffff, 0x3a4450, 0.45));
+  const sun = new T.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(9, 20, 12);
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -18, right: 18, top: 18, bottom: -18, near: 1, far: 70 });
+  sun.shadow.bias = -0.0004;
+  sun.shadow.normalBias = 0.02;
+  scene.add(sun);
+
+  /* ---- 材质与淡化系统 ---- */
+  const parts = {};
+  const P = n => parts[n] || (parts[n] = { mats: [], dim: 0, glow: 0, dirty: true, glowCol: new T.Color() });
+  function M(p, o) {
+    const m = new T.MeshStandardMaterial(Object.assign({ roughness: 0.6, metalness: 0 }, o));
+    m.userData.base = m.color.clone();
+    m.userData.emi = m.emissive.clone();
+    m.userData.emiI = m.emissiveIntensity;
+    P(p).mats.push(m);
+    return m;
+  }
+  const pick = [];
+  function mesh(geo, mat, x, y, z, parent, step) {
+    const m = new T.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = m.receiveShadow = true;
+    (parent || scene).add(m);
+    if (step) { m.userData.step = step; pick.push(m); }
+    return m;
+  }
+  const Bx = (w, h, d) => new T.BoxGeometry(w, h, d);
+  const mtx = new T.Matrix4();
+
+  /* ---- 主板 ---- */
+  function makeBoardTexture() {
+    const W = 2048, H = 1280, c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    const X = x => (x + 12) / 24 * W, Z = z => (z + 7.5) / 15 * H, S = v => v / 24 * W;
+    g.fillStyle = '#1b3f32'; g.fillRect(0, 0, W, H);
+    for (let i = 0; i < 16000; i++) { g.fillStyle = `rgba(${Math.random() < 0.5 ? '255,255,255' : '0,0,0'},${Math.random() * 0.04})`; g.fillRect(Math.random() * W, Math.random() * H, 2, 2); }
+    g.strokeStyle = 'rgba(255,255,255,.03)'; g.lineWidth = 1;
+    for (let x = -H; x < W; x += 16) { g.beginPath(); g.moveTo(x, 0); g.lineTo(x + H, H); g.stroke(); }
+    g.lineCap = 'round'; g.lineJoin = 'round'; g.strokeStyle = '#b27b45';
+    const draw = (pts, w) => { g.lineWidth = S(w); g.beginPath(); pts.forEach(([x, z], k) => k ? g.lineTo(X(x), Z(z)) : g.moveTo(X(x), Z(z))); g.stroke(); };
+    Object.values(TR).forEach(list => list.forEach(p => draw(p, 0.07)));
+    // 过孔
+    g.fillStyle = '#b8874f';
+    for (let i = 0; i < 160; i++) {
+      const x = -11 + Math.random() * 22, z = -7 + Math.random() * 14;
+      if (Math.abs(x - gx) < 4.2 && Math.abs(z - gz) < 3.6) continue;
+      if (Math.abs(x - cx) < 2.6 && Math.abs(z - cz) < 2.6) continue;
+      g.beginPath(); g.arc(X(x), Z(z), S(0.05), 0, 7); g.fill();
+    }
+    // 丝印
+    g.strokeStyle = 'rgba(226,236,230,.58)'; g.fillStyle = 'rgba(226,236,230,.72)'; g.lineWidth = 3;
+    const rect = (x, z, w, d) => g.strokeRect(X(x - w / 2), Z(z - d / 2), S(w), S(d));
+    rect(gx, gz, 7.9, 6.7); rect(cx, cz, 5.0, 5.0); rect(nx, nz, 2.0, 2.0);
+    DIMM_X.forEach(x => rect(x, cz, 0.46, 7.0)); MODS.forEach(m => rect(m, -6.8, 1.2, 1.5));
+    g.font = `500 ${S(0.26)}px ui-monospace, Menlo, monospace`; g.textBaseline = 'bottom';
+    const txt = (s, x, z) => g.fillText(s, X(x), Z(z));
+    txt('U1  GPU', gx - 3.9, gz - 3.42); txt('U2  CPU', cx - 2.45, cz - 2.58); txt('U3  NIC', nx - 0.95, nz - 1.05);
+    txt('DIMM A1–A4', DIMM_X[0] - 0.25, cz - 3.58); txt('J1', MODS[0] - 0.95, -6.0); txt('J2', MODS[1] + 0.65, -6.0);
+    txt('AI-NODE · REV B', 6.4, 7.05);
+    [[-11.3, -6.8], [11.3, -6.8], [-11.3, 6.8], [11.3, 6.8]].forEach(([x, z]) => {
+      g.fillStyle = '#c9a46a'; g.beginPath(); g.arc(X(x), Z(z), S(0.32), 0, 7); g.fill();
+      g.fillStyle = '#0b0f0d'; g.beginPath(); g.arc(X(x), Z(z), S(0.18), 0, 7); g.fill();
+    });
+    const t = new T.CanvasTexture(c);
+    t.encoding = T.sRGBEncoding;
+    t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    return t;
+  }
+  const boardTop = M('board', { color: '#ffffff', map: makeBoardTexture(), roughness: 0.74, metalness: 0.05 });
+  boardTop.userData.noDim = true;
+  const boardEdge = M('board', { color: '#163528', roughness: 0.8 });
+  const board = new T.Mesh(Bx(24, 0.24, 15), [boardEdge, boardEdge, boardTop, boardEdge, boardEdge, boardEdge]);
+  board.position.y = -0.12; board.receiveShadow = board.castShadow = true;
+  scene.add(board);
+  const veilMat = new T.MeshBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false });
+  const veil = new T.Mesh(new T.PlaneGeometry(24, 15), veilMat);
+  veil.rotation.x = -Math.PI / 2; veil.position.y = 0.004; veil.renderOrder = 1;
+  scene.add(veil);
+
+  const floorMat = new T.ShadowMaterial({ opacity: 0.16 });
+  const floor = new T.Mesh(new T.PlaneGeometry(200, 200), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.25; floor.receiveShadow = true;
+  scene.add(floor);
+  // 地面网格（向外渐隐）
+  const gridMat = new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
+  (function buildGrid() {
+    const pos = [], col = [], R = 40, step = 2, seg = 1;
+    const a = (x, z) => { const r = Math.hypot(x, z); return 1 - smooth(Math.min(1, Math.max(0, (r - 12) / 26))); };
+    for (let k = -R; k <= R; k += step) {
+      for (let s = -R; s < R; s += seg) {
+        pos.push(k, -0.248, s, k, -0.248, s + seg); col.push(1, 1, 1, a(k, s), 1, 1, 1, a(k, s + seg));
+        pos.push(s, -0.248, k, s + seg, -0.248, k); col.push(1, 1, 1, a(s, k), 1, 1, 1, a(s + seg, k));
+      }
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 4));
+    scene.add(new T.LineSegments(g, gridMat));
+  })();
+
+  /* ---- GPU 封装：基板、中介层、裸片、SRAM、HBM ---- */
+  const gpuG = new T.Group(); scene.add(gpuG);
+  mesh(Bx(7.4, 0.2, 6.2), M('substrate', { color: '#2b3a3a', roughness: 0.7 }), gx, 0.1, gz, gpuG, 'gpu');
+  const caps = new T.InstancedMesh(Bx(0.14, 0.07, 0.08), M('substrate', { color: '#b8925f', roughness: 0.45, metalness: 0.3 }), 56);
+  { let i = 0;
+    for (let k = 0; k < 14; k++) { const x = gx - 3.2 + k * 0.49; for (const s of [-1, 1]) { mtx.makeTranslation(x, 0.235, gz + s * 2.65); caps.setMatrixAt(i++, mtx); } }
+    for (let k = 0; k < 14; k++) { const z = gz - 2.3 + k * 0.35; for (const s of [-1, 1]) { mtx.makeTranslation(gx + s * 3.3, 0.235, z); caps.setMatrixAt(i++, mtx); } } }
+  gpuG.add(caps);
+  mesh(Bx(5.8, 0.08, 4.4), M('interposer', { color: '#7f8b9c', roughness: 0.3, metalness: 0.6 }), gx, 0.24, gz, gpuG, 'hbm');
+  const die = mesh(Bx(2.5, 0.4, 3.3), M('gpu', { color: '#1a212c', roughness: 0.32, metalness: 0.35 }), gx, 0.48, gz, gpuG, 'gpu');
+
+  const SMs = [];
+  for (const sgn of [-1, 1]) for (let r = 0; r < 3; r++) for (let c = 0; c < 6; c++) SMs.push([gx - 0.95 + c * 0.38, gz + sgn * (0.455 + r * 0.41), sgn]);
+  const coreMat = M('gpucore', { color: '#ffffff', roughness: 0.45, metalness: 0.2 });
+  coreMat.userData.noDim = true;
+  const coreIM = new T.InstancedMesh(Bx(0.32, 0.022, 0.24), coreMat, SMs.length);
+  const sramMat = M('sram', { color: '#c99a2e', roughness: 0.35, metalness: 0.5 });
+  const sramIM = new T.InstancedMesh(Bx(0.32, 0.026, 0.08), sramMat, SMs.length);
+  const coreBase = new T.Color('#3a4757'), coreHot = new T.Color('#a8ecff'), coreAct = new Float32Array(SMs.length);
+  SMs.forEach(([x, z, s], i) => {
+    mtx.makeTranslation(x, 0.691, z + s * 0.05); coreIM.setMatrixAt(i, mtx);
+    mtx.makeTranslation(x, 0.693, z - s * 0.13); sramIM.setMatrixAt(i, mtx);
+    coreIM.setColorAt(i, coreBase);
+  });
+  coreIM.userData.step = 'gpu'; sramIM.userData.step = 'sram';
+  gpuG.add(coreIM, sramIM); pick.push(coreIM, sramIM);
+  mesh(Bx(2.3, 0.026, 0.3), sramMat, gx, 0.693, gz, gpuG, 'sram');
+
+  const hbmG = new T.Group(); gpuG.add(hbmG);
+  const hbmBase = M('hbm', { color: '#4a5361', roughness: 0.4, metalness: 0.4 });
+  const hbmA = M('hbm', { color: '#222932', roughness: 0.35, metalness: 0.3 });
+  const hbmB = M('hbm', { color: '#2d3541', roughness: 0.35, metalness: 0.3 });
+  const tsvMat = M('tsv', { color: '#d6aa4c', roughness: 0.3, metalness: 0.8 });
+  const tsvGeo = new T.CylinderGeometry(0.028, 0.028, 1, 8);
+  const stacks = HBM_POS.map(([sx, sz, side]) => {
+    const layers = [mesh(Bx(0.95, 0.06, 1.0), hbmBase, sx, 0.31, sz, hbmG, 'hbm')];
+    for (let i = 0; i < 8; i++) layers.push(mesh(Bx(0.95, 0.036, 1.0), i % 2 ? hbmB : hbmA, sx, 0, sz, hbmG, 'hbm'));
+    const tsvs = [[-0.24, -0.26], [0.24, -0.26], [-0.24, 0.26], [0.24, 0.26]].map(([dx, dz]) => {
+      const m = mesh(tsvGeo, tsvMat, sx + dx, 0, sz + dz, hbmG); m.castShadow = false; return m;
+    });
+    return { sx, sz, side, layers, tsvs, top: 0.676 };
+  });
+  function layoutHBM(e) {
+    const gap = 0.006 + e * 0.075;
+    stacks.forEach(s => {
+      let y = 0.34;
+      for (let i = 1; i < 9; i++) { y += gap; s.layers[i].position.y = y + 0.018; y += 0.036; }
+      s.top = y;
+      const h = y - 0.34;
+      s.tsvs.forEach(t => { t.scale.y = h; t.position.y = 0.34 + h / 2; });
+    });
+  }
+  layoutHBM(0);
+
+  /* ---- CPU ---- */
+  const cpuG = new T.Group(); scene.add(cpuG);
+  mesh(Bx(4.6, 0.1, 4.6), M('cpu', { color: '#1b2128', roughness: 0.6, metalness: 0.3 }), cx, 0.05, cz, cpuG, 'cpu');
+  mesh(Bx(3.9, 0.16, 3.9), M('cpu', { color: '#2b3a3a', roughness: 0.7 }), cx, 0.18, cz, cpuG, 'cpu');
+  mesh(Bx(3.2, 0.24, 3.2), M('cpu', { color: '#aab2bb', roughness: 0.3, metalness: 1 }), cx, 0.38, cz, cpuG, 'cpu');
+  const engraveMat = new T.MeshBasicMaterial({ map: (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d');
+    g.fillStyle = 'rgba(38,44,52,.55)';
+    g.font = '700 132px ui-sans-serif, system-ui, sans-serif'; g.textAlign = 'center'; g.fillText('CPU', 256, 250);
+    g.font = '500 30px ui-monospace, Menlo, monospace'; g.fillText('64C · DDR5 ×12 · PCIe 5.0', 256, 320);
+    g.beginPath(); g.moveTo(28, 28); g.lineTo(78, 28); g.lineTo(28, 78); g.fill();
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
+  })(), transparent: true, depthWrite: false });
+  const engrave = new T.Mesh(new T.PlaneGeometry(3.0, 3.0), engraveMat);
+  engrave.rotation.x = -Math.PI / 2; engrave.position.set(cx, 0.502, cz);
+  cpuG.add(engrave);
+
+  /* ---- DRAM 内存条 ---- */
+  const dramG = new T.Group(); scene.add(dramG);
+  const slotMat = M('dram', { color: '#15191e', roughness: 0.7 });
+  const stickMat = M('dram', { color: '#1f4a3a', roughness: 0.6 });
+  const latchMat = M('dram', { color: '#d9dde1', roughness: 0.6 });
+  DIMM_X.forEach(x => {
+    mesh(Bx(0.34, 0.28, 6.8), slotMat, x, 0.14, cz, dramG, 'dram');
+    mesh(Bx(0.07, 1.5, 6.2), stickMat, x, 1.03, cz, dramG, 'dram');
+    for (const s of [-1, 1]) mesh(Bx(0.3, 0.5, 0.16), latchMat, x, 0.3, cz + s * 3.42, dramG, 'dram');
+  });
+  const chips = new T.InstancedMesh(Bx(0.05, 0.42, 0.62), M('dram', { color: '#18191c', roughness: 0.45, metalness: 0.2 }), DIMM_X.length * 16);
+  { let i = 0; DIMM_X.forEach(x => [-1, 1].forEach(sd => { for (let k = 0; k < 8; k++) { mtx.makeTranslation(x + sd * 0.06, 1.08, cz - 2.7 + k * 0.77); chips.setMatrixAt(i++, mtx); } })); }
+  chips.castShadow = true; chips.userData.step = 'dram'; dramG.add(chips); pick.push(chips);
+
+  /* ---- 网卡 & 光模块 ---- */
+  const nicG = new T.Group(); scene.add(nicG);
+  mesh(Bx(1.7, 0.08, 1.7), M('nic', { color: '#2b3a3a', roughness: 0.7 }), nx, 0.04, nz, nicG, 'optical');
+  mesh(Bx(1.2, 0.1, 1.2), M('nic', { color: '#20262e', roughness: 0.35, metalness: 0.35 }), nx, 0.13, nz, nicG, 'optical');
+
+  const optG = new T.Group(); scene.add(optG);
+  const shellMat = M('optical', { color: '#9aa4ae', roughness: 0.35, metalness: 0.85, transparent: true });
+  const tabMat = M('optical', { color: '#c2307a', roughness: 0.6 });
+  const inPcb = M('optical', { color: '#1f4a3a', roughness: 0.6 });
+  const dspMat = M('optical', { color: '#20262e', roughness: 0.35, metalness: 0.35 });
+  const laserMat = M('optical', { color: '#3a1a2a', emissive: '#ff3d9a', emissiveIntensity: 0.6, roughness: 0.4 });
+  const pdMat = M('optical', { color: '#1d2c4a', roughness: 0.3, metalness: 0.4 });
+  const lensMat = M('optical', { color: '#cfe8ee', roughness: 0.1, transparent: true, opacity: 0.55 });
+  MODS.forEach(mx => {
+    const shell = new T.Group(); optG.add(shell);
+    mesh(Bx(1.0, 0.6, 3.4), shellMat, mx, 0.32, -7.7, shell, 'optical');
+    for (let f = 0; f < 5; f++) mesh(Bx(0.05, 0.16, 1.7), shellMat, mx - 0.36 + f * 0.18, 0.7, -6.95, shell, 'optical');
+    mesh(Bx(0.6, 0.05, 0.5), tabMat, mx, 0.33, -9.65, shell, 'optical');
+    mesh(Bx(0.8, 0.03, 3.1), inPcb, mx, 0.16, -7.65, optG, 'optical');
+    mesh(Bx(0.42, 0.07, 0.42), dspMat, mx, 0.21, -6.9, optG, 'optical');
+    mesh(Bx(0.16, 0.1, 0.2), laserMat, mx - 0.2, 0.22, -8.6, optG, 'optical');
+    mesh(Bx(0.16, 0.1, 0.2), pdMat, mx + 0.2, 0.22, -8.6, optG, 'optical');
+    mesh(Bx(0.7, 0.16, 0.18), lensMat, mx, 0.26, -9.12, optG, 'optical');
+  });
+
+  const fiberMat = M('fiber', { color: '#8fd3df', roughness: 0.35, transparent: true, opacity: 0.92 });
+  const fibers = { tx: [], rx: [] };
+  MODS.forEach((mx, i) => {
+    const port = PORT_X(3 + i);
+    [['tx', mx - 0.15, port - 0.12], ['rx', mx + 0.15, port + 0.12]].forEach(([k, x, pe]) => {
+      const c = new T.CatmullRomCurve3([V(x, 0.3, -9.42), V(x, 0.27, -10.6), V(lerp(x, pe, 0.3), 0.02, -14), V(lerp(x, pe, 0.7), 0.06, -19), V(pe, SW.y, -21.9), V(pe, SW.y, -22.65)]);
+      fibers[k].push(c);
+      mesh(new T.TubeGeometry(c, 90, 0.045, 6), fiberMat, 0, 0, 0, scene, 'optical').castShadow = false;
+    });
+  });
+
+  const swG = new T.Group(); scene.add(swG);
+  mesh(Bx(SW.w, SW.h, SW.d), M('switch', { color: '#39434e', roughness: 0.5, metalness: 0.45 }), SW.x, SW.y, SW.z, swG, 'optical');
+  mesh(Bx(SW.w - 0.2, SW.h - 0.3, 0.04), M('switch', { color: '#4d5865', roughness: 0.45, metalness: 0.5 }), SW.x, SW.y, SW.z + SW.d / 2 + 0.02, swG, 'optical');
+  const portMat = M('switch', { color: '#0d1014', roughness: 0.6 });
+  const swMod = M('switch', { color: '#9aa4ae', roughness: 0.35, metalness: 0.85 });
+  for (let i = 0; i < 8; i++) {
+    mesh(Bx(0.6, 0.4, 0.06), portMat, PORT_X(i), SW.y, SW.z + SW.d / 2 + 0.045, swG);
+    if (i === 3 || i === 4) mesh(Bx(0.62, 0.42, 0.5), swMod, PORT_X(i), SW.y, SW.z + SW.d / 2 + 0.3, swG, 'optical');
+  }
+  const stubs = [];
+  for (let i = 0; i < 6; i++) {
+    const x0 = SW.x - 3 + i * 1.2;
+    const c = new T.CatmullRomCurve3([V(x0, 0.4, -27.05), V(x0 * 1.2, 0.05, -31), V(x0 * 2.2 - 1, 0, -40), V(x0 * 3.2 - 2, -0.1, -52)]);
+    stubs.push(c);
+    mesh(new T.TubeGeometry(c, 60, 0.04, 5), fiberMat, 0, 0, 0, scene).castShadow = false;
+  }
+
+  /* ---- 水冷：冷板、软管、分液器 ---- */
+  const coolG = new T.Group(); scene.add(coolG);
+  const plate = new T.Group(); plate.position.set(gx, PLATE_UP, gz); coolG.add(plate);
+  mesh(Bx(6.4, 0.3, 6.4), M('cooling', { color: '#c07445', roughness: 0.3, metalness: 1 }), 0, 0.15, 0, plate, 'cooling');
+  const SX = [-2.4, -1.44, -0.48, 0.48, 1.44, 2.4], SY = 0.43; // SY：冷却液粒子在冷板内的高度（通道条之上、盖板之下）
+  const chanMat = M('cooling', { color: '#a9cdf0', roughness: 0.25, metalness: 0.1 });
+  SX.forEach(x => mesh(Bx(0.34, 0.05, 5.34), chanMat, x, 0.325, 0, plate));
+  for (let i = 1; i < SX.length; i++) mesh(Bx(1.3, 0.05, 0.34), chanMat, (SX[i - 1] + SX[i]) / 2, 0.325, i % 2 ? 2.5 : -2.5, plate);
+  const coverMat = M('cooling', { color: '#d9a27c', roughness: 0.18, metalness: 0.3, transparent: true, opacity: 0.5, depthWrite: false });
+  const cover = mesh(Bx(6.4, 0.26, 6.4), coverMat, 0, 0.43, 0, plate, 'cooling');
+  cover.castShadow = false;
+  const blueMat = M('cooling', { color: '#2b7ddf', roughness: 0.4, metalness: 0.3 });
+  const redMat = M('cooling', { color: '#d93f2e', roughness: 0.4, metalness: 0.3 });
+  const fitGeo = new T.CylinderGeometry(0.2, 0.2, 0.32, 16);
+  mesh(fitGeo, blueMat, -2.4, 0.72, -2.6, plate, 'cooling');
+  mesh(fitGeo, redMat, 2.4, 0.72, -2.6, plate, 'cooling');
+  const SERP = [V(-2.4, 0.88, -2.6), V(-2.4, SY, -2.6), V(-2.4, SY, 2.5)];
+  for (let i = 1; i < 6; i++) { const z0 = i % 2 ? 2.5 : -2.5; SERP.push(V(SX[i], SY, z0), V(SX[i], SY, -z0)); }
+  SERP.push(V(2.4, SY, -2.6), V(2.4, 0.88, -2.6));
+
+  const hoseInMat = M('cooling', { color: '#7fb2ec', roughness: 0.25, transparent: true, opacity: 0.42, depthWrite: false });
+  const hoseOutMat = M('cooling', { color: '#ee9a8a', roughness: 0.25, transparent: true, opacity: 0.42, depthWrite: false });
+  const hoseIn = mesh(new T.BufferGeometry(), hoseInMat, 0, 0, 0, coolG, 'cooling');
+  const hoseOut = mesh(new T.BufferGeometry(), hoseOutMat, 0, 0, 0, coolG, 'cooling');
+  hoseIn.castShadow = hoseOut.castShadow = false;
+  const pipeGeo = new T.CylinderGeometry(0.24, 0.24, 9.85, 16);
+  mesh(pipeGeo, hoseInMat, MX, 4.68, MZS, coolG, 'cooling').castShadow = false;
+  mesh(pipeGeo, hoseOutMat, MX, 4.68, MZR, coolG, 'cooling').castShadow = false;
+  const clampMat = M('cooling', { color: '#5d6873', roughness: 0.4, metalness: 0.7 });
+  [1.2, 7.8].forEach(y => mesh(Bx(0.36, 0.14, 2.1), clampMat, MX, y, (MZS + MZR) / 2, coolG, 'cooling'));
+
+  const inletCurve = yP => new T.CatmullRomCurve3([V(MX + 0.22, 4.2, MZS), V(MX + 1.6, 4.15, MZS + 0.4), V(gx - 3.4, yP + 1.8, gz - 4.4), V(gx - 2.4, yP + 1.45, gz - 3.0), V(gx - 2.4, yP + 0.88, gz - 2.6)]);
+  const outletCurve = yP => new T.CatmullRomCurve3([V(gx + 2.4, yP + 0.88, gz - 2.6), V(gx + 2.4, yP + 1.7, gz - 3.0), V(gx, yP + 2.5, gz - 3.9), V(MX + 2.2, 5.9, MZR + 0.5), V(MX + 0.22, 4.7, MZR)]);
+  function poly(pts) { const p = new T.CurvePath(); for (let i = 1; i < pts.length; i++) p.add(new T.LineCurve3(pts[i - 1], pts[i])); return p; }
+  function coolPath(yP) {
+    const a = poly([V(MX, 9.6, MZS), V(MX, 4.2, MZS), V(MX + 0.22, 4.2, MZS)]);
+    const inC = inletCurve(yP);
+    const serp = poly(SERP.map(p => p.clone().add(V(gx, yP, gz))));
+    const outC = outletCurve(yP);
+    const b = poly([V(MX + 0.22, 4.7, MZR), V(MX, 4.7, MZR), V(MX, 9.6, MZR)]);
+    const segs = [a, inC, serp, outC, b], path = new T.CurvePath();
+    segs.forEach(s => path.add(s));
+    const L = segs.map(s => s.getLength()), tot = L.reduce((s, x) => s + x, 0);
+    path.uA = (L[0] + L[1]) / tot;
+    path.uB = (L[0] + L[1] + L[2]) / tot;
+    return { path, inC, outC };
+  }
+
+  /* ---- 粒子数据流 ---- */
+  const dotTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.42, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new T.CanvasTexture(c);
+  })();
+  const allPoints = [];
+  function makePoints(n, size) {
+    const geo = new T.BufferGeometry();
+    const pos = new Float32Array(n * 3), col = new Float32Array(n * 4);
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage));
+    geo.setAttribute('color', new T.BufferAttribute(col, 4).setUsage(T.DynamicDrawUsage));
+    const mat = new T.PointsMaterial({ size: size * 2.8, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, opacity: 0, sizeAttenuation: true });
+    const pts = new T.Points(geo, mat);
+    pts.frustumCulled = false; pts.renderOrder = 5;
+    scene.add(pts); allPoints.push(mat);
+    return { geo, pos, col, mat, pts };
+  }
+
+  class Flow {
+    constructor({ tracks, density = 8, speed = 1, size = 0.12, token, burst = 0, colorFn = null, loop = false, min = 3 }) {
+      Object.assign(this, { speed, colorFn, token, loop, val: 0, target: 0, color: new T.Color(), v: new T.Vector3() });
+      this.tracks = tracks.map(t => (t.c ? t : { c: t, d: 0 }));
+      this.tracks.forEach(t => { t.len = t.c.getLength(); });
+      this.p = [];
+      this.tracks.forEach((t, ti) => {
+        const n = Math.max(min, Math.round(t.len * density));
+        for (let k = 0; k < n; k++) {
+          let u;
+          if (burst) { const groups = Math.max(1, Math.round(n / burst)); u = (Math.floor(k / burst) / groups + (k % burst) * (0.2 / t.len)) % 1; }
+          else u = (k + Math.random() * 0.6) / n;
+          this.p.push({ ti, u, dir: t.d || (k % 2 ? -1 : 1) });
+        }
+      });
+      Object.assign(this, makePoints(this.p.length, size));
+    }
+    setCurves(curves) { curves.forEach((c, i) => { this.tracks[i].c = c; this.tracks[i].len = c.getLength(); }); }
+    update(dt, mul) {
+      this.val += (this.target - this.val) * Math.min(1, dt * 3.2);
+      const vis = this.val > 0.01;
+      this.pts.visible = vis;
+      if (!vis) return;
+      this.mat.opacity = Math.min(1, this.val);
+      const { pos, col, v } = this;
+      let i3 = 0, i4 = 0;
+      for (const q of this.p) {
+        const t = this.tracks[q.ti];
+        q.u += q.dir * this.speed * mul * dt / t.len;
+        q.u -= Math.floor(q.u);
+        if (t.c.getPointAt(q.u, v)) { pos[i3] = v.x; pos[i3 + 1] = v.y; pos[i3 + 2] = v.z; }
+        const c = this.colorFn ? this.colorFn(q.u, t) : this.color;
+        col[i4] = c.r; col[i4 + 1] = c.g; col[i4 + 2] = c.b;
+        col[i4 + 3] = this.loop ? 1 : Math.max(0, Math.min(1, q.u / 0.05, (1 - q.u) / 0.05));
+        i3 += 3; i4 += 4;
+      }
+      this.geo.attributes.position.needsUpdate = true;
+      this.geo.attributes.color.needsUpdate = true;
+    }
+  }
+
+  const FL = {};
+  // 片上 SRAM：L2 长条 + SM 之间的通道
+  {
+    const tr = [];
+    for (const dz of [-0.07, 0.07]) tr.push(poly([V(gx - 1.12, 0.716, gz + dz), V(gx + 1.12, 0.716, gz + dz)]));
+    for (let j = 0; j < 7; j++) for (const s of [-1, 1]) { const x = gx - 1.14 + j * 0.38; tr.push(poly([V(x, 0.716, gz + s * 0.2), V(x, 0.716, gz + s * 1.55)])); }
+    FL.sram = new Flow({ tracks: tr, density: 14, speed: 2.6, size: 0.075, token: '--p-sram' });
+  }
+  // HBM ↔ GPU：从每堆顶部，经中介层进入裸片
+  function hbmCurves() {
+    const out = [];
+    stacks.forEach(s => {
+      const ie = s.sx - s.side * 0.475, gap = gx + s.side * 1.31, de = gx + s.side * 1.25;
+      for (const l of [-0.2, 0.2]) {
+        const z = s.sz + l, top = s.top + 0.02;
+        out.push(poly([V(s.sx, top, z), V(ie, top, z), V(gap, 0.31, z), V(de, 0.716, z), V(gx + s.side * 0.45, 0.716, gz + (z - gz) * 0.35)]));
+      }
+    });
+    return out;
+  }
+  FL.hbm = new Flow({ tracks: hbmCurves().map((c, i) => ({ c, d: i % 2 ? -1 : 1 })), density: 10, speed: 1.5, size: 0.1, token: '--p-hbm' });
+  // CPU ↔ GPU（DRAM 的数据经 CPU 搬到 HBM）
+  FL.cpugpu = new Flow({ tracks: TR.cpugpu.map((tr, k) => {
+    const z = tr[0][1], st = stacks[3 + (k >> 1)], zl = st.sz + (k % 2 ? 0.15 : -0.15);
+    return { c: poly([V(cx - 1.1, 0.54, lerp(z, cz, 0.4)), V(cx - 1.62, 0.54, z), V(1.7, Y, z), V(-0.9, Y, z), V(-1.0, 0.23, z), V(gx + 2.92, 0.23, zl), V(gx + 2.9, 0.31, zl), V(gx + 2.3, 0.31, zl)]), d: k % 2 ? -1 : 1 };
+  }), density: 2.4, speed: 0.6, size: 0.2, token: '--p-cpu' });
+  // DRAM ↔ CPU
+  FL.dram = new Flow({ tracks: TR.dram.map((tr, k) => {
+    const z = tr[0][1], dx = DIMM_X[k >> 1];
+    return { c: poly([V(dx, 1.82, z), V(dx - 0.08, 1.6, z), V(dx - 0.08, 0.36, z), V(dx - 0.3, Y, z), V(6.3, Y, z), V(5.9, 0.27, lerp(z, cz, 0.4)), V(cx + 1.2, 0.54, lerp(z, cz, 0.5))]), d: k % 2 ? -1 : 1 };
+  }), density: 4, speed: 0.9, size: 0.16, token: '--p-dram' });
+  // 电信号：GPU → 网卡 → 光模块，网卡 ↔ CPU
+  {
+    const tr = [];
+    TR.gpunic.forEach((p, k) => tr.push({ c: poly([V(lerp(p[0][0], gx, 0.6), 0.716, gz - 1.6), V(p[0][0], 0.22, gz - 3.1), V(p[0][0], Y, gz - 3.15), V(p[1][0], Y, p[1][1]), V(p[2][0], Y, p[2][1]), V(nx - 0.3, 0.2, p[2][1])]), d: k % 2 ? -1 : 1 }));
+    TR.nicopt.forEach((p, k) => {
+      const mx = MODS[k >> 1];
+      tr.push({ c: poly([V(lerp(nx, p[0][0], 0.5), 0.2, nz - 0.3), V(p[0][0], Y, p[0][1]), V(p[1][0], Y, p[1][1]), V(p[2][0], Y, p[2][1]), V(p[2][0], 0.24, -6.2), V(mx, 0.27, -6.9)]), d: k % 2 ? -1 : 1 });
+    });
+    MODS.forEach(mx => {
+      tr.push({ c: poly([V(mx, 0.27, -6.9), V(mx - 0.2, 0.27, -8.6)]), d: 1 });
+      tr.push({ c: poly([V(mx + 0.2, 0.27, -8.6), V(mx, 0.27, -6.9)]), d: 1 });
+    });
+    TR.niccpu.forEach((p, k) => tr.push({ c: poly([V(nx + 0.4, 0.2, p[0][1]), ...p.map(([x, z]) => V(x, Y, z)), V(p[3][0], 0.27, cz - 1.9), V(p[3][0] + 0.3, 0.54, cz - 1.2)]), d: k % 2 ? -1 : 1 }));
+    FL.elec = new Flow({ tracks: tr, density: 5, speed: 1.6, size: 0.14, token: '--p-elec' });
+  }
+  // 光信号：激光器 → 光纤 → 交换机；交换机 → 光纤 → 探测器；集群方向
+  {
+    const tr = [];
+    MODS.forEach((mx, i) => {
+      const tx = new T.CurvePath(); tx.add(new T.LineCurve3(V(mx - 0.2, 0.27, -8.6), V(mx - 0.15, 0.3, -9.42))); tx.add(fibers.tx[i]);
+      const rx = new T.CurvePath(); rx.add(new T.LineCurve3(V(mx + 0.2, 0.27, -8.6), V(mx + 0.15, 0.3, -9.42))); rx.add(fibers.rx[i]);
+      tr.push({ c: tx, d: 1 }, { c: rx, d: -1 });
+    });
+    stubs.forEach((c, i) => tr.push({ c, d: i % 2 ? -1 : 1 }));
+    FL.light = new Flow({ tracks: tr, density: 2.6, speed: 7, size: 0.22, token: '--p-opt', burst: 4 });
+  }
+  // 冷却液循环
+  const coldCol = new T.Color(), hotCol = new T.Color(), mixCol = new T.Color();
+  let cool = coolPath(PLATE_UP);
+  FL.cool = new Flow({ tracks: [{ c: cool.path, d: 1 }], density: 4.2, speed: 2.4, size: 0.3, loop: true,
+    colorFn: (u, t) => { const { uA, uB } = t.c; if (u < uA) return coldCol; if (u > uB) return hotCol; return mixCol.copy(coldCol).lerp(hotCol, smooth((u - uA) / (uB - uA))); } });
+
+  // 热量：从芯片表面升起
+  const heat = Object.assign(makePoints(80, 0.2), { val: 0, target: 0, color: new T.Color(),
+    q: [...Array(80)].map(() => ({ x: gx + (Math.random() - 0.5) * 4.6, z: gz + (Math.random() - 0.5) * 3.4, ph: Math.random(), sp: 0.35 + Math.random() * 0.3, w: Math.random() * 6 })) });
+  // TSV：HBM 层间上下流动
+  const tsvPts = Object.assign(makePoints(stacks.length * 4 * 3, 0.08), { val: 0, target: 0, color: new T.Color() });
+
+  /* ---- 全流程小球 ---- */
+  const packetMat = new T.MeshBasicMaterial({ color: 0xffffff });
+  const packet = new T.Mesh(new T.SphereGeometry(0.2, 20, 14), packetMat);
+  const haloMat = new T.SpriteMaterial({ map: dotTex, transparent: true, depthWrite: false, opacity: 0.85 });
+  const halo = new T.Sprite(haloMat); halo.scale.set(1.6, 1.6, 1);
+  packet.add(halo); packet.visible = false; packet.renderOrder = 6; scene.add(packet);
+  const trail = makePoints(26, 0.3), trailHist = [];
+  const journey = (() => {
+    const pts = [], add = (v, s) => pts.push({ v, s });
+    const m0 = MODS[0], m1 = MODS[1];
+    fibers.rx[0].getPoints(28).reverse().forEach(v => add(v, 0));
+    add(V(m0 + 0.2, 0.3, -8.6), 0); add(V(m0, 0.32, -6.9), 0); add(V(m0 + 0.15, 0.12, -6.0), 0);
+    add(V(m0 + 0.15, Y + 0.03, -5.45), 1); add(V(nx, 0.24, nz), 1);
+    TR.niccpu[0].forEach(([x, z]) => add(V(x, Y + 0.03, z), 1));
+    add(V(cx - 0.6, 0.58, cz - 0.6), 1); add(V(cx + 1.5, 0.58, cz), 1); add(V(6.3, Y + 0.03, cz), 1); add(V(7.86, 0.42, cz), 1); add(V(7.86, 1.86, cz), 1);
+    add(V(7.86, 0.42, cz + 0.2), 2); add(V(6.3, Y + 0.03, cz + 0.2), 2); add(V(cx + 1.2, 0.58, cz + 0.2), 2); add(V(cx - 1.62, 0.58, cz + 0.2), 2);
+    add(V(1.7, Y + 0.03, cz + 0.2), 2); add(V(-0.9, Y + 0.03, cz + 0.2), 2); add(V(-1.0, 0.26, cz + 0.2), 2); add(V(gx + 2.9, 0.34, gz), 2); add(V(gx + 1.845, 0.78, gz), 2);
+    add(V(gx + 1.3, 0.76, gz), 3); add(V(gx, 0.76, gz), 3); add(V(gx - 0.6, 0.76, gz + 0.75), 3); add(V(gx + 0.6, 0.76, gz + 0.75), 3);
+    add(V(gx + 0.6, 0.76, gz - 0.75), 3); add(V(gx - 0.6, 0.76, gz - 0.75), 3); add(V(gx, 0.76, gz), 3);
+    add(V(gx + 1.0, 0.74, gz - 1.6), 4); TR.gpunic[3].forEach(([x, z]) => add(V(x, Y + 0.03, z), 4));
+    add(V(nx, 0.24, nz), 4); add(V(m1 - 0.15, Y + 0.03, -5.45), 4); add(V(m1 - 0.15, 0.12, -6.0), 4); add(V(m1, 0.32, -6.9), 4); add(V(m1 - 0.2, 0.3, -8.6), 4);
+    fibers.tx[1].getPoints(28).forEach(v => add(v, 4));
+    const speed = [6, 3.2, 3.2, 1.3, 6];
+    let t = 0;
+    pts.forEach((p, i) => { if (i) t += p.v.distanceTo(pts[i - 1].v) / speed[p.s]; p.t = t; });
+    return { pts, dur: t + 0.9 };
+  })();
+  ui.setJourneyDuration(Math.round((journey.dur + 0.6) * 1000));
+  function journeyAt(t, out) {
+    const pts = journey.pts;
+    if (t >= pts[pts.length - 1].t) { out.copy(pts[pts.length - 1].v); return pts[pts.length - 1].s; }
+    let lo = 0, hi = pts.length - 1;
+    while (hi - lo > 1) { const mid = (lo + hi) >> 1; if (pts[mid].t <= t) lo = mid; else hi = mid; }
+    const a = pts[lo], b = pts[hi], k = (t - a.t) / Math.max(1e-6, b.t - a.t);
+    out.lerpVectors(a.v, b.v, k);
+    return b.s;
+  }
+
+  /* ---- 标签锚点 ---- */
+  const anchors = {};
+  const anchor = (id, x, y, z, parent) => { const o = new T.Object3D(); o.position.set(x, y, z); (parent || scene).add(o); anchors[id] = o; };
+  anchor('gpu', gx, 0.72, gz - 1.25);
+  anchor('sram', gx + 1.0, 0.71, gz);
+  anchor('hbm', 0, 0.02, 0, stacks[2].layers[8]);
+  anchor('interposer', gx - 2.75, 0.28, gz + 2.05);
+  anchor('tsv', -0.24, 0, 0.26, stacks[2].layers[5]);
+  anchor('cpu', cx, 0.5, cz - 0.9);
+  anchor('dram', DIMM_X[1], 1.8, cz - 2.6);
+  anchor('nic', nx, 0.18, nz);
+  anchor('optical', MODS[1], 0.78, -7.0);
+  anchor('dsp', MODS[0], 0.25, -6.9);
+  anchor('laser', MODS[0] - 0.2, 0.27, -8.6);
+  anchor('pd', MODS[1] + 0.2, 0.27, -8.6);
+  { const p = fibers.tx[1].getPoint(0.5); anchor('fiber', p.x, p.y, p.z); }
+  anchor('switch', SW.x - 1.2, SW.y + SW.h / 2, SW.z);
+  anchor('plate', 2.6, 0.56, 2.6, plate);
+  anchor('cdu', MX, 9.6, (MZS + MZR) / 2);
+  const LBL = {
+    gpu: ['GPU die', '计算核心', '--p-gpu'], sram: ['SRAM', 'L1 / L2 缓存', '--p-sram'], hbm: ['HBM ×6', '高带宽内存', '--p-hbm'],
+    interposer: ['Interposer', '硅中介层', '--p-hbm'], tsv: ['TSV', '硅通孔', '--p-hbm'], cpu: ['CPU', '中央处理器', '--p-cpu'],
+    dram: ['DRAM', 'DDR5 内存条', '--p-dram'], nic: ['NIC', '网卡', '--p-elec'], optical: ['光模块', 'Transceiver', '--p-opt'],
+    dsp: ['DSP', '信号处理', '--p-elec'], laser: ['Laser', '激光器 · 电→光', '--p-opt'], pd: ['Photodiode', '探测器 · 光→电', '--p-opt'],
+    fiber: ['光纤', 'Fiber', '--p-opt'], switch: ['交换机', '→ 其他 GPU 节点', '--ink-2'], plate: ['Cold plate', '铜冷板', '--p-hot'], cdu: ['冷却液', '往返 CDU', '--p-cold'],
+  };
+  const ALT = { hierarchy: { sram: ['SRAM', '最快 · 最小'], hbm: ['HBM', '居中'], dram: ['DRAM', '最大 · 最慢'], cpu: ['CPU', '中转站'] } };
+  const labelEls = {};
+  for (const id in LBL) {
+    const el = document.createElement('div');
+    el.className = 'pin'; el.hidden = true;
+    el.innerHTML = `<div class="tag" style="--pc:var(${LBL[id][2]})"><i></i><span></span><em></em></div>`;
+    labelsEl.appendChild(el);
+    labelEls[id] = { el, t: el.querySelector('span'), e: el.querySelector('em'), shown: false };
+  }
+
+  /* ---- 每一步的场景设置 ---- */
+  const PKG = ['substrate', 'gpu', 'gpucore', 'sram', 'interposer', 'hbm', 'tsv'];
+  const SC = {
+    overview:  { cam: [[14, 15, 19], [-0.8, 0.4, -1.8]], flows: { sram: 0.6, hbm: 0.6, cpugpu: 0.6, dram: 0.6, elec: 0.6, light: 0.7, cool: 0.85, heat: 0.7 }, labels: ['gpu', 'hbm', 'cpu', 'dram', 'nic', 'optical', 'switch', 'plate'], rotate: true, cores: 0.25 },
+    gpu:       { cam: [[gx + 3.6, 5.6, gz + 5.4], [gx, 0.6, gz]], focus: PKG, flows: { sram: 0.9, hbm: 0.5, heat: 0.9 }, labels: ['gpu', 'sram', 'hbm'], on: ['gpu'], frame: 'die', cores: 1, plate: 'away' },
+    sram:      { cam: [[gx + 1.6, 4.3, gz + 2.9], [gx, 0.7, gz]], focus: ['sram'], flows: { sram: 1 }, labels: ['sram', 'gpu'], on: ['sram'], frame: 'die', glow: ['sram'], cores: 0.15, plate: 'away' },
+    hbm:       { cam: [[gx - 7.0, 4.4, gz + 6.2], [gx - 0.9, 0.7, gz]], focus: ['hbm', 'tsv', 'interposer'], flows: { hbm: 1, tsv: 1, sram: 0.3 }, labels: ['hbm', 'tsv', 'interposer', 'gpu'], on: ['hbm'], frame: 'hbm', explode: 1, glow: ['hbm'], plate: 'away' },
+    cpu:       { cam: [[cx + 1.2, 9.5, cz + 10.5], [cx - 2.0, 0.4, cz - 0.4]], focus: ['cpu'], flows: { cpugpu: 1, dram: 0.4 }, labels: ['cpu', 'gpu', 'dram'], on: ['cpu'], frame: 'cpu', glow: ['cpu'] },
+    dram:      { cam: [[13.5, 5.5, cz + 8], [8.0, 0.9, cz]], focus: ['dram'], flows: { dram: 1, cpugpu: 0.3 }, labels: ['dram', 'cpu'], on: ['dram'], frame: 'dram', glow: ['dram'] },
+    hierarchy: { cam: [[0.8, 17, 22.5], [0.6, 0.4, cz + 0.6]], focus: PKG.concat(['cpu', 'dram']), flows: { sram: 1, hbm: 1, cpugpu: 1, dram: 1 }, labels: ['sram', 'hbm', 'cpu', 'dram'], on: ['sram', 'hbm', 'dram'], cores: 0.3 },
+    optical:   { cam: [[5.5, 6.5, -2.5], [-0.6, 0.3, -12]], focus: ['optical', 'fiber', 'switch', 'nic'], flows: { elec: 1, light: 1 }, labels: ['optical', 'dsp', 'laser', 'pd', 'fiber', 'switch', 'nic'], on: ['optical'], frame: 'optical', reveal: 1 },
+    cooling:   { cam: [[gx + 7.5, 8.5, gz + 9.5], [gx - 2.5, 1.8, gz - 2.2]], focus: ['cooling'], flows: { cool: 1, heat: 1 }, labels: ['plate', 'cdu'], on: ['plate'], frame: 'plate', plateDown: 1 },
+    journey:   { cam: [[12, 14, 18], [-0.5, 0.4, -2.5]], flows: { sram: 0.3, hbm: 0.3, cpugpu: 0.3, dram: 0.3, elec: 0.3, light: 0.35, cool: 0.5, heat: 0.4 }, labels: ['gpu', 'hbm', 'cpu', 'dram', 'optical', 'switch'], packet: true, cores: 0.3 },
+  };
+  const FRAME = { die, hbm: hbmG, cpu: cpuG, dram: dramG, optical: optG, plate };
+  const GLOW_TOKEN = { sram: '--p-sram', hbm: '--p-hbm', cpu: '--p-cpu', dram: '--p-dram' };
+
+  let curId = 'overview', cfg = SC.overview, tween = null, userTouched = false, journeyT = 0, journeyStage = -1;
+  let explode = 0, reveal = 0, plateY = PLATE_UP, coolFocus = 0;
+
+  function aspectScale() { const a = camera.aspect; return a >= 1.25 ? 1 : Math.min(2.2, Math.pow(1.25 / a, 0.85)); }
+  function flyTo(c, instant) {
+    const t1 = V(...c[1]);
+    const off = V(...c[0]).sub(t1).multiplyScalar(aspectScale());
+    const s0 = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target));
+    const s1 = new T.Spherical().setFromVector3(off);
+    let dT = s1.theta - s0.theta;
+    while (dT > Math.PI) dT -= 2 * Math.PI;
+    while (dT < -Math.PI) dT += 2 * Math.PI;
+    tween = { t0: controls.target.clone(), t1, s0, s1, dT, start: performance.now(), dur: instant || reduceMotion ? 1 : 1700, bump: Math.min(0.18, controls.target.distanceTo(t1) / 60) };
+  }
+  const tmpS = new T.Spherical();
+  function updateTween(now) {
+    if (!tween) return;
+    const a = Math.min(1, (now - tween.start) / tween.dur);
+    const e = a < 0.5 ? 4 * a * a * a : 1 - Math.pow(-2 * a + 2, 3) / 2;
+    controls.target.lerpVectors(tween.t0, tween.t1, e);
+    tmpS.set(lerp(tween.s0.radius, tween.s1.radius, e) * (1 + tween.bump * Math.sin(Math.PI * e)), lerp(tween.s0.phi, tween.s1.phi, e), tween.s0.theta + tween.dT * e);
+    camera.position.setFromSpherical(tmpS).add(controls.target);
+    if (a >= 1) tween = null;
+  }
+
+  function setStep(id, instant) {
+    curId = id; cfg = SC[id] || SC.overview;
+    flyTo(cfg.cam, instant);
+    userTouched = false;
+    for (const k in FL) FL[k].target = (cfg.flows && cfg.flows[k]) || 0;
+    heat.target = (cfg.flows && cfg.flows.heat) || 0;
+    tsvPts.target = (cfg.flows && cfg.flows.tsv) || 0;
+    const on = new Set(cfg.on || []), shown = new Set(cfg.labels || []), alt = ALT[id] || {};
+    for (const lid in labelEls) {
+      const L = labelEls[lid], txt = alt[lid] || LBL[lid];
+      L.t.textContent = txt[0]; L.e.textContent = txt[1];
+      L.el.classList.toggle('on', on.has(lid));
+      L.el.classList.toggle('dim', on.size > 0 && !on.has(lid));
+      L.want = shown.has(lid);
+    }
+    if (id === 'journey') { journeyT = 0; journeyStage = -1; trailHist.length = 0; }
+    finderEl.classList.remove('show');
+  }
+
+  /* ---- 主题 ---- */
+  const bgCol = new T.Color();
+  let isDark = false;
+  function applyTheme() {
+    bgCol.set(css('--stage') || '#e3e8eb');
+    isDark = 0.2126 * bgCol.r + 0.7152 * bgCol.g + 0.0722 * bgCol.b < 0.2;
+    gridMat.color.set(css('--grid') || '#c3ccd3');
+    floorMat.opacity = isDark ? 0.45 : 0.16;
+    veilMat.color.copy(bgCol);
+    for (const k in FL) FL[k].color.set(css(FL[k].token || '--p-cold') || '#888888');
+    coldCol.set(css('--p-cold')); hotCol.set(css('--p-hot'));
+    heat.color.set(css('--p-heat')); tsvPts.color.set(css('--p-hbm'));
+    const cop = css('--copper');
+    packetMat.color.set(cop); haloMat.color.set(cop);
+    for (const k in GLOW_TOKEN) P(k).glowCol.set(css(GLOW_TOKEN[k]));
+    const blend = isDark ? T.AdditiveBlending : T.NormalBlending;
+    allPoints.forEach(m => { m.blending = blend; });
+    haloMat.blending = blend; haloMat.opacity = isDark ? 0.9 : 0.45;
+    for (const k in parts) parts[k].dirty = true;
+  }
+  applyTheme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  new MutationObserver(applyTheme).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+
+  /* ---- 交互：点击部件跳转 ---- */
+  const ray = new T.Raycaster(), ndc = new T.Vector2();
+  function pickAt(e) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    const hits = ray.intersectObjects(pick, false);
+    for (const h of hits) if (h.object.userData.step) return h.object.userData.step;
+    return null;
+  }
+  let down = null, lastHover = 0;
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y);
+    down = null;
+    if (moved > 6) return;
+    const id = pickAt(e);
+    if (id && id !== curId) ui.goToId(id);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.buttons || e.pointerType !== 'mouse') return;
+    const now = performance.now();
+    if (now - lastHover < 70) return;
+    lastHover = now;
+    canvas.style.cursor = pickAt(e) ? 'pointer' : '';
+  });
+  const hint = $('#hint');
+  controls.addEventListener('start', () => { tween = null; userTouched = true; hint.classList.add('gone'); });
+
+  /* ---- 尺寸 ---- */
+  let W = 1, H = 1;
+  function resize() {
+    W = stageEl.clientWidth; H = stageEl.clientHeight;
+    if (!W || !H) return;
+    renderer.setSize(W, H, false);
+    camera.aspect = W / H;
+    camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stageEl);
+  resize();
+
+  /* ---- 每帧更新 ---- */
+  const tv = new T.Vector3(), box3 = new T.Box3(), corners = [...Array(8)].map(() => new T.Vector3()), tc = new T.Color();
+  let time = 0, last = performance.now();
+  const ease = (dt, k) => 1 - Math.exp(-dt * k);
+
+  function animateParts(dt) {
+    const pulse = 0.5 + 0.5 * Math.sin(time * 3);
+    for (const k in parts) {
+      const p = parts[k];
+      const dimT = !cfg.focus ? 0 : cfg.focus.includes(k) ? 0 : k === 'board' ? 0.55 : 0.8;
+      const glowT = cfg.glow && cfg.glow.includes(k) ? 1 : 0;
+      const prevD = p.dim, prevG = p.glow;
+      p.dim += (dimT - p.dim) * ease(dt, 4);
+      p.glow += (glowT - p.glow) * ease(dt, 4);
+      const changed = p.dirty || Math.abs(p.dim - prevD) > 1e-4 || Math.abs(p.glow - prevG) > 1e-4 || p.glow > 0.01;
+      if (!changed) continue;
+      p.dirty = false;
+      for (const m of p.mats) {
+        if (!m.userData.noDim) m.color.copy(m.userData.base).lerp(bgCol, p.dim * 0.72);
+        if (GLOW_TOKEN[k]) { m.emissive.copy(p.glowCol); m.emissiveIntensity = p.glow * (0.1 + 0.14 * pulse); }
+      }
+    }
+    veilMat.opacity = P('board').dim * 0.5;
+    engraveMat.opacity = 1 - P('cpu').dim * 0.85;
+
+    // GPU 核心闪烁
+    const rate = (cfg.cores || 0) * (reduceMotion ? 0.4 : 1), cd = P('gpucore').dim * 0.72;
+    for (let i = 0; i < SMs.length; i++) {
+      if (Math.random() < rate * dt * 5) coreAct[i] = 1;
+      coreAct[i] *= Math.exp(-dt * 4.5);
+      tc.copy(coreBase).lerp(coreHot, coreAct[i]).lerp(bgCol, cd);
+      coreIM.setColorAt(i, tc);
+    }
+    coreIM.instanceColor.needsUpdate = true;
+
+    // HBM 展开
+    const exT = cfg.explode || 0, exPrev = explode;
+    explode += (exT - explode) * ease(dt, 3);
+    if (Math.abs(explode - exPrev) > 1e-4) { layoutHBM(explode); FL.hbm.setCurves(hbmCurves()); }
+
+    // 光模块外壳透明
+    reveal += ((cfg.reveal || 0) - reveal) * ease(dt, 4);
+    shellMat.opacity = 1 - 0.86 * reveal;
+    shellMat.depthWrite = reveal < 0.05;
+    laserMat.emissiveIntensity = 0.5 + 1.6 * reveal * (0.5 + 0.5 * Math.sin(time * 16));
+
+    // 冷板下压
+    coolFocus += ((cfg.plateDown || 0) - coolFocus) * ease(dt, 4);
+    coverMat.opacity = 0.5 - 0.28 * coolFocus;
+    const pyT = cfg.plateDown ? PLATE_DOWN : cfg.plate === 'away' ? PLATE_AWAY : PLATE_UP, pyPrev = plateY;
+    plateY += (pyT - plateY) * ease(dt, 2.6);
+    if (Math.abs(plateY - pyPrev) > 1e-4 || !hoseIn.geometry.attributes.position) {
+      plate.position.y = plateY;
+      cool = coolPath(plateY);
+      hoseIn.geometry.dispose(); hoseIn.geometry = new T.TubeGeometry(cool.inC, 72, 0.16, 10);
+      hoseOut.geometry.dispose(); hoseOut.geometry = new T.TubeGeometry(cool.outC, 72, 0.16, 10);
+      FL.cool.setCurves([cool.path]);
+    }
+  }
+
+  function animateFlows(dt) {
+    const mul = reduceMotion ? 0.35 : 1;
+    for (const k in FL) FL[k].update(dt, k === 'cool' ? mul * (1 + 0.4 * coolFocus) : mul);
+
+    // 热量粒子：冷板抬起时可见
+    const gapK = Math.max(0, Math.min(1, (plateY - 0.95) / 1.2));
+    heat.val += (heat.target * gapK - heat.val) * ease(dt, 3);
+    heat.pts.visible = heat.val > 0.01;
+    if (heat.pts.visible) {
+      heat.mat.opacity = heat.val;
+      const top = Math.min(plateY - 0.05, 3.25);
+      heat.q.forEach((q, i) => {
+        const f = (q.ph + time * q.sp * mul) % 1;
+        heat.pos[i * 3] = q.x + Math.sin(time * 1.6 + q.w) * 0.08;
+        heat.pos[i * 3 + 1] = lerp(0.74, top, f);
+        heat.pos[i * 3 + 2] = q.z + Math.cos(time * 1.3 + q.w) * 0.08;
+        heat.col[i * 4] = heat.color.r; heat.col[i * 4 + 1] = heat.color.g; heat.col[i * 4 + 2] = heat.color.b;
+        heat.col[i * 4 + 3] = Math.sin(Math.PI * f) * 0.9;
+      });
+      heat.geo.attributes.position.needsUpdate = heat.geo.attributes.color.needsUpdate = true;
+    }
+
+    // TSV 粒子
+    tsvPts.val += (tsvPts.target * explode - tsvPts.val) * ease(dt, 3);
+    tsvPts.pts.visible = tsvPts.val > 0.01;
+    if (tsvPts.pts.visible) {
+      tsvPts.mat.opacity = tsvPts.val;
+      let i = 0;
+      stacks.forEach(s => s.tsvs.forEach((t, ti) => {
+        for (let j = 0; j < 3; j++) {
+          const dir = ti % 2 ? -1 : 1;
+          let f = (j / 3 + dir * time * 0.9 * mul) % 1; if (f < 0) f += 1;
+          tsvPts.pos[i * 3] = t.position.x; tsvPts.pos[i * 3 + 1] = lerp(0.34, s.top, f); tsvPts.pos[i * 3 + 2] = t.position.z;
+          tsvPts.col[i * 4] = tsvPts.color.r; tsvPts.col[i * 4 + 1] = tsvPts.color.g; tsvPts.col[i * 4 + 2] = tsvPts.color.b;
+          tsvPts.col[i * 4 + 3] = Math.sin(Math.PI * f);
+          i++;
+        }
+      }));
+      tsvPts.geo.attributes.position.needsUpdate = tsvPts.geo.attributes.color.needsUpdate = true;
+    }
+
+    // 全流程小球
+    const showPacket = !!cfg.packet;
+    packet.visible = showPacket;
+    trail.pts.visible = showPacket;
+    if (showPacket) {
+      journeyT += dt * (reduceMotion ? 0.6 : 1);
+      if (journeyT > journey.dur) { journeyT = 0; trailHist.length = 0; }
+      const st = journeyAt(journeyT, packet.position);
+      if (st !== journeyStage) { journeyStage = st; ui.journeyStage(st); }
+      trailHist.unshift(packet.position.clone());
+      if (trailHist.length > 26) trailHist.pop();
+      trail.mat.opacity = 1;
+      const pc = packetMat.color;
+      for (let i = 0; i < 26; i++) {
+        const v = trailHist[Math.min(i, trailHist.length - 1)] || packet.position;
+        trail.pos[i * 3] = v.x; trail.pos[i * 3 + 1] = v.y; trail.pos[i * 3 + 2] = v.z;
+        trail.col[i * 4] = pc.r; trail.col[i * 4 + 1] = pc.g; trail.col[i * 4 + 2] = pc.b;
+        trail.col[i * 4 + 3] = i < trailHist.length ? (1 - i / 26) * 0.7 : 0;
+      }
+      trail.geo.attributes.position.needsUpdate = trail.geo.attributes.color.needsUpdate = true;
+    }
+  }
+
+  function updateOverlay() {
+    for (const id in labelEls) {
+      const L = labelEls[id];
+      if (L.want !== L.shown) { L.el.hidden = !L.want; L.shown = L.want; }
+      if (!L.want) continue;
+      anchors[id].getWorldPosition(tv).project(camera);
+      const x = (tv.x * 0.5 + 0.5) * W, y = (-tv.y * 0.5 + 0.5) * H;
+      const off = tv.z > 1 || x < -60 || x > W + 60 || y < 0 || y > H + 40;
+      L.el.style.visibility = off ? 'hidden' : '';
+      L.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    }
+    const fo = cfg.frame && FRAME[cfg.frame];
+    if (!fo || tween) { finderEl.classList.remove('show'); return; }
+    box3.setFromObject(fo);
+    const { min, max } = box3;
+    let i = 0, behind = false;
+    for (const x of [min.x, max.x]) for (const y of [min.y, max.y]) for (const z of [min.z, max.z]) { corners[i].set(x, y, z).project(camera); if (corners[i].z > 1) behind = true; i++; }
+    if (behind) { finderEl.classList.remove('show'); return; }
+    let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity;
+    for (const c of corners) { const sx = (c.x * 0.5 + 0.5) * W, sy = (-c.y * 0.5 + 0.5) * H; x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy); }
+    x0 = Math.max(8, x0 - 12); y0 = Math.max(8, y0 - 12); x1 = Math.min(W - 8, x1 + 12); y1 = Math.min(H - 8, y1 + 12);
+    if (x1 - x0 < 30 || y1 - y0 < 30) { finderEl.classList.remove('show'); return; }
+    finderEl.style.transform = `translate3d(${x0.toFixed(1)}px,${y0.toFixed(1)}px,0)`;
+    finderEl.style.width = (x1 - x0).toFixed(1) + 'px';
+    finderEl.style.height = (y1 - y0).toFixed(1) + 'px';
+    finderEl.classList.add('show');
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now; time += dt;
+    updateTween(now);
+    controls.autoRotate = !!cfg.rotate && !tween && !userTouched && !reduceMotion;
+    controls.update();
+    animateParts(dt);
+    animateFlows(dt);
+    updateOverlay();
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+
+  return { setStep };
+}
+})();
+</script>
+
+</body>
+</html>

@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}.langsw{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:3;font:500 11.5px/1 var(--f-mono);color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:6px 9px;text-decoration:none}.langsw:hover{color:var(--ink);border-color:var(--ink-2)}
+</style>
 </head>
 <body>
-<title>芯片设计全流程</title>
+<title>Chip Design Flow</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -160,25 +161,36 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 </style>
 
 <div class="app">
-  <section class="stage" id="stage" aria-label="3D 场景">
-    <canvas id="scene" aria-label="可拖动旋转的 3D 模型：一颗芯片从设计到制造封装的过程"></canvas>
+  <section class="stage" id="stage" aria-label="3D scene">
+    <canvas id="scene" aria-label="A 3D model you can rotate: a chip going from design to fabrication and packaging"></canvas>
     <div class="labels" id="labels" aria-hidden="true"></div>
     <header class="brand">
-      <h1>芯片设计全流程</h1>
+      <h1>Chip Design Flow</h1>
       <p>Spec · RTL · Verify · Synth · P&amp;R · Signoff · Fab · Package</p>
     </header>
-    <p class="hint" id="hint"><span class="mouse">拖动旋转 · 滚轮缩放 · 右键平移 · 点部件跳转</span><span class="touch">单指旋转 · 双指缩放 · 点部件跳转</span></p>
+    <a class="langsw" id="langsw" href="zh.html" hreflang="zh" lang="zh">中文</a>
+<script>
+(() => {
+  const KEY = 'robot-atlas-lang', HERE = 'en', OTHER = 'zh';
+  let want = new URLSearchParams(location.search).get('lang');
+  if (want !== 'zh' && want !== 'en') { want = null; try { want = localStorage.getItem(KEY); } catch (e) {} }
+  const sw = document.getElementById('langsw');
+  if (want === OTHER) { location.replace(sw.getAttribute('href') + location.hash); return; }
+  sw.addEventListener('click', e => { try { localStorage.setItem(KEY, OTHER); } catch (_) {} e.preventDefault(); location.href = sw.getAttribute('href') + location.hash; });
+})();
+</script>
+    <p class="hint" id="hint"><span class="mouse">Drag to rotate · scroll to zoom · right-drag to pan · click a part to jump</span><span class="touch">One finger to rotate · pinch to zoom · tap a part to jump</span></p>
     <p class="fallback" id="fallback" hidden></p>
   </section>
 
   <aside class="panel">
-    <nav class="steps" id="steps" aria-label="讲解步骤"></nav>
+    <nav class="steps" id="steps" aria-label="Steps"></nav>
     <article class="card" id="card" aria-live="polite"></article>
     <footer class="controls">
       <div class="progress" id="progress"></div>
-      <button class="btn" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>上一步</button>
+      <button class="btn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back</button>
       <button class="btn" id="play" type="button" aria-pressed="false"></button>
-      <button class="btn" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button class="btn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     </footer>
   </aside>
 </div>
@@ -195,84 +207,84 @@ const pad = n => String(n).padStart(2, '0');
 
 /* ================= 讲解内容 ================= */
 const STEPS = [
-  { id:'overview', chip:'总览', color:'--ink', group:'总览', en:'Chip Design Flow', zh:'一颗芯片是怎么做出来的', dur:10000,
-    lede:'一颗芯片从想法到成品，大致分三段：前端把功能写成代码并反复验证；后端把代码变成由几十亿个晶体管组成的物理版图；最后交给晶圆厂制造，再封装、测试。一颗大芯片走完全程通常要 1–3 年。',
+  { id:'overview', chip:'Overview', color:'--ink', group:'Overview', en:'Chip Design Flow', zh:'How a chip gets made', dur:10000,
+    lede:'Going from an idea to a finished chip has three stages. The front end writes the function as code and verifies it over and over. The back end turns that code into a physical layout of billions of transistors. Finally a fab manufactures it, and the dies are packaged and tested. A large chip usually takes 1–3 years end to end.',
     phases:true,
-    notes:['拖动旋转，滚轮或双指缩放。左边是芯片版图，右后方是光刻中的晶圆，右前方是封装。点「下一步」按顺序走一遍，也可以点下面的任意一步直接跳过去。','图中尺寸和数量都是示意。真实芯片有几十亿个晶体管，这里只画了几百个单元。'] },
-  { id:'spec', chip:'规格', color:'--p-front', group:'前端', en:'Spec & Architecture', zh:'规格与架构', dur:10000,
-    qa:[['是什么','先决定芯片要做什么：算力多少、功耗多少、面积多大，再拆成几个模块，比如 CPU 核心、AI 加速器（NPU）、SRAM 缓存、片上互联和接口。图中半透明的四个方块就是这四个模块。'],
-        ['负责什么','定下 PPA 目标（性能 Performance、功耗 Power、面积 Area），并决定模块之间怎样连接、数据怎样流动。'],
-        ['为什么重要','后面所有步骤都在为这里的目标服务。架构选错了，后面再怎么优化也很难补回来。']],
-    specs:[['产出','架构文档 · 性能模型'],['核心指标','PPA'],['常用工具','C++ / Python 建模']] },
-  { id:'rtl', chip:'RTL', color:'--p-front', group:'前端', en:'RTL Design', zh:'寄存器传输级设计', dur:10000,
-    qa:[['是什么','用 Verilog / SystemVerilog 等硬件描述语言，把每个模块的行为写成代码：每个时钟周期，数据怎样在寄存器之间流动、怎样运算。上方屏幕里是一段乘加单元（MAC）的代码，AI 芯片里有成千上万个这样的单元。'],
-        ['负责什么','把架构变成可以仿真、可以综合的精确描述。'],
-        ['为什么重要','这是芯片的「源代码」。一颗大芯片的 RTL 往往有几十万到几百万行。']],
-    specs:[['语言','Verilog / SV / Chisel'],['规模','数十万–数百万行'],['产出','RTL 代码']] },
-  { id:'verify', chip:'验证', color:'--p-front', group:'前端', en:'Verification', zh:'功能验证', dur:11000,
-    qa:[['是什么','搭一个测试平台（testbench），往设计里灌入海量测试激励，把输出和预期结果对比；再用形式验证，从数学上证明某些性质永远成立。'],
-        ['负责什么','在流片之前找出功能 bug。图中左边的测试平台不停发出激励，模块闪红表示发现错误，修复后变绿。'],
-        ['为什么重要','芯片一旦制造出来就改不了。一个漏掉的 bug 可能意味着重新流片，损失数千万美元和半年时间。所以验证的工作量常常占整个项目的一半以上。']],
-    specs:[['方法','UVM · 形式验证'],['加速','FPGA 原型 · 硬件仿真'],['指标','覆盖率 Coverage']] },
-  { id:'synth', chip:'综合', color:'--p-front', group:'前端 → 后端', en:'Logic Synthesis', zh:'逻辑综合', dur:10000,
-    qa:[['是什么','EDA 工具把 RTL 代码翻译成门级网表（netlist）：由与门、或门、触发器等「标准单元」连接而成的电路。'],
-        ['负责什么','在满足时序的前提下，挑出面积和功耗最小的实现方式。'],
-        ['为什么重要','代码第一次变成真正的电路。图中每个模块散成了成百上千个小方块，每个方块就是一个标准单元，细线是它们之间的连线。']],
-    specs:[['输入','RTL + 工艺单元库'],['输出','门级网表'],['规模','数千万–数亿个单元']] },
-  { id:'floorplan', chip:'布图', color:'--p-back', group:'后端', en:'Floorplan', zh:'布图规划', dur:10000,
-    qa:[['是什么','定下芯片的尺寸，再安排各模块的位置、SRAM 宏单元（macro）的位置、四周的 IO 引脚，并铺好电源网络。'],
-        ['负责什么','像城市规划一样，先划好地块、主干道和供电线路，后面的布局布线都在这张图上进行。'],
-        ['为什么重要','模块摆得远，连线就长，延迟和功耗都会上去；电源网络不够粗，芯片局部会掉电压（IR drop）。']],
-    specs:[['产出','芯片面积 · 模块位置'],['关键对象','宏单元 · IO · 电源网络'],['面积','几–几百 mm²']] },
-  { id:'place', chip:'布局', color:'--p-back', group:'后端', en:'Placement', zh:'布局', dur:10000,
-    qa:[['是什么','把网表里每一个标准单元放进芯片上一行行等高的「单元行」里。图中漂浮的单元正在一个个落进各自的位置。'],
-        ['负责什么','让互相连接的单元尽量靠近，同时避免某个区域挤得太满、线布不下。'],
-        ['为什么重要','布局决定了连线有多长，也就决定了芯片能跑多快、功耗多少，以及后面能不能布通。']],
-    specs:[['利用率','约 60–80%'],['排列','等高单元行'],['优化目标','线长 · 拥塞 · 时序']] },
-  { id:'cts', chip:'时钟树', color:'--p-back', group:'后端', en:'Clock Tree Synthesis', zh:'时钟树综合', dur:10000,
-    qa:[['是什么','从时钟源（PLL）出发，搭一棵左右对称、层层分叉的树，把时钟信号送到每一个触发器。图中的 H 形结构叫 H-tree。'],
-        ['负责什么','让时钟几乎在同一时刻到达所有触发器，到达时间的偏差叫时钟偏斜（skew）。看那些脉冲：它们同时出发，也同时到达末端。'],
-        ['为什么重要','芯片按时钟节拍工作。时钟到得有早有晚，数据就会被抓错。时钟网络每个周期都在翻转，本身也是功耗大户。']],
-    specs:[['目标','skew 尽量小'],['常见结构','H-tree · 时钟网格'],['时钟频率','约 1–5 GHz']] },
-  { id:'route', chip:'布线', color:'--p-back', group:'后端', en:'Routing', zh:'布线', dur:11000,
-    qa:[['是什么','用十几层金属线把所有单元连起来。相邻两层的走线方向互相垂直，层与层之间用通孔（via）连接。图中把六层金属拉开了，颜色按版图工具的习惯区分各层。'],
-        ['负责什么','在不违反任何制造规则的前提下，连通每一条线网（net）。'],
-        ['为什么重要','先进工艺下，连线的延迟和功耗已经超过晶体管本身。底层的线最细最密，用来连近处的单元；顶层又粗又宽，用来走电源和长距离信号。']],
-    specs:[['金属层','10–20 层'],['底层线距','数十 nm'],['线网数量','数千万–上亿']] },
-  { id:'signoff', chip:'签核', color:'--p-back', group:'后端', en:'Signoff', zh:'签核', dur:11000,
-    qa:[['是什么','流片前的最终检查。静态时序分析（STA）检查每条路径的信号是否来得及；IR drop 分析检查电压降；DRC 检查版图是否违反制造规则；LVS 核对版图和电路是否一致。'],
-        ['负责什么','发现问题就回到前面的步骤修改，直到所有检查全部通过，最后导出交给晶圆厂的版图文件（GDSII）。'],
-        ['为什么重要','红色细线是最慢的「关键路径」，它决定芯片最高能跑多快；彩色热力图是电压降，红色区域最容易出问题；闪烁的红框是 DRC 违例。']],
-    specs:[['检查项','STA · IR · DRC · LVS'],['工艺角','数十种 PVT 组合'],['产出','GDSII 版图']] },
-  { id:'fab', chip:'制造', color:'--p-fab', group:'制造', en:'Tapeout & Fab', zh:'流片与晶圆制造', dur:12000,
-    qa:[['是什么','把最终版图交给晶圆厂（流片 tapeout）。工厂按版图做出几十张掩膜（mask），再用光刻机把掩膜上的图形一层层「印」到硅晶圆上，配合刻蚀、沉积等工序，前后上千道。'],
-        ['负责什么','在一片直径 300 mm 的晶圆上同时造出几十到几百颗芯片（die）。光刻时晶圆在下面移动，光束透过掩膜，按格子逐颗曝光。'],
-        ['为什么重要','先进工艺一套掩膜就要上千万美元，从投片到出货通常要两三个月。这一步一旦开始，设计就再也改不了了。']],
-    specs:[['晶圆','直径 300 mm'],['掩膜','数十层 · EUV / DUV'],['周期','约 2–4 个月']] },
-  { id:'feol', chip:'晶体管', color:'--p-fab', group:'制造 · 放大', en:'Front-End of Line', zh:'前道工艺：一颗晶体管是怎么造出来的', dur:22000,
-    lede:'把「制造」放大到一颗晶体管。以 FinFET 为例：一根鳍做成 PMOS，另一根做成 NMOS，一根栅极同时横跨两根鳍。动画按下面 10 道工序循环播放，当前工序会高亮。',
-    stages:[['准备晶圆','300 mm 单晶硅片，表面抛光到原子级平整'],
-            ['刻鳍','用多重图形印出比光刻极限更细的线条，以硬掩膜为模板刻出 5–8 nm 宽的硅鳍'],
-            ['浅沟槽隔离 STI','用氧化物把鳍之间填满、磨平，再回刻，让鳍的上半截露出来'],
-            ['离子注入做阱','光刻胶挡住一半：PMOS 区打磷做 N 阱，NMOS 区打硼做 P 阱，再退火修复晶格'],
-            ['立假栅','先放一根多晶硅栅极占位，横跨在鳍上，因为后面的高温工序真栅极扛不住'],
-            ['侧墙','在假栅两侧留下氮化硅薄墙，定出栅极和源漏之间的距离'],
-            ['源漏外延','把栅极两侧的鳍刻掉一截再长回来：PMOS 长锗硅，产生应力让载流子跑得更快；NMOS 长掺磷硅'],
-            ['填平','沉积介质把一切埋住，用化学机械抛光磨到假栅顶部露出来'],
-            ['换金属栅','拆掉假栅，用原子层沉积依次铺 1–2 nm 的高 k 介质和功函数金属，再填满金属'],
-            ['完成','栅极从三个面包住鳍，一对互补的晶体管成形，接下来就是接触孔和金属布线']],
-    specs:[['鳍宽','约 5–8 nm'],['栅介质','1–2 nm（ALD）'],['前道工序','数百道']],
-    notes:['每一道工序基本都是同一个循环：铺材料或涂光刻胶 → 光刻 → 刻蚀或离子注入 → 去胶清洗。真实流程有几百步，这里只保留关键的 10 步。','到了 3 nm / 2 nm 的 GAA（环栅）工艺，鳍换成硅和锗硅交替的叠层。拆掉假栅后把锗硅刻掉，留下几片悬空的纳米片，金属栅从四面把它们包住。'] },
-  { id:'package', chip:'封装', color:'--p-fab', group:'制造', en:'Packaging & Test', zh:'封装与测试', dur:11000,
-    qa:[['是什么','晶圆先用探针逐颗测试，切成单颗 die，再倒装（flip-chip）到基板上：芯片表面成百上千个微小凸点（bump）对准基板焊牢，最后盖上散热盖。'],
-        ['负责什么','给芯片接上电源和信号引脚，提供散热和保护，再做成品测试，并按能跑的频率分档（binning）。'],
-        ['为什么重要','封装正在成为性能的一部分。先进封装（2.5D 中介层、3D 堆叠）把多颗芯粒（chiplet）和 HBM 拼在一起，AI 芯片就是这么做的。']],
-    specs:[['凸点间距','数十–上百 µm'],['形式','Flip-chip · 2.5D · 3D'],['最后一步','测试 · 分档']] },
+    notes:['Drag to rotate, scroll or pinch to zoom. The chip layout is on the left, a wafer under lithography is at the back right and the package is at the front right. Click Next to go in order, or click any step below to jump to it.','Sizes and counts are illustrative. A real chip has billions of transistors; only a few hundred cells are drawn here.'] },
+  { id:'spec', chip:'Spec', color:'--p-front', group:'Front end', en:'Spec & Architecture', zh:'Deciding what to build', dur:10000,
+    qa:[['What it is','First decide what the chip must do: how much compute, how much power, how much area. Then split it into blocks such as CPU cores, an AI accelerator (NPU), SRAM cache, and the on-chip interconnect and IO. The four translucent boxes are those blocks.'],
+        ['What it decides','The PPA targets (performance, power, area), how the blocks connect and how data flows between them.'],
+        ['Why it matters','Every later step serves these targets. A wrong architecture is very hard to fix with optimization later.']],
+    specs:[['Output','architecture doc · perf model'],['Key metric','PPA'],['Tools','C++ / Python models']] },
+  { id:'rtl', chip:'RTL', color:'--p-front', group:'Front end', en:'RTL Design', zh:'Register-transfer level code', dur:10000,
+    qa:[['What it is','Each block’s behavior is written in a hardware description language such as Verilog or SystemVerilog: on every clock cycle, how data moves between registers and how it is computed. The screen above shows code for a multiply-accumulate (MAC) unit; an AI chip contains thousands of them.'],
+        ['What it does','Turns the architecture into a precise description that can be simulated and synthesized.'],
+        ['Why it matters','This is the chip’s source code. A large chip often has hundreds of thousands to millions of lines of RTL.']],
+    specs:[['Language','Verilog / SV / Chisel'],['Size','100k–millions of lines'],['Output','RTL code']] },
+  { id:'verify', chip:'Verify', color:'--p-front', group:'Front end', en:'Verification', zh:'Proving the design is correct', dur:11000,
+    qa:[['What it is','Build a testbench, drive huge numbers of test stimuli into the design and compare outputs with expected results. Formal verification then proves mathematically that certain properties always hold.'],
+        ['What it does','Finds functional bugs before tapeout. The testbench on the left keeps sending stimuli; a block flashes red when a bug is found and turns green once fixed.'],
+        ['Why it matters','Once a chip is made it cannot be changed. One missed bug can mean a respin costing tens of millions of dollars and half a year. That is why verification is often more than half of the project’s effort.']],
+    specs:[['Methods','UVM · formal'],['Acceleration','FPGA prototypes · emulation'],['Metric','coverage']] },
+  { id:'synth', chip:'Synthesis', color:'--p-front', group:'Front end → back end', en:'Logic Synthesis', zh:'From code to gates', dur:10000,
+    qa:[['What it is','EDA tools translate RTL into a gate-level netlist: a circuit of standard cells such as AND gates, OR gates and flip-flops wired together.'],
+        ['What it does','Picks the implementation with the least area and power that still meets timing.'],
+        ['Why it matters','This is where code first becomes a real circuit. Each block breaks into hundreds of small boxes, one per standard cell, and the thin lines are the wires between them.']],
+    specs:[['Input','RTL + cell library'],['Output','gate-level netlist'],['Size','10M–100M+ cells']] },
+  { id:'floorplan', chip:'Floorplan', color:'--p-back', group:'Back end', en:'Floorplan', zh:'Planning the die', dur:10000,
+    qa:[['What it is','Fix the die size, then place the blocks, the SRAM macros and the IO pads around the edge, and lay down the power network.'],
+        ['What it does','Like city planning: mark out the plots, main roads and power lines first. All later placement and routing happens on this map.'],
+        ['Why it matters','Blocks placed far apart need long wires, which cost delay and power. A thin power network lets local voltage sag (IR drop).']],
+    specs:[['Output','die area · block positions'],['Key objects','macros · IO · power grid'],['Area','a few to hundreds of mm²']] },
+  { id:'place', chip:'Place', color:'--p-back', group:'Back end', en:'Placement', zh:'Putting every cell in a row', dur:10000,
+    qa:[['What it is','Every standard cell in the netlist is placed into the chip’s equal-height cell rows. The floating cells are dropping into their slots one by one.'],
+        ['What it does','Keeps connected cells close together while avoiding areas so crowded that the wires will not fit.'],
+        ['Why it matters','Placement sets wire length, which sets how fast the chip runs, how much power it uses and whether it can be routed at all.']],
+    specs:[['Utilization','about 60–80%'],['Layout','equal-height rows'],['Optimizes','wire length · congestion · timing']] },
+  { id:'cts', chip:'Clock tree', color:'--p-back', group:'Back end', en:'Clock Tree Synthesis', zh:'Delivering the clock everywhere at once', dur:10000,
+    qa:[['What it is','Starting at the clock source (PLL), build a symmetric, repeatedly branching tree that delivers the clock to every flip-flop. The H-shaped structure is called an H-tree.'],
+        ['What it does','Makes the clock arrive at every flip-flop at almost the same moment; the difference in arrival time is called skew. Watch the pulses: they leave together and reach the leaves together.'],
+        ['Why it matters','A chip works in clock beats. If the clock arrives early in some places and late in others, data gets captured wrong. The clock network toggles every cycle and is itself a major power consumer.']],
+    specs:[['Goal','minimal skew'],['Structures','H-tree · clock mesh'],['Frequency','about 1–5 GHz']] },
+  { id:'route', chip:'Route', color:'--p-back', group:'Back end', en:'Routing', zh:'Wiring it all up', dur:11000,
+    qa:[['What it is','A dozen or more metal layers connect all the cells. Adjacent layers run perpendicular to each other and are joined by vias. Six layers are pulled apart here, colored by layer as layout tools usually show them.'],
+        ['What it does','Connects every net without breaking any manufacturing rule.'],
+        ['Why it matters','At advanced nodes, wire delay and power exceed those of the transistors themselves. The lowest layers are the finest and densest, for nearby cells; the top layers are thick and wide, for power and long-distance signals.']],
+    specs:[['Metal layers','10–20'],['Bottom pitch','tens of nm'],['Nets','10M–100M+']] },
+  { id:'signoff', chip:'Signoff', color:'--p-back', group:'Back end', en:'Signoff', zh:'The final checks before tapeout', dur:11000,
+    qa:[['What it is','The final checks before tapeout. Static timing analysis (STA) checks that signals make it on every path in time, IR-drop analysis checks voltage sag, DRC checks the layout against manufacturing rules, and LVS checks that the layout matches the circuit.'],
+        ['What it does','Any problem sends the design back to an earlier step until every check passes. The result is the layout file sent to the fab (GDSII).'],
+        ['What you see','The thin red line is the slowest critical path, which sets the chip’s top speed. The heat map is voltage drop, with red areas most at risk. The blinking red boxes are DRC violations.']],
+    specs:[['Checks','STA · IR · DRC · LVS'],['Corners','dozens of PVT combos'],['Output','GDSII layout']] },
+  { id:'fab', chip:'Fab', color:'--p-fab', group:'Manufacturing', en:'Tapeout & Fab', zh:'Printing the design onto silicon', dur:12000,
+    qa:[['What it is','The final layout goes to the fab (tapeout). The fab makes dozens of masks from it, and lithography tools print each mask’s pattern onto the silicon wafer layer by layer, alongside etching, deposition and other steps, over a thousand in total.'],
+        ['What it does','Builds tens to hundreds of chips (dies) at once on a 300 mm wafer. During lithography the wafer moves underneath while light passes through the mask, exposing the dies one grid cell at a time.'],
+        ['Why it matters','At advanced nodes a mask set alone costs over ten million dollars, and wafers take two to three months from start to shipment. Once this begins the design can no longer change.']],
+    specs:[['Wafer','300 mm diameter'],['Masks','dozens · EUV / DUV'],['Cycle','about 2–4 months']] },
+  { id:'feol', chip:'Transistor', color:'--p-fab', group:'Manufacturing · zoomed in', en:'Front-End of Line', zh:'How one transistor is built', dur:22000,
+    lede:'Zooming into a single transistor. Taking FinFET as the example, one fin becomes a PMOS, the other an NMOS, and one gate wraps across both. The animation loops through the 10 steps below and highlights the current one.',
+    stages:[['Wafer','A 300 mm single-crystal silicon wafer, polished atomically flat'],
+            ['Etch fins','Multiple patterning prints lines finer than the lithography limit, and a hard mask guides the etch of 5–8 nm silicon fins'],
+            ['Shallow trench isolation','Fill between the fins with oxide, polish flat, then etch back to expose the top of each fin'],
+            ['Implant wells','Photoresist covers one half at a time: phosphorus makes the N-well for PMOS, boron the P-well for NMOS, then an anneal repairs the lattice'],
+            ['Dummy gate','A polysilicon placeholder gate goes across the fins, because the real gate could not survive the high-temperature steps that follow'],
+            ['Spacers','Thin silicon nitride walls on both sides of the dummy gate set the distance between gate and source/drain'],
+            ['Source/drain epitaxy','Recess the fins beside the gate and regrow them: SiGe for PMOS, whose strain makes carriers faster, and phosphorus-doped Si for NMOS'],
+            ['Fill','Deposit dielectric over everything, then polish (CMP) until the top of the dummy gate shows'],
+            ['Replacement metal gate','Remove the dummy gate, use atomic layer deposition to lay 1–2 nm of high-k dielectric and work-function metal, then fill with metal'],
+            ['Done','The gate wraps the fin on three sides and a complementary transistor pair is complete; contacts and metal wiring come next']],
+    specs:[['Fin width','about 5–8 nm'],['Gate dielectric','1–2 nm (ALD)'],['FEOL steps','hundreds']],
+    notes:['Almost every step is the same loop: deposit material or coat resist → lithography → etch or implant → strip and clean. The real flow has hundreds of steps; only the 10 key ones are shown.','At 3 nm / 2 nm with gate-all-around (GAA), the fin becomes a stack of alternating Si and SiGe. After the dummy gate is removed the SiGe is etched away, leaving suspended nanosheets that the metal gate wraps on all four sides.'] },
+  { id:'package', chip:'Package', color:'--p-fab', group:'Manufacturing', en:'Packaging & Test', zh:'From wafer to finished part', dur:11000,
+    qa:[['What it is','Each die on the wafer is probe-tested, the wafer is diced, and each die is flipped onto a substrate (flip-chip): thousands of tiny bumps on the die are soldered to the substrate, and a lid goes on top.'],
+        ['What it does','Connects power and signal pins, provides cooling and protection, then runs final test and sorts parts by the frequency they reach (binning).'],
+        ['Why it matters','Packaging is becoming part of performance. Advanced packaging (2.5D interposers, 3D stacking) joins multiple chiplets and HBM together, which is how AI chips are built.']],
+    specs:[['Bump pitch','tens to 100+ µm'],['Types','Flip-chip · 2.5D · 3D'],['Last step','test · binning']] },
 ];
 const PHASES = [
-  ['--p-front', '前端 Front-end', '把功能写成代码，并证明它是对的', ['spec', 'rtl', 'verify', 'synth']],
-  ['--p-back', '后端 Back-end', '把电路变成可以制造的物理版图', ['floorplan', 'place', 'cts', 'route', 'signoff']],
-  ['--p-fab', '制造 Manufacturing', '流片、光刻、造晶体管、封装、测试', ['fab', 'feol', 'package']],
+  ['--p-front', 'Front end', 'Write the function as code and prove it is correct', ['spec', 'rtl', 'verify', 'synth']],
+  ['--p-back', 'Back end', 'Turn the circuit into a manufacturable layout', ['floorplan', 'place', 'cts', 'route', 'signoff']],
+  ['--p-fab', 'Manufacturing', 'Tapeout, lithography, transistors, packaging, test', ['fab', 'feol', 'package']],
 ];
 
 /* ================= 面板 UI ================= */
@@ -312,8 +324,8 @@ function setPlaying(on) {
   stepStart = performance.now();
   btnPlay.setAttribute('aria-pressed', String(on));
   btnPlay.innerHTML = on
-    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>暂停'
-    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>自动播放';
+    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>Pause'
+    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Autoplay';
   if (!on) progress.style.transform = 'scaleX(0)';
 }
 
@@ -348,7 +360,7 @@ try {
 } catch (err) {
   console.warn(err);
   const fb = $('#fallback');
-  fb.textContent = '3D 场景没能加载（需要 WebGL，并能访问 cdn.jsdelivr.net）。右侧的文字讲解仍然可以正常阅读。';
+  fb.textContent = 'The 3D scene could not load (it needs WebGL and access to cdn.jsdelivr.net). The text on the right still works.';
   fb.hidden = false;
   $('#hint').hidden = true;
 }
@@ -357,7 +369,7 @@ goTo(startIdx, true);
 /* ================= 3D 场景 ================= */
 function initScene(ui) {
   const T = window.THREE;
-  if (!T || !T.OrbitControls) throw new Error('three.js 没有加载');
+  if (!T || !T.OrbitControls) throw new Error('three.js did not load');
   T.ColorManagement.legacyMode = false;
 
   const stageEl = $('#stage'), canvas = $('#scene'), labelsEl = $('#labels');
@@ -391,10 +403,10 @@ function initScene(ui) {
   const WP = V(17, 0, -8);          // 晶圆 / 光刻机位置
   const PP = V(17, 0, 9);           // 封装位置
   const BLOCKS = [
-    { id: 'cpu', name: 'CPU 核心', sub: 'CPU cores', c: '--p-cpu', x: -2.5, z: -2.3, w: 3.8, d: 4.2, cells: true },
-    { id: 'npu', name: 'NPU 加速器', sub: 'AI 计算', c: '--p-npu', x: 2.1, z: -2.3, w: 4.6, d: 4.2, cells: true },
-    { id: 'sram', name: 'SRAM 缓存', sub: '宏单元', c: '--p-sram', x: -2.5, z: 2.3, w: 3.8, d: 4.2, cells: false },
-    { id: 'io', name: 'NoC / IO', sub: '互联 · 接口', c: '--p-io', x: 2.1, z: 2.3, w: 4.6, d: 4.2, cells: true },
+    { id: 'cpu', name: 'CPU cores', sub: 'general compute', c: '--p-cpu', x: -2.5, z: -2.3, w: 3.8, d: 4.2, cells: true },
+    { id: 'npu', name: 'NPU', sub: 'AI accelerator', c: '--p-npu', x: 2.1, z: -2.3, w: 4.6, d: 4.2, cells: true },
+    { id: 'sram', name: 'SRAM cache', sub: 'macros', c: '--p-sram', x: -2.5, z: 2.3, w: 3.8, d: 4.2, cells: false },
+    { id: 'io', name: 'NoC / IO', sub: 'interconnect · IO', c: '--p-io', x: 2.1, z: 2.3, w: 4.6, d: 4.2, cells: true },
   ];
 
   /* ---- 环境与灯光 ---- */
@@ -654,7 +666,7 @@ function initScene(ui) {
     [['p', ');']],
     [['p', '  '], ['kw', 'always_ff '], ['p', '@('], ['kw', 'posedge '], ['id', 'clk '], ['kw', 'or negedge '], ['id', 'rst_n'], ['p', ')']],
     [['p', '    '], ['kw', 'if '], ['p', '(!rst_n)      '], ['id', 'acc '], ['p', '<= '], ['num', "'0"], ['p', ';']],
-    [['p', '    '], ['kw', 'else if '], ['p', '(valid)  '], ['id', 'acc '], ['p', '<= acc + a * b;'], ['cm', '  // 乘加']],
+    [['p', '    '], ['kw', 'else if '], ['p', '(valid)  '], ['id', 'acc '], ['p', '<= acc + a * b;'], ['cm', '  // multiply-accumulate']],
     [['kw', 'endmodule']],
   ];
   const CODE_LEN = CODE.reduce((s, l) => s + l.reduce((a, [, t]) => a + t.length, 0) + 1, 0);
@@ -862,17 +874,17 @@ function initScene(ui) {
   anchor('dgate', 3.2, 1.3, 0, dgate); anchor('spacer', 3.6, 3.5, 0.62, feolG); anchor('epip', -1.3, 2.3, 2.2, feolG);
   anchor('epin', 1.3, 2.3, -2.2, feolG); anchor('ild', -3.6, 3.5, 3.0, feolG); anchor('hk', 2.8, 3.53, 0.53, feolG); anchor('mg', -2.6, 3.48, 0, feolG);
   const LBL = {
-    cpu: ['CPU 核心', 'CPU cores', '--p-cpu'], npu: ['NPU 加速器', 'AI 计算', '--p-npu'], sram: ['SRAM', '片上缓存', '--p-sram'], io: ['NoC / IO', '互联 · 接口', '--p-io'],
-    tb: ['Testbench', '测试平台', '--p-test'], screen: ['mac_unit.sv', 'RTL 代码', '--p-front'], cell: ['标准单元', 'Std cell', '--p-front'],
-    macro: ['SRAM macro', '宏单元', '--p-sram'], pad: ['IO pad', '引脚', '--copper'], power: ['电源环 / 电源条', 'Power', '--copper'], row: ['单元行', 'Std-cell rows', '--p-back'],
-    pll: ['PLL', '时钟源', '--p-clk'], htree: ['H-tree', '时钟树', '--p-clk'], ff: ['触发器', 'Flip-flop', '--p-clk'],
-    m1: ['M1', '最细最密', '--p-back'], m2: ['M2', '', '--p-back'], m3: ['M3', '', '--p-back'], m4: ['M4', '', '--p-back'], m5: ['M5', '', '--p-back'], m6: ['M6', '电源 · 最粗', '--p-back'],
-    crit: ['关键路径', 'Critical path', '--p-hot'], ir: ['IR drop', '电压降热点', '--p-hot'], drc: ['DRC', '违例', '--p-hot'],
-    wafer: ['晶圆', '300 mm wafer', '--p-fab'], reticle: ['掩膜', 'Reticle', '--p-fab'], lens: ['投影物镜', 'Lens', '--p-fab'], expose: ['正在曝光的 die', '', '--p-light'],
-    pkg: ['封装', 'Package', '--p-fab'], pkgdie: ['Die', '倒装 flip-chip', '--p-fab'], bump: ['Bump', '凸点', '--copper'], sub: ['基板', 'Substrate', '--p-back'], lid: ['散热盖', 'Lid', '--ink-2'], bga: ['BGA 焊球', '接主板', '--ink-2'],
-    si: ['硅衬底', 'Si wafer', '--ink-2'], fin: ['鳍 Fin', '沟道', '--p-front'], mask: ['硬掩膜', 'Hard mask', '--p-front'], sti: ['STI', '隔离氧化物', '--p-io'],
-    well: ['N 阱 | P 阱', '离子注入', '--p-npu'], resist: ['光刻胶', '挡住另一半', '--copper'], dgate: ['假栅', '多晶硅占位', '--p-sram'], spacer: ['侧墙', 'Spacer', '--p-io'],
-    epip: ['SiGe 源漏', 'PMOS', '--p-npu'], epin: ['Si:P 源漏', 'NMOS', '--p-test'], ild: ['介质', 'ILD', '--ink-2'], hk: ['高 k 介质', 'HfO₂', '--p-sram'], mg: ['金属栅', 'Metal gate', '--p-back'],
+    cpu: ['CPU cores', '', '--p-cpu'], npu: ['NPU', 'AI accelerator', '--p-npu'], sram: ['SRAM', 'on-chip cache', '--p-sram'], io: ['NoC / IO', 'interconnect · IO', '--p-io'],
+    tb: ['Testbench', '', '--p-test'], screen: ['mac_unit.sv', 'RTL code', '--p-front'], cell: ['Standard cell', '', '--p-front'],
+    macro: ['SRAM macro', '', '--p-sram'], pad: ['IO pad', '', '--copper'], power: ['Power ring / straps', '', '--copper'], row: ['Cell rows', '', '--p-back'],
+    pll: ['PLL', 'clock source', '--p-clk'], htree: ['H-tree', 'clock tree', '--p-clk'], ff: ['Flip-flop', '', '--p-clk'],
+    m1: ['M1', 'finest, densest', '--p-back'], m2: ['M2', '', '--p-back'], m3: ['M3', '', '--p-back'], m4: ['M4', '', '--p-back'], m5: ['M5', '', '--p-back'], m6: ['M6', 'power · thickest', '--p-back'],
+    crit: ['Critical path', '', '--p-hot'], ir: ['IR drop', 'voltage hot spot', '--p-hot'], drc: ['DRC', 'violation', '--p-hot'],
+    wafer: ['Wafer', '300 mm', '--p-fab'], reticle: ['Reticle', 'mask', '--p-fab'], lens: ['Projection lens', '', '--p-fab'], expose: ['Die being exposed', '', '--p-light'],
+    pkg: ['Package', '', '--p-fab'], pkgdie: ['Die', 'flip-chip', '--p-fab'], bump: ['Bumps', '', '--copper'], sub: ['Substrate', '', '--p-back'], lid: ['Lid', 'heat spreader', '--ink-2'], bga: ['BGA balls', 'to the board', '--ink-2'],
+    si: ['Silicon substrate', '', '--ink-2'], fin: ['Fin', 'channel', '--p-front'], mask: ['Hard mask', '', '--p-front'], sti: ['STI', 'isolation oxide', '--p-io'],
+    well: ['N-well | P-well', 'ion implant', '--p-npu'], resist: ['Photoresist', 'masks the other half', '--copper'], dgate: ['Dummy gate', 'poly placeholder', '--p-sram'], spacer: ['Spacer', '', '--p-io'],
+    epip: ['SiGe S/D', 'PMOS', '--p-npu'], epin: ['Si:P S/D', 'NMOS', '--p-test'], ild: ['Dielectric', 'ILD', '--ink-2'], hk: ['High-k', 'HfO₂', '--p-sram'], mg: ['Metal gate', '', '--p-back'],
   };
   const labelEls = {};
   for (const id in LBL) {

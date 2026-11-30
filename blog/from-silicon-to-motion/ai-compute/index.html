@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}.langsw{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:3;font:500 11.5px/1 var(--f-mono);color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:6px 9px;text-decoration:none}.langsw:hover{color:var(--ink);border-color:var(--ink-2)}
+</style>
 </head>
 <body>
-<title>AI 算力节点拆解</title>
+<title>Inside an AI Compute Node</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -178,26 +179,37 @@ button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
 </style>
 
 <div class="app">
-  <section class="stage" id="stage" aria-label="3D 场景">
-    <canvas id="scene" aria-label="可拖动旋转的 3D 模型：一个简化的 AI 计算节点"></canvas>
+  <section class="stage" id="stage" aria-label="3D scene">
+    <canvas id="scene" aria-label="A 3D model you can rotate: a simplified AI compute node"></canvas>
     <div class="labels" id="labels" aria-hidden="true"></div>
     <div class="finder" id="finder" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
     <header class="brand">
-      <h1>AI 算力节点拆解</h1>
+      <h1>Inside an AI Compute Node</h1>
       <p>GPU · SRAM · HBM · CPU · DRAM · Optics · Cooling</p>
     </header>
-    <p class="hint" id="hint"><span class="mouse">拖动旋转 · 滚轮缩放 · 右键平移 · 点部件跳转</span><span class="touch">单指旋转 · 双指缩放 · 点部件跳转</span></p>
+    <a class="langsw" id="langsw" href="zh.html" hreflang="zh" lang="zh">中文</a>
+<script>
+(() => {
+  const KEY = 'robot-atlas-lang', HERE = 'en', OTHER = 'zh';
+  let want = new URLSearchParams(location.search).get('lang');
+  if (want !== 'zh' && want !== 'en') { want = null; try { want = localStorage.getItem(KEY); } catch (e) {} }
+  const sw = document.getElementById('langsw');
+  if (want === OTHER) { location.replace(sw.getAttribute('href') + location.hash); return; }
+  sw.addEventListener('click', e => { try { localStorage.setItem(KEY, OTHER); } catch (_) {} e.preventDefault(); location.href = sw.getAttribute('href') + location.hash; });
+})();
+</script>
+    <p class="hint" id="hint"><span class="mouse">Drag to rotate · scroll to zoom · right-drag to pan · click a part to jump</span><span class="touch">One finger to rotate · pinch to zoom · tap a part to jump</span></p>
     <p class="fallback" id="fallback" hidden></p>
   </section>
 
   <aside class="panel">
-    <nav class="steps" id="steps" aria-label="讲解步骤"></nav>
+    <nav class="steps" id="steps" aria-label="Steps"></nav>
     <article class="card" id="card" aria-live="polite"></article>
     <footer class="controls">
       <div class="progress" id="progress"></div>
-      <button class="btn" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>上一步</button>
+      <button class="btn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back</button>
       <button class="btn" id="play" type="button" aria-pressed="false"></button>
-      <button class="btn" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button class="btn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     </footer>
   </aside>
 </div>
@@ -214,61 +226,61 @@ const pad = n => String(n).padStart(2, '0');
 
 /* ================= 讲解内容 ================= */
 const STEPS = [
-  { id:'overview', chip:'总览', color:'--ink', group:'总览', en:'AI Compute Node', zh:'AI 计算节点', dur:10000,
-    lede:'这是一块简化的 AI 服务器主板。GPU 负责计算；数据按离 GPU 的远近，分三层存放；CPU 负责调度；光模块把这台机器接进集群；水冷把芯片发出的热量带走。',
-    legend:[['gpu','--p-gpu','GPU','计算'],['sram','--p-sram','SRAM','片上缓存'],['hbm','--p-hbm','HBM','GPU 显存'],['cpu','--p-cpu','CPU','调度'],['dram','--p-dram','DRAM','内存条'],['optical','--p-opt','光模块','联网'],['cooling','--p-cold','水冷','散热'],['journey','--copper','全流程','串起来看']],
-    notes:['拖动旋转，滚轮或双指缩放。点「下一步」逐个看，也可以直接点图里的部件。','图中尺寸是示意，不是真实比例。冷板暂时抬起（爆炸视图），方便看到下面的芯片。'] },
-  { id:'gpu', chip:'GPU', color:'--p-gpu', group:'计算', en:'GPU', zh:'图形处理器 · AI 加速器', dur:10000,
-    qa:[['是什么','一颗由上百个计算单元（SM）组成的芯片，每个 SM 里有专门做矩阵乘法的 Tensor Core。芯片表面闪烁的格子就是 SM。'],
-        ['负责什么','大模型训练和推理里几乎所有的乘加运算。'],
-        ['为什么重要','大模型的计算本质上是海量矩阵乘法。GPU 能让几万个运算同时进行，算力高低直接决定一次训练要几周还是几个月。']],
-    specs:[['计算单元','100+ 个 SM'],['低精度算力','数 PFLOPS'],['单颗功耗','700–1400 W']] },
-  { id:'sram', chip:'SRAM', color:'--p-sram', group:'存储 · 第 1 层', en:'SRAM', zh:'片上缓存（寄存器 · L1 · L2 Cache）', dur:10000,
-    qa:[['是什么','直接做在 GPU 芯片里的存储。每个 bit 用 6 个晶体管锁存，不需要刷新。图中金色的小块就是：每个 SM 自带一小块，中间横着的长条是共享的 L2 Cache。'],
-        ['负责什么','存放计算单元马上要用的数据，比如矩阵切出来的一小块（tile）。'],
-        ['为什么重要','它最快，但很占芯片面积，所以总共只有几十到一两百 MB。很多算子优化（比如 FlashAttention）的思路，就是让数据在 SRAM 里多用几次，少回 HBM 去取。']],
-    specs:[['容量','几十–上百 MB'],['带宽','数十 TB/s'],['延迟','1–150 ns']] },
-  { id:'hbm', chip:'HBM', color:'--p-hbm', group:'存储 · 第 2 层', en:'HBM', zh:'高带宽内存 High Bandwidth Memory', dur:11000,
-    qa:[['是什么','把 8–12 层 DRAM 芯片竖着叠起来，用硅通孔（TSV）上下打通，再和 GPU 一起放在硅中介层（interposer）上。图中把每一堆的各层拉开了。'],
-        ['负责什么','存放模型权重、KV cache 和中间激活，相当于 GPU 的主内存。'],
-        ['为什么重要','每堆 HBM 有 1024 根数据线，几堆加起来每秒能传几 TB。大模型每生成一个 token 都要把权重读一遍，速度常常卡在 HBM 带宽上，这就是常说的「内存墙」。']],
-    specs:[['容量','80–288 GB'],['带宽','3–8 TB/s'],['延迟','数百 ns']],
-    notes:['HBM 的产能也是 AI 芯片供应的主要瓶颈之一。'] },
-  { id:'cpu', chip:'CPU', color:'--p-cpu', group:'调度', en:'CPU', zh:'中央处理器', dur:10000,
-    qa:[['是什么','通用处理器。核心数从几十到一百多个，远少于 GPU，但每个核心都擅长复杂的逻辑和分支判断。'],
-        ['负责什么','运行操作系统和训练框架：读取数据、做预处理、把计算任务排队发给 GPU，并处理网络和硬盘 I/O。'],
-        ['为什么重要','它是节点里的调度员。CPU 喂数据跟不上，昂贵的 GPU 就只能空等。常见搭配是 1 颗 CPU 带 2–4 颗 GPU。']],
-    specs:[['核心数','几十–100+'],['连 GPU','PCIe 5.0 / NVLink-C2C'],['单向带宽','64–450 GB/s']] },
-  { id:'dram', chip:'DRAM', color:'--p-dram', group:'存储 · 第 3 层', en:'DRAM', zh:'内存条 · DDR5', dur:10000,
-    qa:[['是什么','插在 CPU 旁边的内存条。每个 bit 用一个电容存储，需要不停刷新。'],
-        ['负责什么','CPU 的工作内存：放数据集、预处理结果和 checkpoint 缓冲；HBM 装不下时，也能临时存放 GPU 的数据（offload）。'],
-        ['为什么重要','容量大、单价低，一台服务器能装 1–2 TB 甚至更多。但它离 GPU 远，数据要经过 CPU 和 PCIe 才到得了 GPU，速度比 HBM 慢一个数量级以上。']],
-    specs:[['容量','0.5–2 TB+'],['CPU 侧带宽','300–600 GB/s'],['CPU 侧延迟','约 100 ns']] },
-  { id:'hierarchy', chip:'存储层级', color:'--p-hbm', group:'存储 · 取舍', en:'Memory Hierarchy', zh:'存储层级：快、大、便宜，只能选两个', dur:12000,
-    lede:'数据从 DRAM 搬进 HBM，再分块读进 SRAM 给计算单元用。越靠近计算核心，越快、越小、越贵；越远，越大、越便宜、越慢。图中粒子流动的快慢和疏密代表带宽。',
+  { id:'overview', chip:'Overview', color:'--ink', group:'Overview', en:'AI Compute Node', zh:'One server, opened up', dur:10000,
+    lede:'This is a simplified AI server board. The GPU computes. Data is stored in three tiers by distance from the GPU. The CPU orchestrates, optical transceivers connect the machine to the cluster, and liquid cooling carries away the heat the chips produce.',
+    legend:[['gpu','--p-gpu','GPU','compute'],['sram','--p-sram','SRAM','on-chip cache'],['hbm','--p-hbm','HBM','GPU memory'],['cpu','--p-cpu','CPU','orchestration'],['dram','--p-dram','DRAM','system memory'],['optical','--p-opt','Optics','networking'],['cooling','--p-cold','Cooling','heat removal'],['journey','--copper','End to end','all together']],
+    notes:['Drag to rotate, scroll or pinch to zoom. Click Next to go through the parts one by one, or click a part in the scene.','Sizes are illustrative, not to scale. The cold plate is lifted (exploded view) so you can see the chips underneath.'] },
+  { id:'gpu', chip:'GPU', color:'--p-gpu', group:'Compute', en:'GPU', zh:'Graphics processor · AI accelerator', dur:10000,
+    qa:[['What it is','A chip made of over a hundred streaming multiprocessors (SMs), each with Tensor Cores built for matrix multiplication. The flickering cells on the die are the SMs.'],
+        ['What it does','Almost all the multiply-adds in training and serving large models.'],
+        ['Why it matters','Large-model compute is essentially enormous matrix multiplications. A GPU runs tens of thousands of operations at once, and its throughput decides whether a training run takes weeks or months.']],
+    specs:[['Compute units','100+ SMs'],['Low-precision','several PFLOPS'],['Power','700–1400 W']] },
+  { id:'sram', chip:'SRAM', color:'--p-sram', group:'Memory · tier 1', en:'SRAM', zh:'On-chip cache (registers · L1 · L2)', dur:10000,
+    qa:[['What it is','Memory built directly into the GPU die. Each bit is held by six transistors and never needs refreshing. The small gold blocks are SRAM: each SM has its own, and the long bar across the middle is the shared L2 cache.'],
+        ['What it does','Holds the data the compute units need right now, such as a tile cut from a matrix.'],
+        ['Why it matters','It is the fastest memory but takes a lot of die area, so there are only tens to a couple of hundred MB in total. Many kernel optimizations, FlashAttention among them, work by reusing data in SRAM and going back to HBM less often.']],
+    specs:[['Capacity','tens–100+ MB'],['Bandwidth','tens of TB/s'],['Latency','1–150 ns']] },
+  { id:'hbm', chip:'HBM', color:'--p-hbm', group:'Memory · tier 2', en:'HBM', zh:'High Bandwidth Memory', dur:11000,
+    qa:[['What it is','8–12 DRAM dies stacked vertically and connected by through-silicon vias (TSVs), sitting next to the GPU on a silicon interposer. The layers of each stack are pulled apart here.'],
+        ['What it does','Holds model weights, the KV cache and intermediate activations. It is the GPU’s main memory.'],
+        ['Why it matters','Each HBM stack has 1024 data lines, and several stacks together move several TB per second. Generating each token reads the weights once, so speed is often limited by HBM bandwidth. This is the “memory wall”.']],
+    specs:[['Capacity','80–288 GB'],['Bandwidth','3–8 TB/s'],['Latency','hundreds of ns']],
+    notes:['HBM production capacity is also one of the main bottlenecks in AI chip supply.'] },
+  { id:'cpu', chip:'CPU', color:'--p-cpu', group:'Orchestration', en:'CPU', zh:'Central processing unit', dur:10000,
+    qa:[['What it is','A general-purpose processor with tens to over a hundred cores, far fewer than a GPU, but each core is good at complex logic and branching.'],
+        ['What it does','Runs the operating system and the training framework: loads data, preprocesses it, queues work for the GPUs and handles network and disk I/O.'],
+        ['Why it matters','It is the node’s dispatcher. If the CPU cannot feed data fast enough, expensive GPUs sit idle. A common ratio is one CPU per 2–4 GPUs.']],
+    specs:[['Cores','tens–100+'],['GPU link','PCIe 5.0 / NVLink-C2C'],['One-way BW','64–450 GB/s']] },
+  { id:'dram', chip:'DRAM', color:'--p-dram', group:'Memory · tier 3', en:'DRAM', zh:'System memory · DDR5', dur:10000,
+    qa:[['What it is','Memory modules next to the CPU. Each bit is stored in a capacitor and must be refreshed constantly.'],
+        ['What it does','The CPU’s working memory for datasets, preprocessing results and checkpoint buffers. When HBM runs out it can also hold GPU data temporarily (offload).'],
+        ['Why it matters','It is large and cheap: one server can hold 1–2 TB or more. But it is far from the GPU; data has to pass through the CPU and PCIe, more than an order of magnitude slower than HBM.']],
+    specs:[['Capacity','0.5–2 TB+'],['CPU-side BW','300–600 GB/s'],['CPU-side latency','about 100 ns']] },
+  { id:'hierarchy', chip:'Hierarchy', color:'--p-hbm', group:'Memory · trade-offs', en:'Memory Hierarchy', zh:'Fast, large, cheap: pick two', dur:12000,
+    lede:'Data moves from DRAM into HBM, then in tiles into SRAM for the compute units. Closer to compute means faster, smaller and more expensive; farther means larger, cheaper and slower. The speed and density of the particle streams stand for bandwidth.',
     tiers:true,
-    notes:['带宽和延迟按 GPU 的视角算：DRAM 里的数据要经过 CPU 和 PCIe / NVLink-C2C 才能到 GPU。条形是对数刻度，数值是常见量级，各代产品差别很大。','所以写高性能程序，核心就是<strong>让数据尽量待在离计算近的地方</strong>。'] },
-  { id:'optical', chip:'光模块', color:'--p-opt', group:'互联', en:'Optical Transceiver', zh:'光模块', dur:11000,
-    qa:[['是什么','插在网卡或交换机端口上的小模块，里面有 DSP 芯片、激光器和光电探测器（photodiode）。图中把外壳调成了透明。'],
-        ['负责什么','发送时把电信号调制成光脉冲射进光纤，接收时再把光变回电信号。'],
-        ['为什么重要','训练大模型要几千到几万颗 GPU 一起算，彼此要不停交换梯度。高速铜缆只能传几米，光纤能传几百米到几公里。一个万卡集群要用上万只光模块，单只速率已到 800G 和 1.6T。']],
-    specs:[['速率','400G–1.6T'],['功耗','约 10–30 W/只'],['距离','100 m–2 km']],
-    notes:['趋势是把光引擎直接封装到交换芯片或 GPU 旁边（CPO，共封装光学），省掉一段电信号路径，进一步省电。'] },
-  { id:'cooling', chip:'水冷', color:'--p-cold', group:'散热', en:'Liquid Cooling', zh:'水冷 · 冷板 Cold Plate', dur:11000,
-    qa:[['是什么','一块紧贴芯片的铜冷板，内部有细密的微通道。冷却液从一端流入，吸热后从另一端流出，回到机柜外的 CDU（冷却液分配单元）把热量交换出去。'],
-        ['负责什么','带走 GPU 每颗 700–1400 W 的发热，让芯片保持在安全温度、跑满频率。'],
-        ['为什么重要','一个满配 AI 机柜可达 100 kW 以上，风冷一般只能应付三四十 kW。同样体积的水，能吸收的热量约是空气的 3500 倍。']],
-    specs:[['进液温度','约 25–40 °C'],['流经温升','约 10 °C'],['单柜功率','100+ kW']],
-    notes:['冷板已经压到芯片上。管里的颜色代表冷却液温度：蓝色是冷液，流过芯片后变红。'] },
-  { id:'journey', chip:'全流程', color:'--copper', group:'串起来', en:'End to End', zh:'一份数据在节点里走一圈', dur:19000,
-    lede:'把所有部件串起来：跟着发光的小球，看一次请求怎样穿过整个节点。',
-    stages:['光纤送来数据，光模块把光变成电','网卡交给 CPU 预处理，暂存在 DRAM','数据经 PCIe / NVLink 搬进 HBM','分块读进 SRAM，Tensor Core 做矩阵乘','结果变回光信号，发给其他节点'],
-    notes:['整个过程中，冷却液一直在把热量带走。'] },
+    notes:['Bandwidth and latency are seen from the GPU: data in DRAM has to cross the CPU and PCIe / NVLink-C2C to reach it. Bars use a log scale; values are typical orders of magnitude and vary a lot between generations.','So the core of high-performance code is <strong>keeping data as close to compute as possible</strong>.'] },
+  { id:'optical', chip:'Optics', color:'--p-opt', group:'Interconnect', en:'Optical Transceiver', zh:'Turning bits into light', dur:11000,
+    qa:[['What it is','A small module that plugs into a NIC or switch port, containing a DSP chip, lasers and photodiodes. The shell is shown transparent.'],
+        ['What it does','On transmit it modulates electrical signals into light pulses in the fiber; on receive it turns light back into electrical signals.'],
+        ['Why it matters','Training a large model uses thousands to tens of thousands of GPUs that constantly exchange gradients. High-speed copper reaches only a few meters; fiber reaches hundreds of meters to kilometers. A 10,000-GPU cluster uses tens of thousands of transceivers, each now running at 800G or 1.6T.']],
+    specs:[['Speed','400G–1.6T'],['Power','about 10–30 W each'],['Reach','100 m–2 km']],
+    notes:['The trend is to package the optical engine right next to the switch chip or GPU (co-packaged optics, CPO), cutting out part of the electrical path to save more power.'] },
+  { id:'cooling', chip:'Cooling', color:'--p-cold', group:'Thermal', en:'Liquid Cooling', zh:'Cold plates', dur:11000,
+    qa:[['What it is','A copper cold plate pressed onto the chip, full of fine microchannels. Coolant flows in one end, picks up heat and leaves the other, returning to a coolant distribution unit (CDU) outside the rack that exchanges the heat away.'],
+        ['What it does','Removes 700–1400 W of heat per GPU, keeping chips at safe temperatures and full clock speed.'],
+        ['Why it matters','A full AI rack can exceed 100 kW, while air cooling usually handles 30–40 kW. A given volume of water absorbs about 3500 times as much heat as air.']],
+    specs:[['Inlet temp','about 25–40 °C'],['Temp rise','about 10 °C'],['Rack power','100+ kW']],
+    notes:['The cold plate is now pressed onto the chips. Color in the tubes shows coolant temperature: blue is cold, and it turns red after passing over the chips.'] },
+  { id:'journey', chip:'End to end', color:'--copper', group:'All together', en:'End to End', zh:'One batch of data through the node', dur:19000,
+    lede:'Putting it all together: follow the glowing dot to see how one request travels through the whole node.',
+    stages:['Data arrives over fiber; the transceiver turns light into electrical signals','The NIC hands it to the CPU for preprocessing, staged in DRAM','Data moves into HBM over PCIe / NVLink','Tiles are read into SRAM and Tensor Cores multiply matrices','Results go back out as light to other nodes'],
+    notes:['Throughout, the coolant keeps carrying the heat away.'] },
 ];
 const TIERS = [
-  { name:'SRAM', c:'--p-sram', cap:['几十–上百 MB',0.1], bw:['数十 TB/s',30],   lat:['1–150 ns',20] },
-  { name:'HBM',  c:'--p-hbm',  cap:['80–288 GB',150],   bw:['3–8 TB/s',5],     lat:['数百 ns',400] },
-  { name:'DRAM', c:'--p-dram', cap:['0.5–2 TB',1000],   bw:['0.06–0.45 TB/s',0.15], lat:['微秒级',2000] },
+  { name:'SRAM', c:'--p-sram', cap:['tens–100+ MB',0.1], bw:['tens of TB/s',30],   lat:['1–150 ns',20] },
+  { name:'HBM',  c:'--p-hbm',  cap:['80–288 GB',150],   bw:['3–8 TB/s',5],     lat:['hundreds of ns',400] },
+  { name:'DRAM', c:'--p-dram', cap:['0.5–2 TB',1000],   bw:['0.06–0.45 TB/s',0.15], lat:['microseconds',2000] },
 ];
 const TIER_SCALE = { cap:[-1.5,3.2], bw:[-1.2,1.6], lat:[0,3.5] }; // log10 范围：GB / TB/s / ns
 const barW = (k, v) => { const [lo, hi] = TIER_SCALE[k]; return Math.max(3, Math.min(100, (Math.log10(v) - lo) / (hi - lo) * 100)).toFixed(1) + '%'; };
@@ -281,10 +293,10 @@ stepsNav.innerHTML = STEPS.map((s, i) =>
   `<button type="button" class="chip" id="chip-${s.id}" data-i="${i}" style="--pc:var(${s.color})"><span class="n">${pad(i + 1)}</span>${s.chip}</button>`).join('');
 
 function tiersHTML() {
-  const head = `<div class="row head"><span></span><span>容量<small>GB · 越大越能装</small></span><span>带宽<small>TB/s · 越高越快</small></span><span>延迟<small>ns · 越低越快</small></span></div>`;
+  const head = `<div class="row head"><span></span><span>Capacity<small>GB · larger holds more</small></span><span>Bandwidth<small>TB/s · higher is faster</small></span><span>Latency<small>ns · lower is faster</small></span></div>`;
   const rows = TIERS.map(t => `<div class="row" style="--pc:var(${t.c})"><span class="name"><i></i>${t.name}</span>` +
     ['cap', 'bw', 'lat'].map(k => `<div class="m"><div class="bar" style="--w:${barW(k, t[k][1])}"></div><b>${t[k][0]}</b></div>`).join('') + `</div>`).join('');
-  return `<div class="tiers" role="table" aria-label="三层存储对比">${head}${rows}</div>`;
+  return `<div class="tiers" role="table" aria-label="Three memory tiers compared">${head}${rows}</div>`;
 }
 
 function renderCard(i) {
@@ -318,8 +330,8 @@ function setPlaying(on) {
   stepStart = performance.now();
   btnPlay.setAttribute('aria-pressed', String(on));
   btnPlay.innerHTML = on
-    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>暂停'
-    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>自动播放';
+    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>Pause'
+    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Autoplay';
   if (!on) progress.style.transform = 'scaleX(0)';
 }
 
@@ -361,7 +373,7 @@ try {
 } catch (err) {
   console.warn(err);
   const fb = $('#fallback');
-  fb.textContent = '3D 场景没能加载（需要 WebGL，并能访问 cdn.jsdelivr.net）。右侧的文字讲解仍然可以正常阅读。';
+  fb.textContent = 'The 3D scene could not load (it needs WebGL and access to cdn.jsdelivr.net). The text on the right still works.';
   fb.hidden = false;
   $('#hint').hidden = true;
 }
@@ -370,7 +382,7 @@ goTo(startIdx, true);
 /* ================= 3D 场景 ================= */
 function initScene(ui) {
   const T = window.THREE;
-  if (!T || !T.OrbitControls) throw new Error('three.js 没有加载');
+  if (!T || !T.OrbitControls) throw new Error('three.js did not load');
   T.ColorManagement.legacyMode = false;
 
   const stageEl = $('#stage'), canvas = $('#scene'), labelsEl = $('#labels'), finderEl = $('#finder');
@@ -928,13 +940,13 @@ function initScene(ui) {
   anchor('plate', 2.6, 0.56, 2.6, plate);
   anchor('cdu', MX, 9.6, (MZS + MZR) / 2);
   const LBL = {
-    gpu: ['GPU die', '计算核心', '--p-gpu'], sram: ['SRAM', 'L1 / L2 缓存', '--p-sram'], hbm: ['HBM ×6', '高带宽内存', '--p-hbm'],
-    interposer: ['Interposer', '硅中介层', '--p-hbm'], tsv: ['TSV', '硅通孔', '--p-hbm'], cpu: ['CPU', '中央处理器', '--p-cpu'],
-    dram: ['DRAM', 'DDR5 内存条', '--p-dram'], nic: ['NIC', '网卡', '--p-elec'], optical: ['光模块', 'Transceiver', '--p-opt'],
-    dsp: ['DSP', '信号处理', '--p-elec'], laser: ['Laser', '激光器 · 电→光', '--p-opt'], pd: ['Photodiode', '探测器 · 光→电', '--p-opt'],
-    fiber: ['光纤', 'Fiber', '--p-opt'], switch: ['交换机', '→ 其他 GPU 节点', '--ink-2'], plate: ['Cold plate', '铜冷板', '--p-hot'], cdu: ['冷却液', '往返 CDU', '--p-cold'],
+    gpu: ['GPU die', 'compute', '--p-gpu'], sram: ['SRAM', 'L1 / L2 cache', '--p-sram'], hbm: ['HBM ×6', 'high-bandwidth memory', '--p-hbm'],
+    interposer: ['Interposer', 'silicon', '--p-hbm'], tsv: ['TSV', 'through-silicon via', '--p-hbm'], cpu: ['CPU', 'host processor', '--p-cpu'],
+    dram: ['DRAM', 'DDR5 DIMMs', '--p-dram'], nic: ['NIC', 'network card', '--p-elec'], optical: ['Optical module', 'transceiver', '--p-opt'],
+    dsp: ['DSP', 'signal processing', '--p-elec'], laser: ['Laser', 'electrical → light', '--p-opt'], pd: ['Photodiode', 'light → electrical', '--p-opt'],
+    fiber: ['Fiber', '', '--p-opt'], switch: ['Switch', '→ other GPU nodes', '--ink-2'], plate: ['Cold plate', 'copper', '--p-hot'], cdu: ['Coolant', 'to and from the CDU', '--p-cold'],
   };
-  const ALT = { hierarchy: { sram: ['SRAM', '最快 · 最小'], hbm: ['HBM', '居中'], dram: ['DRAM', '最大 · 最慢'], cpu: ['CPU', '中转站'] } };
+  const ALT = { hierarchy: { sram: ['SRAM', 'fastest · smallest'], hbm: ['HBM', 'in between'], dram: ['DRAM', 'largest · slowest'], cpu: ['CPU', 'relay'] } };
   const labelEls = {};
   for (const id in LBL) {
     const el = document.createElement('div');

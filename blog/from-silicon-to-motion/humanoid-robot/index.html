@@ -1,12 +1,13 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}.langsw{position:absolute;top:12px;right:max(12px,env(safe-area-inset-right,0px));z-index:3;font:500 11.5px/1 var(--f-mono);color:var(--ink-2);background:var(--paper);border:1px solid var(--rule);border-radius:3px;padding:6px 9px;text-decoration:none}.langsw:hover{color:var(--ink);border-color:var(--ink-2)}
+</style>
 </head>
 <body>
-<title>人形机器人关节与控制</title>
+<title>Humanoid Actuators and Control</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -184,25 +185,36 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 </style>
 
 <div class="app">
-  <section class="stage" id="stage" aria-label="3D 场景">
-    <canvas id="scene" aria-label="可拖动旋转的 3D 模型：一台人形机器人和一个拆开的关节模组"></canvas>
+  <section class="stage" id="stage" aria-label="3D scene">
+    <canvas id="scene" aria-label="A 3D model you can rotate: a humanoid robot and an exploded joint actuator"></canvas>
     <div class="labels" id="labels" aria-hidden="true"></div>
     <header class="brand">
-      <h1>人形机器人关节与控制</h1>
+      <h1>Humanoid Actuators and Control</h1>
       <p>Actuator · Planetary · FOC · PID · Force · Impedance · Balance</p>
     </header>
-    <p class="hint" id="hint"><span class="mouse">拖动旋转 · 滚轮缩放 · 右键平移 · 点部件跳转</span><span class="touch">单指旋转 · 双指缩放 · 点部件跳转</span></p>
+    <a class="langsw" id="langsw" href="zh.html" hreflang="zh" lang="zh">中文</a>
+<script>
+(() => {
+  const KEY = 'robot-atlas-lang', HERE = 'en', OTHER = 'zh';
+  let want = new URLSearchParams(location.search).get('lang');
+  if (want !== 'zh' && want !== 'en') { want = null; try { want = localStorage.getItem(KEY); } catch (e) {} }
+  const sw = document.getElementById('langsw');
+  if (want === OTHER) { location.replace(sw.getAttribute('href') + location.hash); return; }
+  sw.addEventListener('click', e => { try { localStorage.setItem(KEY, OTHER); } catch (_) {} e.preventDefault(); location.href = sw.getAttribute('href') + location.hash; });
+})();
+</script>
+    <p class="hint" id="hint"><span class="mouse">Drag to rotate · scroll to zoom · right-drag to pan · click a part to jump</span><span class="touch">One finger to rotate · pinch to zoom · tap a part to jump</span></p>
     <p class="fallback" id="fallback" hidden></p>
   </section>
 
   <aside class="panel">
-    <nav class="steps" id="steps" aria-label="讲解步骤"></nav>
+    <nav class="steps" id="steps" aria-label="Steps"></nav>
     <article class="card" id="card" aria-live="polite"></article>
     <footer class="controls">
       <div class="progress" id="progress"></div>
-      <button class="btn" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>上一步</button>
+      <button class="btn" id="prev" type="button" aria-label="Previous step"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>Back</button>
       <button class="btn" id="play" type="button" aria-pressed="false"></button>
-      <button class="btn" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+      <button class="btn" id="next" type="button" aria-label="Next step">Next<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
     </footer>
   </aside>
 </div>
@@ -222,74 +234,74 @@ const DEG = 180 / Math.PI;
 
 /* ================= 控制代码 ================= */
 const CODE = {
-  foc: ['foc.c', 'C · 20 kHz', `// 电流环：PWM 中断里执行，每秒 2 万次
+  foc: ['foc.c', 'C · 20 kHz', `// Current loop: runs in the PWM interrupt, 20,000 times a second
 void foc_isr(void) {
-  float th = enc_angle() * POLE_PAIRS; // 电角度
+  float th = enc_angle() * POLE_PAIRS; // electrical angle
   float ia = adc_ia(), ib = adc_ib();
-  // Clarke：三相 abc → 静止坐标 αβ
+  // Clarke: three-phase abc → stationary αβ
   float al = ia;
   float be = (ia + 2.0f * ib) * INV_SQRT3;
-  // Park：αβ → 跟着转子一起转的 dq
+  // Park: αβ → dq, which rotates with the rotor
   float c = cosf(th), s = sinf(th);
   float id =  c * al + s * be;
   float iq = -s * al + c * be;
-  // d 轴电流压到 0，q 轴电流跟踪力矩
+  // Drive d-axis current to 0; q-axis current tracks torque
   float iq_ref = tau_ref / (N * KT * ETA);
   float vd = pi_step(&pi_d, 0.0f - id);
   float vq = pi_step(&pi_q, iq_ref - iq);
-  // 反 Park + 空间矢量调制 → 三相 PWM
+  // Inverse Park + space-vector modulation → three-phase PWM
   svpwm(c * vd - s * vq, s * vd + c * vq, vbus);
 }`],
-  pid: ['joint_pid.cpp', 'C++ · 1 kHz', `// 关节位置环：每 1 ms 调用一次
+  pid: ['joint_pid.cpp', 'C++ · 1 kHz', `// Joint position loop: called every 1 ms
 float PID::update(float q_ref, float q, float dt) {
   float e = q_ref - q;
-  // 积分 + 限幅（防止积分饱和）
+  // Integral with clamping (anti-windup)
   integ = clamp(integ + e * dt, -I_MAX, I_MAX);
-  // 对测量值求导：目标跳变时不会猛踢一下
+  // Differentiate the measurement, so target steps do not kick
   float d = -(q - q_prev) / dt;
   q_prev = q;
-  d_f += ALPHA * (d - d_f);   // 低通，滤掉编码器噪声
+  d_f += ALPHA * (d - d_f);   // low-pass to remove encoder noise
   float tau = Kp * e + Ki * integ + Kd * d_f;
   return clamp(tau, -TAU_MAX, TAU_MAX);
 }`],
-  force: ['force_ctrl.cpp', 'C++ · 1 kHz', `// 末端力控（接触方向）：每 1 ms 一次
-VecN tau_m = N * KT * iq_meas;         // 电流 → 关节力矩
+  force: ['force_ctrl.cpp', 'C++ · 1 kHz', `// End-effector force control (contact direction): every 1 ms
+VecN tau_m = N * KT * iq_meas;         // current → joint torque
 Vec3 F_m = pinv(J.transpose()) * (tau_m - g(q));
 Vec3 e = F_ref - F_m;
 f_int = clamp(f_int + e * dt, -F_INT_MAX, F_INT_MAX);
-// 前馈 + PI 反馈 + 主动阻尼
+// Feedforward + PI feedback + active damping
 Vec3 F = F_ref + Kf * e + Ki * f_int - Dv * dx;
-VecN tau = J.transpose() * F + g(q);  // 加重力补偿
+VecN tau = J.transpose() * F + g(q);  // add gravity compensation
 send_torque(tau);`],
-  impedance: ['impedance.cpp', 'C++ · 1 kHz', `// 笛卡尔阻抗控制：每 1 ms 一次
-Vec3 x  = fk(q);              // 正运动学：手在哪
-Vec3 dx = J(q) * dq;          // 手的速度
-// 虚拟弹簧 + 阻尼：被推开多少，就回推多少
+  impedance: ['impedance.cpp', 'C++ · 1 kHz', `// Cartesian impedance control: every 1 ms
+Vec3 x  = fk(q);              // forward kinematics: where the hand is
+Vec3 dx = J(q) * dq;          // hand velocity
+// Virtual spring + damper: push back as far as you are pushed
 Vec3 F = K * (x_d - x) + D * (dx_d - dx);
-// 末端力 → 关节力矩，再补偿重力和科氏力
+// End force → joint torques, plus gravity and Coriolis terms
 VecN tau = J(q).transpose() * F
          + gravity(q) + coriolis(q, dq);
 for (int i = 0; i < N_JOINT; ++i)
   joint[i].set_torque(tau[i]);`],
-  balance: ['balance.cpp', 'C++ · 1 kHz', `// 脚踝策略 + 捕获点（线性倒立摆模型）
-float w   = sqrtf(G / z_com);        // 倒立摆固有频率
+  balance: ['balance.cpp', 'C++ · 1 kHz', `// Ankle strategy + capture point (linear inverted pendulum)
+float w   = sqrtf(G / z_com);        // pendulum natural frequency
 float th  = imu.pitch(), dth = imu.rate();
-float tau = Kp * th + Kd * dth;      // 脚踝把身体拉回
-float zmp = tau / (M * G);           // 压力中心位置
+float tau = Kp * th + Kd * dth;      // ankle pulls the body back
+float zmp = tau / (M * G);           // center of pressure
 if (zmp > TOE || zmp < HEEL) {
-  // 脚踝不够用了：算捕获点，往那里迈一步
+  // Ankle is not enough: step to the capture point
   Vec2 xi = com + com_vel / w;
   plan_step(xi);
 }
 ankle.set_torque(clamp(tau, M * G * HEEL, M * G * TOE));`],
-  stack: ['main_loop.cpp', 'C++ · 实时线程', `// 主控实时线程：EtherCAT 每 1 ms 同步一次
+  stack: ['main_loop.cpp', 'C++ · real-time thread', `// Main real-time thread: EtherCAT syncs every 1 ms
 while (rt_wait_next_cycle()) {
-  bus.receive();     // 30+ 关节、IMU、足底力
+  bus.receive();     // 30+ joints, IMU, foot force
   auto s = estimator.update(bus.joints, imu, feet);
   if (tick % 20 == 0)             // 50 Hz
-    act = policy.infer(s, cmd);   // RL 策略 / MPC
-  auto t = wbc.solve(s, act);     // 1 kHz 全身 QP
-  for (auto& j : bus.joints)      // 驱动器里跑 PD
+    act = policy.infer(s, cmd);   // RL policy / MPC
+  auto t = wbc.solve(s, act);     // 1 kHz whole-body QP
+  for (auto& j : bus.joints)      // drivers run PD
     j.cmd = {t.q[j.id], t.dq[j.id],
              kp[j.id], kd[j.id], t.tau[j.id]};
   bus.send(); ++tick;
@@ -309,77 +321,77 @@ function highlight(src) {
 
 /* ================= 讲解内容 ================= */
 const STEPS = [
-  { id:'overview', chip:'总览', color:'--ink', group:'总览', en:'Humanoid Robot', zh:'人形机器人是怎么动起来的', dur:12000,
-    lede:'人形机器人全身有 20–40 个关节，每个关节里装着一个关节模组：电机产生力矩，减速器把力矩放大，编码器测角度，驱动器控制电流。软件分层管理这些关节：上层决定往哪走、身体怎么摆，中层算出每个关节该出多大力，最底层的驱动器每秒几万次调节电机电流。',
+  { id:'overview', chip:'Overview', color:'--ink', group:'Overview', en:'Humanoid Robot', zh:'How a humanoid robot moves', dur:12000,
+    lede:'A humanoid has 20–40 joints, and each one holds an actuator module: a motor makes torque, a gearbox multiplies it, encoders measure angle and a driver controls current. Software manages the joints in layers. The top layer decides where to go and how to hold the body, the middle layer works out how much force each joint should produce, and the drivers at the bottom adjust motor current tens of thousands of times a second.',
     phases:true,
-    notes:['左边是机器人，右边台子上是一个关节模组。拖动旋转，滚轮或双指缩放，点机器人的关节或模组可以直接跳到对应的讲解。','控制部分的几步里有参数滑块，3D 里的手臂和身体按你调的参数实时仿真。图中尺寸和参数都是示意值。'] },
-  { id:'actuator', chip:'关节模组', color:'--c-hw', group:'硬件', en:'Joint Actuator', zh:'关节模组：一个关节里有什么', dur:14000,
-    qa:[['是什么','一个扁圆柱形的模组，图里从左到右依次是：驱动板、编码器、无框力矩电机（定子 + 转子）、行星减速器（太阳轮、行星轮、内齿圈、行星架）、交叉滚子轴承和输出法兰。模组外壳固定在上一节肢体上，输出法兰拧在下一节肢体上。'],
-        ['力矩怎么传','驱动器给定子线圈通电，磁场推着转子上的永磁体旋转；转子带动太阳轮；行星减速器把转速降到 1/6，力矩放大约 6 倍；行星架带着输出法兰转动肢体。'],
-        ['为什么做成一体','人形机器人要轻、要抗摔、还要能感知外力。把电机、减速器、传感器和驱动器做成一个扁平模组，轴向很短，正好塞进髋、膝、肩这些关节里。']],
-    specs:[['峰值力矩','膝 / 髋 100–400 N·m'],['重量','0.5–3 kg'],['编码器','14–19 bit']],
-    notes:['很多模组用双编码器：电机侧的编码器测转子角度，给 FOC 换相用；输出侧的编码器测关节真实角度，可以消除齿轮间隙带来的误差。'] },
-  { id:'planetary', chip:'行星减速器', color:'--c-hw', group:'硬件', en:'Planetary Gearbox', zh:'行星减速器', dur:14000,
-    qa:[['结构','中间的太阳轮（蓝）连着电机转子；三个行星轮（黄）一边自转，一边绕太阳轮公转；最外圈的内齿圈固定在外壳上不动；三个行星轮的轴装在行星架上，行星架就是输出。'],
-        ['传动比','内齿圈固定时，i = 1 + Z<sub>齿圈</sub> / Z<sub>太阳轮</sub>。图里太阳轮 12 齿、内齿圈 60 齿，i = 1 + 60 / 12 = 6：太阳轮转 6 圈，行星架才转 1 圈，力矩放大 6 倍再乘以约 96% 的效率。'],
-        ['为什么人形常用它','三个行星轮同时啮合、分担载荷，所以体积小、力矩大。传动比低（6–10）时还能反向驱动：外力推关节，电机会被推着转，电机电流就直接反映关节受力，不装力矩传感器也能做力控。这种设计叫准直驱（QDD）。']],
-    specs:[['齿数','12 / 24 / 60'],['传动比','6 : 1'],['单级效率','≈ 95–97%']],
-    notes:['其他常见的减速方式：谐波减速器传动比大（50–160）、几乎没有背隙，常用在手臂；摆线针轮（RV）刚度高、抗冲击；行星滚柱丝杠把旋转变成直线推拉，适合做直线关节。','三个行星轮能均匀装进去的条件是 (Z<sub>齿圈</sub> + Z<sub>太阳轮</sub>) 能被行星轮个数整除：(60 + 12) / 3 = 24。'] },
-  { id:'foc', chip:'电机 FOC', color:'--c-hw', group:'硬件', en:'Motor & FOC', zh:'无刷电机与磁场定向控制', dur:14000, lab:'foc',
-    qa:[['电机怎么转','定子上有 12 个线圈，分成 A、B、C 三相；转子外圈贴着 14 块永磁体（7 对极）。三相电流按正弦规律依次变化，合成一个旋转磁场，拖着转子转。图里线圈越亮，电流越大。'],
-        ['FOC 做了什么','把三相电流换算到跟着转子一起转的 d–q 坐标系里：d 轴对着磁体方向，q 轴和它垂直。只有 q 轴电流产生力矩，所以控制目标很简单：I<sub>d</sub> = 0，I<sub>q</sub> = 力矩 ÷ K<sub>t</sub>。右上角小图里，箭头就是电流矢量，它始终比 d 轴超前 90°。'],
-        ['为什么重要','电流环是最底层、最快的一环，每秒执行 2–4 万次。有了它，力矩就成了可以直接下指令的量，上面的 PID、力控、阻抗控制最后都落到「给多大力矩」上。']],
+    notes:['The robot is on the left and a joint actuator sits on the bench to the right. Drag to rotate, scroll or pinch to zoom, and click a joint or the module to jump to its step.','The control steps have parameter sliders, and the arm and body in 3D are simulated live with the values you set. Sizes and parameters are illustrative.'] },
+  { id:'actuator', chip:'Actuator', color:'--c-hw', group:'Hardware', en:'Joint Actuator', zh:'What is inside one joint', dur:14000,
+    qa:[['What it is','A flat cylindrical module. From left to right: the driver board, the encoder, a frameless torque motor (stator + rotor), a planetary gearbox (sun, planets, ring gear, carrier), a crossed-roller bearing and the output flange. The housing bolts to one limb and the output flange bolts to the next.'],
+        ['How torque flows','The driver energizes the stator coils and the magnetic field pushes the rotor magnets around. The rotor turns the sun gear, the planetary stage cuts speed to 1/6 and multiplies torque about 6×, and the carrier turns the output flange and the limb.'],
+        ['Why integrate it','A humanoid has to be light, survive falls and sense external force. Packing motor, gearbox, sensors and driver into one short, flat module lets it fit inside hips, knees and shoulders.']],
+    specs:[['Peak torque','knee / hip 100–400 N·m'],['Mass','0.5–3 kg'],['Encoder','14–19 bit']],
+    notes:['Many modules use two encoders. The motor-side encoder measures rotor angle for FOC commutation; the output-side encoder measures the true joint angle, removing the error from gear backlash.'] },
+  { id:'planetary', chip:'Planetary', color:'--c-hw', group:'Hardware', en:'Planetary Gearbox', zh:'Sun, planets and ring', dur:14000,
+    qa:[['Structure','The sun gear (blue) in the middle is driven by the rotor. Three planets (yellow) spin on their own axes while orbiting the sun. The ring gear outside is fixed to the housing. The planet shafts sit in the carrier, and the carrier is the output.'],
+        ['Gear ratio','With the ring fixed, i = 1 + Z<sub>ring</sub> / Z<sub>sun</sub>. Here the sun has 12 teeth and the ring 60, so i = 1 + 60 / 12 = 6: the sun turns 6 times for each turn of the carrier, and torque goes up 6× times about 96% efficiency.'],
+        ['Why humanoids use it','Three planets share the load, so the stage is compact and strong. At low ratios (6–10) it is also backdrivable: push on the joint and the motor turns. Motor current then reflects joint load directly, so force control works without a torque sensor. This is called a quasi-direct drive (QDD).']],
+    specs:[['Teeth','12 / 24 / 60'],['Ratio','6 : 1'],['Stage efficiency','≈ 95–97%']],
+    notes:['Other common reducers: harmonic drives have high ratios (50–160) and almost no backlash, and are common in arms; cycloidal (RV) reducers are stiff and shock-tolerant; planetary roller screws turn rotation into linear push-pull for linear joints.','Three planets fit evenly only if (Z<sub>ring</sub> + Z<sub>sun</sub>) is divisible by the number of planets: (60 + 12) / 3 = 24.'] },
+  { id:'foc', chip:'Motor FOC', color:'--c-hw', group:'Hardware', en:'Motor & FOC', zh:'Brushless motor and field-oriented control', dur:14000, lab:'foc',
+    qa:[['How the motor turns','The stator has 12 coils in three phases, A, B and C. The rotor carries 14 permanent magnets (7 pole pairs). The three phase currents vary sinusoidally in turn, adding up to a rotating field that drags the rotor along. Brighter coils carry more current.'],
+        ['What FOC does','It transforms the three phase currents into a d–q frame that rotates with the rotor: d points along the magnets and q is perpendicular. Only q-axis current makes torque, so the targets are simple: I<sub>d</sub> = 0 and I<sub>q</sub> = torque ÷ K<sub>t</sub>. In the small diagram, the arrow is the current vector, always 90° ahead of the d axis.'],
+        ['Why it matters','The current loop is the lowest and fastest loop, running 20,000–40,000 times a second. It makes torque something you can command directly, and PID, force control and impedance control above it all end up as a torque command.']],
     code:'foc',
-    specs:[['电流环','20–40 kHz'],['极槽','12 槽 14 极'],['关节力矩','N · K<sub>t</sub> · I<sub>q</sub> · η']] },
-  { id:'pid', chip:'PID', color:'--c-ctl', group:'关节控制', en:'PID Position Loop', zh:'PID 位置控制', dur:16000, lab:'pid',
-    lede:'最基本的关节控制：给一个目标角度，控制器根据误差算出力矩。图里半透明的前臂是目标，实体前臂是仿真出来的实际位置，目标每 2.5 秒切换一次。拖动滑块，看看曲线怎么变。',
-    qa:[['三项各管什么','P（比例）：误差越大，力矩越大，像一根弹簧。I（积分）：误差一直不消失，就慢慢加大力矩，用来消除重力造成的静差。D（微分）：根据运动速度刹车，像阻尼器，压住超调和振荡。'],
-        ['怎么调','先只加 P，调到响应够快；再加 D，把超调压下去；最后加一点 I 消除静差。I 太大会过冲、来回晃；D 太大会放大编码器噪声，所以 D 项通常要做低通滤波。']],
+    specs:[['Current loop','20–40 kHz'],['Slots / poles','12 slots, 14 poles'],['Joint torque','N · K<sub>t</sub> · I<sub>q</sub> · η']] },
+  { id:'pid', chip:'PID', color:'--c-ctl', group:'Joint control', en:'PID Position Loop', zh:'Tracking a target angle', dur:16000, lab:'pid',
+    lede:'The most basic joint controller: given a target angle, it computes torque from the error. The translucent forearm is the target and the solid one is the simulated arm. The target switches every 2.5 s. Drag the sliders and watch the curves change.',
+    qa:[['What each term does','P (proportional): more error, more torque, like a spring. I (integral): if error persists, torque slowly builds, removing the steady-state error from gravity. D (derivative): brakes based on velocity, like a damper, suppressing overshoot and oscillation.'],
+        ['How to tune','Start with P until the response is fast enough, add D to tame the overshoot, then a little I to remove steady-state error. Too much I overshoots and oscillates; too much D amplifies encoder noise, so the D term is usually low-pass filtered.']],
     code:'pid',
-    notes:['阻尼比 ζ 由 K<sub>p</sub>、K<sub>d</sub> 和转动惯量决定。ζ < 1 会超调，ζ ≈ 0.7 又快又稳，ζ > 1 不超调但变慢。','实际机器人常把它写成串级：位置环（1 kHz）给速度目标，速度环给电流目标，电流环（20 kHz）输出电压。'] },
-  { id:'force', chip:'力控', color:'--c-ctl', group:'关节控制', en:'Force Control', zh:'力控：控制用多大的力', dur:16000, lab:'force',
-    lede:'有些任务关心的是力，不是位置：擦桌子、拧螺丝、搬箱子、扶人。图里手按在一块软垫上，目标力在 10 N 和 30 N 之间切换，蓝色箭头是测到的力，灰色箭头是目标。',
-    qa:[['力从哪里测','三种办法：① 用电流估算，τ ≈ N · K<sub>t</sub> · I<sub>q</sub>，准直驱关节摩擦小，这样估就够准；② 关节力矩传感器，在输出端贴应变片，精度高但更贵、关节更软；③ 六维力传感器，装在手腕和脚踝，直接测末端受到的力和力矩。'],
-        ['怎么控','先用雅可比矩阵把末端的力换算成每个关节的力矩：τ = J<sup>T</sup>F。再拿测量值闭环：比例项让力跟得快，积分项消除摩擦和重力补偿误差带来的静差。'],
-        ['难点','接触面越硬越难控。手按在硬桌面上，一点点位置误差就是很大的力，增益一高就会来回弹。点「换成硬桌面」，再把 K<sub>f</sub> 调大试试。所以纯力控通常只用在接触方向，其他方向仍然控位置，这叫力 / 位混合控制。']],
+    notes:['The damping ratio ζ depends on K<sub>p</sub>, K<sub>d</sub> and inertia. ζ < 1 overshoots, ζ ≈ 0.7 is fast and stable, and ζ > 1 does not overshoot but is slower.','Real robots often cascade it: the position loop (1 kHz) sets a velocity target, the velocity loop sets a current target, and the current loop (20 kHz) outputs voltage.'] },
+  { id:'force', chip:'Force', color:'--c-ctl', group:'Joint control', en:'Force Control', zh:'Controlling how hard to push', dur:16000, lab:'force',
+    lede:'Some tasks care about force rather than position: wiping a table, driving a screw, carrying a box, steadying a person. Here the hand presses on a soft pad while the target switches between 10 N and 30 N. The blue arrow is the measured force and the grey arrow is the target.',
+    qa:[['Where force comes from','Three options. ① Estimate from current, τ ≈ N · K<sub>t</sub> · I<sub>q</sub>; with low-friction QDD joints this is accurate enough. ② Joint torque sensors: strain gauges on the output, accurate but costlier and they make the joint more compliant. ③ Six-axis force/torque sensors at the wrists and ankles measure end-effector force directly.'],
+        ['How to control it','The Jacobian maps end-effector force to joint torques: τ = J<sup>T</sup>F. Then close the loop on the measurement: the P term makes force track quickly and the I term removes steady-state error from friction and imperfect gravity compensation.'],
+        ['The hard part','Stiffer contact is harder to control. On a hard table a tiny position error means a large force, and high gains make the hand bounce. Click “Switch to hard table” and raise K<sub>f</sub> to see it. That is why pure force control is usually applied only along the contact direction while the other directions stay position-controlled, which is called hybrid force/position control.']],
     code:'force' },
-  { id:'impedance', chip:'阻抗控制', color:'--c-ctl', group:'关节控制', en:'Impedance Control', zh:'阻抗控制：让手臂像弹簧', dur:16000, lab:'impedance',
-    lede:'阻抗控制既不死盯位置，也不死盯力，而是规定「被推开多少，就回推多大的力」。控制器让手表现得像挂在一根虚拟弹簧和阻尼器上。图里每隔几秒有一个外力推手，弹簧再把它拉回目标点。',
-    qa:[['控制律','F = K(x<sub>d</sub> − x) + D(ẋ<sub>d</sub> − ẋ)，再用 τ = J<sup>T</sup>F + g(q) 换算成关节力矩。K 是刚度：K 大，手臂硬，推不动；K 小，手臂软，顺着外力走。D 是阻尼，决定回弹时晃不晃。'],
-        ['为什么人形需要','机器人要和人、和不确定的环境打交道。纯位置控制太硬，撞到东西会产生很大的冲击力；阻抗控制让关节天然柔顺，碰撞更安全，走路落脚也更稳。'],
-        ['和 PD 的关系','关节空间的 PD 控制 τ = K<sub>p</sub>(q<sub>d</sub> − q) − K<sub>d</sub>q̇ 本身就是关节阻抗控制。很多人形机器人主控发给每个关节驱动器的正是五个量：q<sub>d</sub>、q̇<sub>d</sub>、K<sub>p</sub>、K<sub>d</sub>、τ<sub>ff</sub>。']],
+  { id:'impedance', chip:'Impedance', color:'--c-ctl', group:'Joint control', en:'Impedance Control', zh:'Making the arm behave like a spring', dur:16000, lab:'impedance',
+    lede:'Impedance control tracks neither pure position nor pure force. It specifies how much to push back for how far the hand is displaced, so the hand behaves as if hung on a virtual spring and damper. Every few seconds an external force pushes the hand, and the spring pulls it back to the target.',
+    qa:[['Control law','F = K(x<sub>d</sub> − x) + D(ẋ<sub>d</sub> − ẋ), mapped to joint torques by τ = J<sup>T</sup>F + g(q). K is stiffness: high K makes the arm hard to push, low K lets it yield to the force. D is damping and decides whether it oscillates on the way back.'],
+        ['Why humanoids need it','Robots have to deal with people and with environments they cannot model exactly. Pure position control is too stiff and produces large impact forces on contact. Impedance control makes joints naturally compliant, so collisions are safer and footsteps land more gently.'],
+        ['Relation to PD','Joint-space PD, τ = K<sub>p</sub>(q<sub>d</sub> − q) − K<sub>d</sub>q̇, is itself joint impedance control. Many humanoids send each joint driver exactly five values: q<sub>d</sub>, q̇<sub>d</sub>, K<sub>p</sub>, K<sub>d</sub> and τ<sub>ff</sub>.']],
     code:'impedance' },
-  { id:'balance', chip:'平衡', color:'--c-wb', group:'全身', en:'Balance & Whole-Body', zh:'平衡与全身控制', dur:16000, lab:'balance',
-    lede:'站稳的关键是 ZMP（零力矩点），也就是地面反力合力的作用点。只要 ZMP 还在两只脚围成的支撑多边形里，脚就不会翻。图里每隔几秒有人从背后推机器人，脚踝出力把身体拉回来，地上的点就是 ZMP。',
-    qa:[['简化模型','把机器人看成一个倒立摆：质心高 h，绕脚踝转动。重力想让它倒下，脚踝力矩把它拉回来。脚踝刚度 K<sub>p</sub> 必须大于 m·g·h（这里约 530 N·m/rad），否则一歪就回不来。试着把 K<sub>p</sub> 调到 530 以下。'],
-        ['推得太猛怎么办','脚踝力矩最多只能把 ZMP 推到脚尖，再大脚就会翘起来。这时要换策略：弯髋（髋策略），或者迈一步。迈到哪里，用捕获点算：ξ = x + ẋ / ω，ω = √(g / h)。'],
-        ['真实机器人','实际用的是全身控制（WBC）：把「质心往哪走、脚要踩稳、手要干活」写成一个二次规划（QP），每毫秒求解一次，在摩擦锥和关节力矩上限之内求出每个关节的力矩。现在很多机器人改用强化学习，在仿真里训练策略网络，直接输出关节目标。']],
+  { id:'balance', chip:'Balance', color:'--c-wb', group:'Whole body', en:'Balance & Whole-Body', zh:'Staying upright with the whole body', dur:16000, lab:'balance',
+    lede:'The key to standing is the ZMP (zero-moment point), where the net ground reaction force acts. As long as the ZMP stays inside the support polygon formed by the feet, the feet will not tip. Every few seconds the robot is pushed from behind, the ankles pull the body back, and the dot on the ground is the ZMP.',
+    qa:[['Simple model','Treat the robot as an inverted pendulum with its center of mass at height h, pivoting at the ankles. Gravity tips it over and ankle torque pulls it back. Ankle stiffness K<sub>p</sub> must exceed m·g·h (about 530 N·m/rad here), or once it leans it cannot recover. Try setting K<sub>p</sub> below 530.'],
+        ['When the push is too hard','Ankle torque can move the ZMP only as far as the toes; any more and the foot lifts. Then the robot must switch strategy: bend at the hips (hip strategy) or take a step. Where to step comes from the capture point: ξ = x + ẋ / ω, ω = √(g / h).'],
+        ['Real robots','In practice this is whole-body control (WBC): where the center of mass should go, keeping the feet planted and letting the hands work are written as a quadratic program (QP), solved every millisecond within friction cones and torque limits to get every joint torque. Many robots now use reinforcement learning instead, training a policy in simulation that outputs joint targets directly.']],
     code:'balance' },
-  { id:'stack', chip:'控制架构', color:'--c-wb', group:'全身', en:'Control Stack', zh:'从大脑到电流：控制分层', dur:14000,
-    lede:'几十个关节的控制按频率分层：越往下越快、越简单，越往上越慢、看得越远。主控电脑通过 EtherCAT 总线每毫秒和所有关节交换一次数据，图里的光点就是指令和反馈在总线上传递。',
-    layers:[['任务与感知','1–30 Hz','视觉、语言模型、导航：决定去哪、拿什么'],
-            ['运动规划 / RL 策略','50–100 Hz','生成步态和质心轨迹，或由神经网络直接给出关节目标'],
-            ['全身控制 WBC','500–1000 Hz','状态估计 + QP 求解，算出每个关节的 q、q̇、τ'],
-            ['关节 PD / 阻抗','1–10 kHz','在驱动器里执行 τ = K<sub>p</sub>e + K<sub>d</sub>ė + τ<sub>ff</sub>'],
-            ['电流环 FOC','20–40 kHz','控制三相电流，输出 PWM']],
+  { id:'stack', chip:'Stack', color:'--c-wb', group:'Whole body', en:'Control Stack', zh:'From the brain down to current', dur:14000,
+    lede:'Control of dozens of joints is layered by rate: lower layers are faster and simpler, higher layers slower and look further ahead. The main computer exchanges data with every joint over EtherCAT once per millisecond; the moving dots are commands and feedback on the bus.',
+    layers:[['Task & perception','1–30 Hz','Vision, language models, navigation: decide where to go and what to pick up'],
+            ['Motion planning / RL policy','50–100 Hz','Generate gaits and CoM trajectories, or let a neural network output joint targets directly'],
+            ['Whole-body control','500–1000 Hz','State estimation + QP solve for each joint’s q, q̇, τ'],
+            ['Joint PD / impedance','1–10 kHz','Runs τ = K<sub>p</sub>e + K<sub>d</sub>ė + τ<sub>ff</sub> in the driver'],
+            ['Current loop FOC','20–40 kHz','Controls three-phase current and outputs PWM']],
     code:'stack',
-    specs:[['总线','EtherCAT · 1 kHz'],['传感器','IMU · 编码器 · 足底力'],['一个周期','≤ 1 ms']],
-    notes:['IMU 装在骨盆里，测身体的姿态和角速度。状态估计器把 IMU、关节编码器和「哪只脚着地」融合起来，推算机器人在空间里的位置和速度。'] },
+    specs:[['Bus','EtherCAT · 1 kHz'],['Sensors','IMU · encoders · foot force'],['One cycle','≤ 1 ms']],
+    notes:['The IMU sits in the pelvis and measures body orientation and angular rate. The state estimator fuses the IMU, joint encoders and which foot is on the ground to estimate the robot’s position and velocity in space.'] },
 ];
 const PHASES = [
-  ['--c-hw', '硬件 Hardware', '一个关节里有什么', ['actuator', 'planetary', 'foc']],
-  ['--c-ctl', '关节控制 Joint control', '让一个关节听话', ['pid', 'force', 'impedance']],
-  ['--c-wb', '全身 Whole body', '几十个关节一起配合', ['balance', 'stack']],
+  ['--c-hw', 'Hardware', 'What is inside one joint', ['actuator', 'planetary', 'foc']],
+  ['--c-ctl', 'Joint control', 'Making one joint do what it is told', ['pid', 'force', 'impedance']],
+  ['--c-wb', 'Whole body', 'Dozens of joints working together', ['balance', 'stack']],
 ];
 
 /* ================= 实时仿真 ================= */
 const P = { iq: 15, kp: 20, ki: 8, kd: 0.85, kf: 1, kfi: 8, K: 300, D: 20, bkp: 1000, bkd: 200 };
 const LABS = {
-  foc: { sliders: [['iq', 'I<sub>q</sub>', 0, 40, 1, 'A']], legend: [['i<sub>a</sub>', '--ph-a'], ['i<sub>b</sub>', '--ph-b'], ['i<sub>c</sub>', '--ph-c'], ['电流矢量', '--accent']] },
-  pid: { sliders: [['kp', 'K<sub>p</sub>', 0, 60, 1], ['ki', 'K<sub>i</sub>', 0, 40, 0.5], ['kd', 'K<sub>d</sub>', 0, 3, 0.05]], kick: '敲一下手臂', legend: [['目标角', '--ink-2', 1], ['实际角', '--accent'], ['力矩 τ（右轴）', '--c-ctl']] },
-  force: { sliders: [['kf', 'K<sub>f</sub>', 0, 4, 0.1], ['kfi', 'K<sub>i</sub>', 0, 30, 0.5]], kick: '换成硬桌面', legend: [['目标力', '--ink-2', 1], ['测到的力', '--accent']] },
-  impedance: { sliders: [['K', '刚度 K', 50, 1500, 10], ['D', '阻尼 D', 0, 80, 1]], kick: '推一下手', legend: [['位移（沿推力方向）', '--accent'], ['外力（右轴）', '--c-ctl']] },
-  balance: { sliders: [['bkp', 'K<sub>p</sub>', 200, 2500, 10], ['bkd', 'K<sub>d</sub>', 0, 500, 5]], kick: '从背后推一把', legend: [['前倾角 θ', '--accent'], ['ZMP 位置', '--c-ctl'], ['脚跟 / 脚尖', '--hot', 1]] },
+  foc: { sliders: [['iq', 'I<sub>q</sub>', 0, 40, 1, 'A']], legend: [['i<sub>a</sub>', '--ph-a'], ['i<sub>b</sub>', '--ph-b'], ['i<sub>c</sub>', '--ph-c'], ['Current vector', '--accent']] },
+  pid: { sliders: [['kp', 'K<sub>p</sub>', 0, 60, 1], ['ki', 'K<sub>i</sub>', 0, 40, 0.5], ['kd', 'K<sub>d</sub>', 0, 3, 0.05]], kick: 'Tap the arm', legend: [['Target angle', '--ink-2', 1], ['Actual angle', '--accent'], ['Torque τ (right axis)', '--c-ctl']] },
+  force: { sliders: [['kf', 'K<sub>f</sub>', 0, 4, 0.1], ['kfi', 'K<sub>i</sub>', 0, 30, 0.5]], kick: 'Switch to hard table', legend: [['Target force', '--ink-2', 1], ['Measured force', '--accent']] },
+  impedance: { sliders: [['K', 'Stiffness K', 50, 1500, 10], ['D', 'Damping D', 0, 80, 1]], kick: 'Push the hand', legend: [['Displacement (along push)', '--accent'], ['External force (right axis)', '--c-ctl']] },
+  balance: { sliders: [['bkp', 'K<sub>p</sub>', 200, 2500, 10], ['bkd', 'K<sub>d</sub>', 0, 500, 5]], kick: 'Push from behind', legend: [['Forward lean θ', '--accent'], ['ZMP position', '--c-ctl'], ['Heel / toe', '--hot', 1]] },
 };
 function pushBuf(buf, vals, n) { vals.forEach((v, i) => { const a = buf[i]; a.push(v); if (a.length > n) a.shift(); }); }
 function fixed(sim, dt) { sim.simAcc = (sim.simAcc || 0) + Math.min(dt, 0.05); while (sim.simAcc >= 0.001) { sim.simAcc -= 0.001; sim.step(0.001); } }
@@ -388,7 +400,7 @@ const SIMS = {
   foc: { th: 0, acc: 0, n: 250, buf: [[], [], []],
     cur() { const al = -P.iq * Math.sin(this.th), be = P.iq * Math.cos(this.th); return [al, -0.5 * al + 0.866 * be, -0.5 * al - 0.866 * be]; },
     run(dt) { this.th += dt * 2 * Math.PI * 0.8; this.acc += dt; while (this.acc >= 0.01) { this.acc -= 0.01; pushBuf(this.buf, this.cur(), this.n); } },
-    read() { return `I<sub>q</sub> = ${P.iq} A → 关节力矩 ≈ ${(3.24 * P.iq).toFixed(0)} N·m`; },
+    read() { return `I<sub>q</sub> = ${P.iq} A → joint torque ≈ ${(3.24 * P.iq).toFixed(0)} N·m`; },
     plot() { return { n: this.n, y: [-40, 40], ticks: [-40, 0, 40], unit: 'A', series: [{ d: this.buf[0], c: '--ph-a' }, { d: this.buf[1], c: '--ph-b' }, { d: this.buf[2], c: '--ph-c' }], phasor: true, th: this.th }; },
   },
   pid: { q: 25 / DEG, dq: 0, integ: 0, qPrev: 25 / DEG, dF: 0, t: 0, ref: 25 / DEG, tau: 0, kickT: 0, acc: 0, n: 500, buf: [[], [], []],
@@ -407,7 +419,7 @@ const SIMS = {
       this.acc += h; if (this.acc >= 0.01) { this.acc -= 0.01; pushBuf(this.buf, [this.ref * DEG, this.q * DEG, this.tau], this.n); }
     },
     kick() { this.kickT = 0.12; },
-    read() { const z = P.kd / (2 * Math.sqrt(Math.max(P.kp, 0.01) * 0.045)); return `ζ ≈ ${z.toFixed(2)} · 误差 ${((this.ref - this.q) * DEG).toFixed(1)}°`; },
+    read() { const z = P.kd / (2 * Math.sqrt(Math.max(P.kp, 0.01) * 0.045)); return `ζ ≈ ${z.toFixed(2)} · error ${((this.ref - this.q) * DEG).toFixed(1)}°`; },
     plot() { return { n: this.n, y: [0, 100], ticks: [0, 25, 50, 75, 100], unit: '°', y2: [-12, 12], ticks2: [-12, 0, 12], unit2: '', c2: '--c-ctl',
       series: [{ d: this.buf[0], c: '--ink-2', dash: 1 }, { d: this.buf[2], c: '--c-ctl', axis2: 1, w: 1.2 }, { d: this.buf[1], c: '--accent', w: 2.2 }] }; },
   },
@@ -422,7 +434,7 @@ const SIMS = {
       const e = this.Fref - this.Fm;
       this.integ = clamp(this.integ + e * h, -3, 3);
       const Fcmd = this.Fref + P.kf * e + P.kfi * this.integ - 40 * this.v;
-      const a = Fcmd - 4 - this.Fenv - 3 * Math.tanh(this.v / 0.005);   // 4 N 重力补偿误差 + 摩擦
+      const a = Fcmd - 4 - this.Fenv - 3 * Math.tanh(this.v / 0.005);   // 4 N gravity-compensation error + friction
       this.v += a * h; this.d += this.v * h;
       if (this.d < -0.03) { this.d = -0.03; this.v = Math.max(0, this.v); } else if (this.d > 0.08) { this.d = 0.08; this.v = Math.min(0, this.v); }
       this.acc += h; if (this.acc >= 0.01) { this.acc -= 0.01; pushBuf(this.buf, [this.Fref, this.Fm], this.n); }
@@ -430,10 +442,10 @@ const SIMS = {
     kick(btn) {
       const F = this.Fenv; this.hard = !this.hard;
       this.d = F / this.ke(); this.v = 0; this.hist = [];
-      if (btn) btn.textContent = this.hard ? '换回软垫' : '换成硬桌面';
+      if (btn) btn.textContent = this.hard ? 'Switch back to soft pad' : 'Switch to hard table';
     },
-    label() { return this.hard ? '换回软垫' : '换成硬桌面'; },
-    read() { return `${this.hard ? '硬桌面 8000' : '软垫 900'} N/m · 误差 ${(this.Fref - this.Fm).toFixed(1)} N`; },
+    label() { return this.hard ? 'Switch back to soft pad' : 'Switch to hard table'; },
+    read() { return `${this.hard ? 'Hard table 8000' : 'Soft pad 900'} N/m · error ${(this.Fref - this.Fm).toFixed(1)} N`; },
     plot() { return { n: this.n, y: [0, 50], ticks: [0, 10, 20, 30, 40, 50], unit: 'N', series: [{ d: this.buf[0], c: '--ink-2', dash: 1 }, { d: this.buf[1], c: '--accent', w: 2.2 }] }; },
   },
   impedance: { p: [0, 0], v: [0, 0], t: 0, F: 0, dir: [0, -1], kickT: 0, kickN: 0, acc: 0, n: 500, buf: [[], []],
@@ -453,7 +465,7 @@ const SIMS = {
       this.acc += h; if (this.acc >= 0.01) { this.acc -= 0.01; pushBuf(this.buf, [100 * (this.p[0] * this.dir[0] + this.p[1] * this.dir[1]), this.F], this.n); }
     },
     kick() { this.kickT = 0.3; this.kickN++; this.dir = this.kickN % 2 ? [-1, 0] : [0, -1]; },
-    read() { return `静态位移 F/K = ${(3800 / P.K).toFixed(1)} cm · ζ ≈ ${(P.D / (2 * Math.sqrt(P.K * 1.2))).toFixed(2)}`; },
+    read() { return `Static displacement F/K = ${(3800 / P.K).toFixed(1)} cm · ζ ≈ ${(P.D / (2 * Math.sqrt(P.K * 1.2))).toFixed(2)}`; },
     plot() { return { n: this.n, y: [-5, 25], ticks: [0, 10, 20], unit: 'cm', y2: [0, 60], ticks2: [0, 30, 60], unit2: 'N', c2: '--c-ctl',
       series: [{ d: this.buf[1], c: '--c-ctl', axis2: 1, w: 1.2 }, { d: this.buf[0], c: '--accent', w: 2.2 }] }; },
   },
@@ -473,8 +485,8 @@ const SIMS = {
       this.acc += h; if (this.acc >= 0.01) { this.acc -= 0.01; pushBuf(this.buf, [this.th * DEG, this.zmp * 100], this.n); }
     },
     kick() { this.kickT = 0.25; },
-    read() { return this.fall > 0 ? '摔倒了：ZMP 到了脚尖，脚踝救不回来' : (P.bkp < 530 ? `K<sub>p</sub> < mgh ≈ 530，站不住` : `ZMP ${(this.zmp * 100).toFixed(1)} cm · 支撑 −6 ~ 16 cm`); },
-    plot() { return { n: this.n, y: [-10, 20], ticks: [-10, 0, 10, 20], unit: '', series: [{ d: this.buf[1], c: '--c-ctl', w: 1.6 }, { d: this.buf[0], c: '--accent', w: 2.2 }], bands: [[-6, '脚跟 −6 cm'], [16, '脚尖 16 cm']] }; },
+    read() { return this.fall > 0 ? 'Fell: the ZMP reached the toes and the ankle could not recover' : (P.bkp < 530 ? `K<sub>p</sub> < mgh ≈ 530, cannot stand` : `ZMP ${(this.zmp * 100).toFixed(1)} cm · support −6 to 16 cm`); },
+    plot() { return { n: this.n, y: [-10, 20], ticks: [-10, 0, 10, 20], unit: '', series: [{ d: this.buf[1], c: '--c-ctl', w: 1.6 }, { d: this.buf[0], c: '--accent', w: 2.2 }], bands: [[-6, 'heel −6 cm'], [16, 'toe 16 cm']] }; },
   },
 };
 
@@ -523,7 +535,7 @@ function drawPlot(cv, s) {
     g.strokeStyle = acc; g.fillStyle = acc; g.lineWidth = 2.4;
     g.beginPath(); g.moveTo(cx, cy); g.lineTo(x, y); g.stroke();
     if (len > 6) { g.beginPath(); g.moveTo(x, y); const b1 = ax(a - 0.32, len - 8), b2 = ax(a + 0.32, len - 8); g.lineTo(b1[0], b1[1]); g.lineTo(b2[0], b2[1]); g.closePath(); g.fill(); }
-    g.fillStyle = ink2; g.textAlign = 'left'; g.fillText('αβ 平面', x0, top + 2);
+    g.fillStyle = ink2; g.textAlign = 'left'; g.fillText('αβ plane', x0, top + 2);
   }
 }
 
@@ -543,7 +555,7 @@ function renderCard(i) {
   if (s.phases) h += `<div class="phases">${PHASES.map(([c, name, desc, ids]) => `<section class="phase" style="--pc:var(${c})"><h3><i></i>${name}<small>${desc}</small></h3><ol>${ids.map(id => { const k = STEPS.findIndex(x => x.id === id); return `<li><button type="button" data-go="${id}"><span>${pad(k + 1)}</span>${STEPS[k].chip}</button></li>`; }).join('')}</ol></section>`).join('')}</div>`;
   if (s.lab) {
     const L = LABS[s.lab], sim = SIMS[s.lab];
-    h += `<section class="lab" aria-label="实时仿真"><header><b>实时仿真</b><span class="read" id="lab-read"></span></header>
+    h += `<section class="lab" aria-label="Live simulation"><header><b>Live simulation</b><span class="read" id="lab-read"></span></header>
       <canvas class="plot" id="plot" aria-hidden="true"></canvas>
       <ul class="legend">${L.legend.map(([n, c, d]) => `<li><i class="${d ? 'dash' : ''}" style="--lc:var(${c})"></i>${n}</li>`).join('')}</ul>
       <div class="sliders">${L.sliders.map(([k, n, lo, hi, st, u]) => `<label class="sl" for="sl-${k}"><span>${n}</span><input type="range" id="sl-${k}" data-k="${k}" data-st="${st}" min="${lo}" max="${hi}" step="${st}" value="${P[k]}"><output id="o-${k}">${fmt(P[k], st)}${u ? ' ' + u : ''}</output></label>`).join('')}</div>
@@ -582,8 +594,8 @@ function setPlaying(on) {
   stepStart = performance.now();
   btnPlay.setAttribute('aria-pressed', String(on));
   btnPlay.innerHTML = on
-    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>暂停'
-    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>自动播放';
+    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>Pause'
+    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>Autoplay';
   if (!on) progress.style.transform = 'scaleX(0)';
 }
 
@@ -623,7 +635,7 @@ try {
 } catch (err) {
   console.warn(err);
   const fb = $('#fallback');
-  fb.textContent = '3D 场景没能加载（需要 WebGL，并能访问 cdn.jsdelivr.net）。右侧的文字讲解和仿真曲线仍然可以正常使用。';
+  fb.textContent = 'The 3D scene could not load (it needs WebGL and access to cdn.jsdelivr.net). The text and simulation plots still work.';
   fb.hidden = false;
   $('#hint').hidden = true;
 }
@@ -632,7 +644,7 @@ goTo(startIdx, true);
 /* ================= 3D 场景 ================= */
 function initScene(ui) {
   const T = window.THREE;
-  if (!T || !T.OrbitControls) throw new Error('three.js 没有加载');
+  if (!T || !T.OrbitControls) throw new Error('three.js did not load');
   T.ColorManagement.legacyMode = false;
 
   const stageEl = $('#stage'), canvas = $('#scene'), labelsEl = $('#labels');
@@ -1035,16 +1047,16 @@ function initScene(ui) {
 
   /* ================= 标签 ================= */
   const LBL = {
-    head: ['头部相机', 'RGB-D · 双目', '--c-wb'], brain: ['主控计算机', '运动控制 + AI', '--accent'], imu: ['IMU', '姿态 · 角速度', '--c-wb'],
-    shoulder: ['肩关节', '3 个电机', '--accent'], elbow: ['肘关节', '', '--accent'], knee: ['膝关节', '峰值 ~300 N·m', '--accent'], ankle: ['踝关节', '出力矩稳住身体', '--accent'],
-    hand: ['手', '末端', '--c-ctl'], foot: ['足底力传感器', '测地面反力', '--c-wb'], bench: ['关节模组', '下一步拆开看', '--accent'],
-    pcb: ['驱动器', 'FOC 驱动板', '--accent'], enc: ['编码器', '磁编 · 测角度', '--c-wb'], stator: ['定子', '12 槽三相线圈', '--c-ctl'], rotor: ['转子', '14 极永磁体', '--c-ctl'],
-    sun: ['太阳轮', '输入 · 12 齿', '--g-sun'], planet: ['行星轮', '24 齿 × 3', '--g-planet'], ring: ['内齿圈', '60 齿 · 固定', '--g-ring'],
-    carrier: ['行星架', '输出', '--g-carrier'], pins: ['行星架', '公转 = 输出 · 1/6 转速', '--g-carrier'], bearing: ['交叉滚子轴承', '承受弯矩', '--ink-2'], flange: ['输出法兰', '接下一节肢体', '--ink-2'],
-    target: ['目标角度', '', '--ink-2'], pad: ['软垫', 'k = 900 N/m', '--c-wb'], fmeas: ['测到的力', '', '--accent'],
-    xd: ['目标点 x<sub>d</sub>', '', '--ink-2'], spring: ['虚拟弹簧', 'K · D', '--accent'],
-    com: ['质心 CoM', '', '--c-ctl'], zmp: ['ZMP', '压力中心', '--c-ctl'], support: ['支撑多边形', '两只脚围成', '--c-wb'],
-    ecat: ['EtherCAT', '1 kHz 总线', '--accent'], drivers: ['关节驱动器', 'PD · 10 kHz', '--accent'],
+    head: ['Head cameras', 'RGB-D · stereo', '--c-wb'], brain: ['Main computer', 'motion control + AI', '--accent'], imu: ['IMU', 'orientation · rate', '--c-wb'],
+    shoulder: ['Shoulder', '3 motors', '--accent'], elbow: ['Elbow', '', '--accent'], knee: ['Knee', 'peak ~300 N·m', '--accent'], ankle: ['Ankle', 'torque steadies the body', '--accent'],
+    hand: ['Hand', 'end effector', '--c-ctl'], foot: ['Foot force sensor', 'ground reaction', '--c-wb'], bench: ['Joint actuator', 'opened in the next step', '--accent'],
+    pcb: ['Driver', 'FOC board', '--accent'], enc: ['Encoder', 'magnetic · angle', '--c-wb'], stator: ['Stator', '12 three-phase coils', '--c-ctl'], rotor: ['Rotor', '14 magnets', '--c-ctl'],
+    sun: ['Sun gear', 'input · 12 teeth', '--g-sun'], planet: ['Planet gears', '24 teeth × 3', '--g-planet'], ring: ['Ring gear', '60 teeth · fixed', '--g-ring'],
+    carrier: ['Carrier', 'output', '--g-carrier'], pins: ['Carrier', 'orbit = output · 1/6 speed', '--g-carrier'], bearing: ['Crossed-roller bearing', 'takes bending loads', '--ink-2'], flange: ['Output flange', 'bolts to the next limb', '--ink-2'],
+    target: ['Target angle', '', '--ink-2'], pad: ['Soft pad', 'k = 900 N/m', '--c-wb'], fmeas: ['Measured force', '', '--accent'],
+    xd: ['Target x<sub>d</sub>', '', '--ink-2'], spring: ['Virtual spring', 'K · D', '--accent'],
+    com: ['Center of mass', '', '--c-ctl'], zmp: ['ZMP', 'center of pressure', '--c-ctl'], support: ['Support polygon', 'spanned by both feet', '--c-wb'],
+    ecat: ['EtherCAT', '1 kHz bus', '--accent'], drivers: ['Joint drivers', 'PD · 10 kHz', '--accent'],
   };
   const labelEls = {};
   for (const id in LBL) {
@@ -1223,7 +1235,7 @@ function initScene(ui) {
       fArrow.set(tv.set(bx, top + F.Fm * 0.045, tipW.z), tv2.set(bx, top, tipW.z));
       fRef.set(tv.set(bx + 0.35, top + F.Fref * 0.045, tipW.z), tv2.set(bx + 0.35, top, tipW.z));
       fTop.position.set(bx, top + F.Fm * 0.045 + 0.05, tipW.z);
-      const txt = hard ? '硬桌面|k = 8000 N/m' : '软垫|k = 900 N/m';
+      const txt = hard ? 'Hard table|k = 8000 N/m' : 'Soft pad|k = 900 N/m';
       if (txt !== padTxt) { padTxt = txt; const [a, b] = txt.split('|'); labelEls.pad.span.textContent = a; labelEls.pad.em.textContent = b; }
     }
     /* ---- 阻抗可视化 ---- */

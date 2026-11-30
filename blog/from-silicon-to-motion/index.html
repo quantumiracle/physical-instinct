@@ -36,14 +36,14 @@
 
     <p>A robot that learns needs three things that are rarely explained together: chips to compute with, machines that train and run the models, and a body that can push on the world without breaking itself or the people around it.</p>
     <p>Each section below is a small 3D model you can rotate, zoom and step through. The panel on the right explains each step, and the robot explainer includes live simulations with sliders, so you can tune a PID loop or an impedance controller and watch the arm respond.</p>
-    <p>The explainers are written in Chinese. Click a model to start interacting, or open it full screen. Sizes and parameters in all three are illustrative.</p>
+    <p>Click a model to start interacting, or open it full screen. Each explainer also has a Chinese version, switched with the 中文 button in its top-right corner. Sizes and parameters in all three are illustrative.</p>
 
     <h2><span class="n">1.</span>Chip Design: From Spec to Package</h2>
     <p>A large chip takes one to three years to go from an idea to a packaged part. The front end turns the function into RTL code and proves it correct. The back end turns that code into a physical layout of billions of transistors. Then a fab manufactures it, and the dies are packaged and tested.</p>
     <p>The explainer walks through all thirteen steps. It covers architecture, RTL, verification, synthesis, floorplanning, placement, clock tree synthesis, routing, signoff, lithography, transistor fabrication (FinFET front-end process, ten stages) and flip-chip packaging.</p>
     <figure class="embed">
       <div class="frame"><iframe src="chip-design/" title="Interactive 3D explainer: chip design flow" loading="lazy" tabindex="-1"></iframe><button class="gate" type="button"><span>Click to interact</span></button></div>
-      <figcaption><b>Explainer 1</b> 芯片设计全流程, 13 steps. <a href="chip-design/" target="_blank" rel="noopener">Open full screen ↗</a></figcaption>
+      <figcaption><b>Explainer 1</b> Chip Design Flow, 13 steps. <a href="chip-design/" target="_blank" rel="noopener">Open full screen ↗</a></figcaption>
     </figure>
 
     <h2><span class="n">2.</span>The AI Compute Node</h2>
@@ -51,7 +51,7 @@
     <p>The last step follows one batch of data through the node, from host memory into HBM, through SRAM and the tensor cores, and out over the optical links.</p>
     <figure class="embed">
       <div class="frame"><iframe src="ai-compute/" title="Interactive 3D explainer: inside an AI compute node" loading="lazy" tabindex="-1"></iframe><button class="gate" type="button"><span>Click to interact</span></button></div>
-      <figcaption><b>Explainer 2</b> AI 算力节点拆解, 10 steps. <a href="ai-compute/" target="_blank" rel="noopener">Open full screen ↗</a></figcaption>
+      <figcaption><b>Explainer 2</b> Inside an AI Compute Node, 10 steps. <a href="ai-compute/" target="_blank" rel="noopener">Open full screen ↗</a></figcaption>
     </figure>
 
     <h2><span class="n">3.</span>Humanoid Robot: Actuators and Control</h2>
@@ -59,7 +59,7 @@
     <p>The explainer opens up a joint module and shows the planetary gears meshing at a 6:1 ratio. It then goes up the control stack: the FOC current loop, PID position control, force control against a soft or hard surface, Cartesian impedance control, ankle-strategy balance with ZMP, and the EtherCAT loop that ties everything together. Each control step has a live simulation and the C/C++ code that implements it.</p>
     <figure class="embed">
       <div class="frame"><iframe src="humanoid-robot/" title="Interactive 3D explainer: humanoid robot actuators and control" loading="lazy" tabindex="-1"></iframe><button class="gate" type="button"><span>Click to interact</span></button></div>
-      <figcaption><b>Explainer 3</b> 人形机器人关节与控制, 9 steps with live simulations. <a href="humanoid-robot/" target="_blank" rel="noopener">Open full screen ↗</a></figcaption>
+      <figcaption><b>Explainer 3</b> Humanoid Actuators and Control, 9 steps with live simulations. <a href="humanoid-robot/" target="_blank" rel="noopener">Open full screen ↗</a></figcaption>
     </figure>
 
     <h2>How They Fit Together</h2>
