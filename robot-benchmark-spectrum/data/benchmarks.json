@@ -844,6 +844,39 @@
   "note_zh": "Genie Sim 3.0 的评测模块；数字为公司口径。"
  },
  {
+  "c": "US",
+  "code": "https://github.com/NVLabs/RoboLab",
+  "cty": "",
+  "date": "2026-04",
+  "gpu": "",
+  "hw": [
+   "9d8879b0c2"
+  ],
+  "hw_names": [
+   "Franka Research 3"
+  ],
+  "id": "robolab",
+  "kind": "bench",
+  "latest": "v0.3.1",
+  "license": "Apache-2.0",
+  "metric": "Success rate + subtask score; public leaderboard",
+  "name": "RoboLab",
+  "note_en": "Isaac Sim benchmark for real-data generalist policies run zero-shot in sim, with vague / default / specific instructions; leaderboard ranks match RoboArena real-robot Elo (Spearman ρ 0.94). RSS 2026.",
+  "note_zh": "在 Isaac Sim 中零样本评测用真机数据训练的通用策略，每个任务有模糊、默认、具体三种指令；排名与 RoboArena 真机 Elo 高度一致（Spearman ρ 0.94）。RSS 2026。",
+  "org": "NVIDIA / Univ. of Toronto / Univ. of Sydney",
+  "paper": "https://arxiv.org/abs/2604.09860",
+  "robots": "DROID setup: Franka Panda + Robotiq 2F-85 (Isaac Sim); robot-agnostic task libraries",
+  "site": "https://research.nvidia.com/labs/srl/projects/robolab/",
+  "stars": 644,
+  "stars_date": "2026-11-29",
+  "status": "active",
+  "tasks": "120 (RoboLab-120) × 3 instruction levels",
+  "type": "manip",
+  "type_en": "Manipulation",
+  "type_zh": "操作",
+  "zh": ""
+ },
+ {
   "id": "robodojo",
   "name": "RoboDojo",
   "kind": "bench",

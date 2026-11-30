@@ -211,6 +211,16 @@ table{min-width:1180px}
     <p class="anote" id="dNote"></p>
   </section>
 
+  <section class="arena dojo" id="rlab" aria-labelledby="rTitle">
+    <div class="ahd"><h2 id="rTitle">RoboLab 仿真排行榜</h2>
+      <div class="ctl"><div class="seg" id="rFam" role="group"><button type="button" data-v="rfm" aria-pressed="true"></button><button type="button" data-v="all" aria-pressed="false"></button></div>
+      <div class="seg" id="rLvl" role="group"><button type="button" data-v="vague" aria-pressed="false"></button><button type="button" data-v="default" aria-pressed="true"></button><button type="button" data-v="specific" aria-pressed="false"></button></div>
+      <div class="seg" id="rView" role="group"><button type="button" data-v="15" aria-pressed="true"></button><button type="button" data-v="all" aria-pressed="false"></button></div></div></div>
+    <p class="asub" id="rSub"></p>
+    <div class="scroll"><table class="dt" id="rTable"></table></div>
+    <p class="anote" id="rNote"></p>
+  </section>
+
   <div class="bar" role="toolbar" aria-label="筛选">
     <div class="seg" id="fType" aria-label="type"></div>
     <div class="seg" id="fCountry" aria-label="country">
@@ -260,7 +270,7 @@ const FOOT={zh:`<h2>说明</h2><ul>
 <li>“状态”：活跃 = 近期仍在发布新版本或任务；维护 = 仍可用但更新很少或已被同系列新版本取代；已弃用 = 官方声明停止维护或被替代。</li>
 <li>GitHub 星标为 2026 年 11 月 8 日抓取的数值；多个条目共用同一仓库时只在第一个条目上显示，避免重复计数。</li>
 <li>“硬件”标签链接到硬件图谱中对应型号。仿真中常用的 Franka Panda 链接到其后继型号 Franka Research 3，Unitree G1 链接到 G1+，WidowX 250 链接到 WidowX 250 S，UR5 链接到 UR7e（原 UR5e）。</li>
-<li>2026 年的新条目（Isaac Lab 3.0、Genie 4、Cosmos 3、RoboDojo、SIMPLE、ManipArena、vla-eval 等）来自论文与官方公告，部分数字（如 Genie Sim 的任务数）为公司口径。任务数、许可等未知时留空。</li></ul>
+<li>2026 年的新条目（Isaac Lab 3.0、Genie 4、Cosmos 3、RoboDojo、RoboLab、SIMPLE、ManipArena、vla-eval 等）来自论文与官方公告，部分数字（如 Genie Sim 的任务数）为公司口径。任务数、许可等未知时留空。</li></ul>
 <h2>数据来源</h2><ul>
 <li>各项目的论文（arXiv）、GitHub 仓库与官网，每行至少附一个链接</li>
 <li><a href="https://huggingface.co/blog/nvidia/state-of-simulation-for-physical-ai">The State of Simulation for Physical AI</a>（NVIDIA，Hugging Face 博客，2026 年 7 月）</li>
@@ -274,7 +284,7 @@ en:`<h2>Notes</h2><ul>
 <li>Status: Active = still shipping releases or tasks; Maintained = usable but rarely updated, or superseded by a newer version in the same line; Deprecated = officially retired or replaced.</li>
 <li>GitHub stars were fetched on 8 Nov 2026. When several entries share one repository, stars are shown only on the first, to avoid double counting.</li>
 <li>Hardware tags link to the matching model in the Hardware Spectrum. Franka Panda, common in sims, links to its successor Franka Research 3; Unitree G1 to G1+; WidowX 250 to WidowX 250 S; UR5 to UR7e (formerly UR5e).</li>
-<li>New 2026 entries (Isaac Lab 3.0, Genie 4, Cosmos 3, RoboDojo, SIMPLE, ManipArena, vla-eval, …) come from papers and official announcements; some figures (e.g. Genie Sim task counts) are company claims. Unknown task counts or licences are left blank.</li></ul>
+<li>New 2026 entries (Isaac Lab 3.0, Genie 4, Cosmos 3, RoboDojo, RoboLab, SIMPLE, ManipArena, vla-eval, …) come from papers and official announcements; some figures (e.g. Genie Sim task counts) are company claims. Unknown task counts or licences are left blank.</li></ul>
 <h2>Sources</h2><ul>
 <li>Each project's paper (arXiv), GitHub repository and website; every row links at least one</li>
 <li><a href="https://huggingface.co/blog/nvidia/state-of-simulation-for-physical-ai">The State of Simulation for Physical AI</a> (NVIDIA on the Hugging Face blog, Jul 2026)</li>
@@ -321,6 +331,45 @@ ${["gen","prec","long","mem","open"].map(k=>`<td class="hm" ${hm(r[k][0])} title
 document.getElementById("dTrack").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;DJ_TRACK=b.dataset.v;dojo();});
 document.getElementById("dView").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;DJ_VIEW=b.dataset.v;dojo();});
 fetch("data/robodojo_sim.json").then(r=>r.json()).then(j=>{DJ=j;dojo();}).catch(()=>{document.getElementById("dojo").hidden=true;});
+/* RoboLab-120 leaderboard snapshot (data/robolab.json) */
+const RL_T={
+ zh:{title:"RoboLab 仿真排行榜",rfm:"机器人基础模型",all:"含 Agentic LM",vague:"模糊指令",default:"默认指令",specific:"具体指令",top:"前 15",full:"全部",
+  sub:"RoboLab（NVIDIA，RSS 2026）在 Isaac Sim 里用 120 个任务测通用操作策略，机器人是 DROID 配置的 Franka。参评策略只用真机数据训练，不在 RoboLab 仿真数据上微调，直接零样本上仿真。同一任务给模糊、默认、具体三种指令，看策略对语言的依赖。按任务难度（简单、中等、复杂）和能力维度（视觉、关系、程序）拆分成功率。官方称其排名与 RoboArena 真机 Elo 的 Spearman 相关为 0.94。",
+  h:["#","策略","成功率","95% CI","得分","简单","中等","复杂","视觉","关系","程序"],
+  missing:(n,m)=>`${m} 个策略中只有 ${n} 个提交了这一档指令的结果。`,
+  note:(u,f)=>`数据：RoboLab 官方排行榜 leaderboard.json，生成于 ${u}，${f} 抓取的快照。排名按成功率排序，官方榜会把置信区间重叠的策略标为并列。`,more:"官方排行榜"},
+ en:{title:"RoboLab simulation leaderboard",rfm:"Robot foundation models",all:"Incl. agentic LMs",vague:"Vague",default:"Default",specific:"Specific",top:"Top 15",full:"All",
+  sub:"RoboLab (NVIDIA, RSS 2026) tests generalist manipulation policies on 120 Isaac Sim tasks with a DROID-style Franka. Policies are trained on real-robot data and run zero-shot in sim, without fine-tuning on RoboLab data. Each task comes with vague, default and specific instructions to probe language dependence, and success is broken down by difficulty (simple, moderate, complex) and competency (visual, relational, procedural). The organizers report a Spearman ρ of 0.94 between its ranking and RoboArena real-robot Elo.",
+  h:["#","Policy","SR","95% CI","Score","Simple","Moderate","Complex","Visual","Relational","Procedural"],
+  missing:(n,m)=>`Only ${n} of ${m} policies report results at this instruction level.`,
+  note:(u,f)=>`Data: official RoboLab leaderboard.json, generated ${u}; snapshot taken ${f}. Ranked by success rate; the official board marks policies with overlapping intervals as ties.`,more:"Official leaderboard"}};
+let RL=null,RL_FAM="rfm",RL_LVL="default",RL_VIEW="15";
+function robolab(){
+  const T=RL_T[LANG],seg=(id,v,lab)=>document.querySelectorAll(`#${id} button`).forEach(b=>{b.textContent=lab(b.dataset.v);b.setAttribute("aria-pressed",b.dataset.v===v?"true":"false")});
+  document.getElementById("rTitle").textContent=T.title;
+  document.getElementById("rSub").textContent=T.sub;
+  seg("rFam",RL_FAM,v=>T[v]);seg("rLvl",RL_LVL,v=>T[v]);seg("rView",RL_VIEW,v=>v==="15"?T.top:T.full);
+  const tb=document.getElementById("rTable");
+  if(!RL){tb.innerHTML="";return}
+  const pool=RL.rows.filter(r=>RL_FAM==="all"||r.family==="rfm");
+  let L=pool.filter(r=>r.res[RL_LVL]).sort((a,b)=>b.res[RL_LVL].sr-a.res[RL_LVL].sr);
+  const shown=L.length;if(RL_VIEW==="15")L=L.slice(0,15);
+  const mx=Math.max(...L.map(r=>r.res[RL_LVL].sr),1);
+  const hm=v=>{if(v==null)return 'style="color:var(--muted)"';const p=Math.max(0,Math.min(100,v));return `style="background:color-mix(in oklab,#2a78d6 ${p.toFixed(0)}%,var(--panel));color:${p>55?"#fff":"var(--ink)"}"`};
+  const cell=(v,lab,r)=>`<td class="hm" ${hm(v)} title="${esc(r.model)} · ${esc(lab)}: ${v==null?"—":v.toFixed(1)+"%"}">${v==null?"—":v.toFixed(0)}</td>`;
+  tb.innerHTML=`<thead><tr>${T.h.map((h,i)=>`<th${i===0||i===3||i===4?' style="text-align:right"':""}${i>=5?' class="hmh" style="text-align:center"':""}>${esc(h)}</th>`).join("")}</tr></thead><tbody>`+
+   L.map((r,i)=>{const x=r.res[RL_LVL];return `<tr${r.family==="lm"?' class="ag"':""}><td class="rk">${i+1}</td>
+<td><span class="mn">${esc(r.model)}</span><span class="ty${r.family==="lm"?" ag":""}">${esc(r.type)}</span><div class="mc">${esc(r.org)}${r.size&&r.size!=="--"?" · "+esc(r.size):""}</div></td>
+<td class="avg"><div class="ab"><i style="width:${(x.sr/mx*100).toFixed(1)}px;max-width:100px"></i><b>${x.sr.toFixed(1)}%</b></div></td>
+<td class="sr">${x.ci.length?x.ci[0].toFixed(0)+"–"+x.ci[1].toFixed(0):"—"}</td>
+<td class="sr">${x.score==null?"—":x.score.toFixed(1)}</td>
+${[["simple",x.diff],["moderate",x.diff],["complex",x.diff],["visual",x.axis],["relational",x.axis],["procedural",x.axis]].map(([k,o],j)=>cell(o[k],T.h[5+j],r)).join("")}</tr>`}).join("")+"</tbody>";
+  const miss=shown<pool.length?" "+T.missing(shown,pool.length):"";
+  document.getElementById("rNote").innerHTML=`${esc(T.note(RL.updated,RL.fetched))}${esc(miss)} <a href="${esc(RL.source)}" target="_blank" rel="noopener">${T.more} ↗</a> · <a href="data/robolab.json">robolab.json</a>`;
+}
+for(const [id,set] of [["rFam",v=>RL_FAM=v],["rLvl",v=>RL_LVL=v],["rView",v=>RL_VIEW=v]])
+  document.getElementById(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;set(b.dataset.v);robolab();});
+fetch("data/robolab.json").then(r=>r.json()).then(j=>{RL=j;robolab();}).catch(()=>{document.getElementById("rlab").hidden=true;});
 /* RoboArena leaderboard: live API when reachable, else the archived snapshot in data/roboarena.json */
 const AR_ALIAS={dreaming_zebra:"DreamZero","cosmos3-nano-policy":"balsomsoc","j2-vla":"Spirit v1.6",yckmtchl:"Cosmos3-Nano-Policy"};  // same display names as robo-arena.github.io
 const AR_ORG={pi0_droid:["Physical Intelligence",""],pi0_fast_droid:["Physical Intelligence",""],pi05_droid:["Physical Intelligence",""],
@@ -463,7 +512,7 @@ function setLang(l){
   document.querySelector(".bar").setAttribute("aria-label",LANG==="en"?"Filters":"筛选");
   document.getElementById("q").placeholder=tx("q");
   press("fLang",LANG);
-  typeSeg();kpis();render();arena();dojo();
+  typeSeg();kpis();render();arena();dojo();robolab();
 }
 document.getElementById("fLang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("robot-atlas-lang",b.dataset.v)}catch(x){}
   try{const u=new URL(location.href);u.searchParams.set("lang",b.dataset.v);history.replaceState(null,"",u);}catch(x){}setLang(b.dataset.v);});
