@@ -1,0 +1,1165 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui}img{max-width:100%}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>芯片设计全流程</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@112..125,600..800&family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+SC:wght@400;500;700&display=swap">
+<style>
+/* Layout: full-bleed 3D stage with a datasheet-style panel docked right; on phones the panel becomes a bottom sheet */
+:root{
+  --stage:#E3E8EB; --stage-hi:#F3F6F7;
+  --paper:#FAFBFB; --ink:#13202A; --ink-2:#536271; --rule:#D3DADF; --chip:#EDF1F3;
+  --copper:#A24E28; --on-copper:#FFFFFF; --grid:#C3CCD3;
+  --p-front:#2A6CC0; --p-back:#0D877B; --p-fab:#7A4DCE;
+  --p-cpu:#2A6CC0; --p-npu:#7A4DCE; --p-sram:#B87E00; --p-io:#0D877B;
+  --p-clk:#0C8FB0; --p-test:#2E9E52; --p-hot:#D93F2E; --p-light:#7B3FE0;
+  --f-display:"Archivo","Noto Sans SC",system-ui,sans-serif;
+  --f-body:"Noto Sans SC","PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --stage:#0D1317; --stage-hi:#18222A;
+    --paper:#11191F; --ink:#E3E9ED; --ink-2:#95A3AE; --rule:#26323B; --chip:#18222A;
+    --copper:#E38B5B; --on-copper:#1A0F09; --grid:#1D2932;
+    --p-front:#5E9EF2; --p-back:#2FC6B4; --p-fab:#A887F5;
+    --p-cpu:#5E9EF2; --p-npu:#A887F5; --p-sram:#F2B630; --p-io:#2FC6B4;
+    --p-clk:#3FD0F0; --p-test:#4FD27A; --p-hot:#FF6B4E; --p-light:#A97CFF;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --stage:#0D1317; --stage-hi:#18222A;
+  --paper:#11191F; --ink:#E3E9ED; --ink-2:#95A3AE; --rule:#26323B; --chip:#18222A;
+  --copper:#E38B5B; --on-copper:#1A0F09; --grid:#1D2932;
+  --p-front:#5E9EF2; --p-back:#2FC6B4; --p-fab:#A887F5;
+  --p-cpu:#5E9EF2; --p-npu:#A887F5; --p-sram:#F2B630; --p-io:#2FC6B4;
+  --p-clk:#3FD0F0; --p-test:#4FD27A; --p-hot:#FF6B4E; --p-light:#A97CFF;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
+body{background:var(--stage);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.65;overflow:hidden;-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit}
+button:focus-visible{outline:2px solid var(--copper);outline-offset:2px}
+
+.app{height:100%;display:grid;grid-template-columns:minmax(0,1fr) clamp(340px,30vw,420px)}
+
+.stage{position:relative;min-width:0;min-height:0;overflow:hidden;background:radial-gradient(120% 95% at 42% 38%,var(--stage-hi),var(--stage) 72%)}
+#scene{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab;outline:none}
+#scene:active{cursor:grabbing}
+.brand{position:absolute;top:14px;left:max(16px,env(safe-area-inset-left,0px));pointer-events:none;display:grid;gap:3px;max-width:calc(100% - 32px)}
+.brand h1{margin:0;font:700 17px/1.2 var(--f-body);letter-spacing:.02em}
+.brand p{margin:0;font:500 10.5px/1.4 var(--f-mono);letter-spacing:.1em;color:var(--ink-2);text-transform:uppercase}
+.hint{position:absolute;bottom:12px;left:max(16px,env(safe-area-inset-left,0px));margin:0;pointer-events:none;font:500 11.5px/1.4 var(--f-mono);color:var(--ink-2);transition:opacity .6s}
+.hint.gone{opacity:0}
+.hint .touch{display:none}
+@media (pointer:coarse){.hint .mouse{display:none}.hint .touch{display:inline}}
+.fallback{position:absolute;inset:auto max(16px,env(safe-area-inset-right,0px)) 50% max(16px,env(safe-area-inset-left,0px));transform:translateY(50%);margin:0;padding:14px 16px;border:1px solid var(--rule);background:var(--paper);font-size:14px;max-width:420px}
+
+.labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.pin{position:absolute;left:0;top:0;width:0;height:0;transition:opacity .35s}
+.pin::before{content:"";position:absolute;left:-.5px;bottom:0;width:1px;height:16px;background:var(--ink-2);opacity:.7}
+.pin::after{content:"";position:absolute;left:-3px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--ink);box-shadow:0 0 0 2px var(--paper)}
+.tag{position:absolute;left:0;bottom:16px;transform:translateX(-50%);display:flex;align-items:baseline;gap:6px;padding:3px 7px 4px 6px;white-space:nowrap;font:500 11.5px/1.25 var(--f-mono);color:var(--ink);background:var(--paper);background:color-mix(in srgb,var(--paper) 90%,transparent);border:1px solid var(--rule);border-radius:3px;transition:background-color .3s,color .3s,border-color .3s}
+.tag i{align-self:center;width:8px;height:8px;flex:none;background:var(--pc)}
+.tag em{font:400 11px/1.25 var(--f-body);font-style:normal;color:var(--ink-2)}
+.pin.on .tag{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+.pin.on .tag em{color:var(--paper);opacity:.75}
+.pin.dim{opacity:.42}
+
+.panel{min-width:0;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:var(--paper);border-left:1px solid var(--rule)}
+.steps{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-block:14px 12px;padding-left:20px;padding-right:max(16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--rule);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(90deg,transparent 0,#000 14px,#000 calc(100% - 22px),transparent)}
+.steps::-webkit-scrollbar{display:none}
+.chip{flex:none;display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px 0 9px;border:1px solid var(--rule);border-radius:2px;background:transparent;color:var(--ink-2);font:500 12.5px/1 var(--f-body);cursor:pointer;transition:background-color .2s,color .2s,border-color .2s}
+.chip::before{content:"";width:7px;height:7px;background:var(--pc);flex:none}
+.chip .n{font:500 10.5px/1 var(--f-mono);opacity:.75}
+.chip:hover{border-color:var(--ink-2);color:var(--ink)}
+.chip[aria-current="step"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
+
+.card{overflow-y:auto;overscroll-behavior:contain;padding-block:22px 26px;padding-left:24px;padding-right:max(22px,env(safe-area-inset-right,0px))}
+.card > *{animation:rise .5s cubic-bezier(.2,.7,.2,1) both}
+.card > *:nth-child(2){animation-delay:.03s}
+.card > *:nth-child(3){animation-delay:.06s}
+.card > *:nth-child(n+4){animation-delay:.09s}
+@keyframes rise{from{opacity:.25;transform:translateY(6px)}to{opacity:1;transform:none}}
+.eyebrow{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:500 11px/1 var(--f-mono);letter-spacing:.1em;color:var(--ink-2);text-transform:uppercase}
+.eyebrow i{width:9px;height:9px;background:var(--pc)}
+.title{margin:0 0 16px;display:grid;gap:6px}
+.title .en{font-family:var(--f-display);font-weight:800;font-stretch:118%;font-size:clamp(27px,2.6vw,36px);line-height:1.02;letter-spacing:-.01em;text-wrap:balance}
+.title .zh{font:500 15px/1.4 var(--f-body);color:var(--ink-2)}
+.lede{margin:0 0 18px;font-size:15.5px;line-height:1.75;max-width:36em}
+.qa{margin:0 0 20px;display:grid;gap:14px}
+.qa dt{font:600 11px/1 var(--f-mono);letter-spacing:.08em;color:var(--copper);margin:0 0 6px}
+.qa dd{margin:0;line-height:1.72}
+.specs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:0 0 18px;border-top:1.5px solid var(--ink);border-bottom:1px solid var(--rule)}
+.specs div{display:grid;align-content:start;gap:4px;min-width:0;padding:9px 10px 11px 0}
+.specs div + div{padding-left:10px;border-left:1px solid var(--rule)}
+.specs span{font-size:11.5px;line-height:1.3;color:var(--ink-2)}
+.specs b{font:500 13.5px/1.3 var(--f-mono);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.note{margin:0;font-size:13px;line-height:1.7;color:var(--ink-2)}
+.note + .note{margin-top:8px}
+.stages{list-style:none;margin:0 0 18px;padding:0;border-top:1.5px solid var(--ink)}
+.stages li{display:grid;grid-template-columns:26px minmax(0,1fr);gap:8px;padding:8px 0;border-bottom:1px solid var(--rule);color:var(--ink-2);font-size:14px;line-height:1.6;transition:color .3s}
+.stages li span{font:600 12px/1.6 var(--f-mono)}
+.stages li b{font-weight:500}
+.stages li.on{color:var(--ink)}
+.stages li.on span{color:var(--copper)}
+
+.phases{margin:0 0 18px;display:grid;gap:14px}
+.phase{border-top:1.5px solid var(--ink)}
+.phase h3{display:flex;align-items:center;gap:8px;margin:0;padding:9px 0 6px;font:600 12px/1.2 var(--f-mono);letter-spacing:.06em}
+.phase h3 i{width:9px;height:9px;background:var(--pc)}
+.phase h3 small{font:400 12px/1.2 var(--f-body);color:var(--ink-2);letter-spacing:0}
+.phase ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:6px}
+.phase button{display:inline-flex;align-items:baseline;gap:6px;padding:5px 9px;border:1px solid var(--rule);border-radius:2px;background:none;font-size:13px;cursor:pointer}
+.phase button span{font:500 10.5px/1 var(--f-mono);color:var(--ink-2)}
+.phase button:hover{border-color:var(--ink-2)}
+
+.controls{position:relative;display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;padding-block:12px 14px;padding-left:20px;padding-right:max(16px,env(safe-area-inset-right,0px));border-top:1px solid var(--rule)}
+.progress{position:absolute;left:0;right:0;top:-1px;height:2px;background:var(--copper);transform-origin:left center;transform:scaleX(0)}
+.btn{height:40px;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:0 14px;border:1px solid var(--rule);border-radius:3px;background:var(--paper);font-size:14px;font-weight:500;cursor:pointer;white-space:nowrap}
+.btn:hover{border-color:var(--ink-2)}
+.btn svg{width:14px;height:14px;flex:none}
+#prev{justify-self:start}
+#next{justify-self:end}
+#play{min-width:116px;background:var(--copper);border-color:var(--copper);color:var(--on-copper)}
+#play:hover{filter:brightness(1.07)}
+
+@media (max-width:760px){
+  .app{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,50%) minmax(0,1fr)}
+  .panel{border-left:0;border-top:1px solid var(--rule)}
+  .steps{padding-block:10px;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .card{padding-block:16px 20px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+  .controls{padding-block:10px 12px;padding-left:max(16px,env(safe-area-inset-left,0px))}
+  .title{margin-bottom:12px}
+  .title .en{font-size:27px}
+  .lede{font-size:15px}
+  .brand{top:10px}
+  .brand h1{font-size:15px}
+  .brand p{font-size:9.5px}
+  .tag{font-size:10.5px;padding:2px 6px 3px 5px}
+  .tag em{font-size:10px}
+  .pin.dim{display:none}
+  .hint{bottom:8px;font-size:10.5px}
+  .btn{padding:0 12px}
+  #play{min-width:104px}
+}
+@media (prefers-reduced-motion:reduce){
+  .card > *{animation:none}
+  .hint,.pin{transition:none}
+}
+</style>
+
+<div class="app">
+  <section class="stage" id="stage" aria-label="3D 场景">
+    <canvas id="scene" aria-label="可拖动旋转的 3D 模型：一颗芯片从设计到制造封装的过程"></canvas>
+    <div class="labels" id="labels" aria-hidden="true"></div>
+    <header class="brand">
+      <h1>芯片设计全流程</h1>
+      <p>Spec · RTL · Verify · Synth · P&amp;R · Signoff · Fab · Package</p>
+    </header>
+    <p class="hint" id="hint"><span class="mouse">拖动旋转 · 滚轮缩放 · 右键平移 · 点部件跳转</span><span class="touch">单指旋转 · 双指缩放 · 点部件跳转</span></p>
+    <p class="fallback" id="fallback" hidden></p>
+  </section>
+
+  <aside class="panel">
+    <nav class="steps" id="steps" aria-label="讲解步骤"></nav>
+    <article class="card" id="card" aria-live="polite"></article>
+    <footer class="controls">
+      <div class="progress" id="progress"></div>
+      <button class="btn" id="prev" type="button" aria-label="上一步"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg>上一步</button>
+      <button class="btn" id="play" type="button" aria-pressed="false"></button>
+      <button class="btn" id="next" type="button" aria-label="下一步">下一步<svg viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.8"/></svg></button>
+    </footer>
+  </aside>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script>
+(() => {
+'use strict';
+const $ = s => document.querySelector(s);
+const root = document.documentElement;
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const pad = n => String(n).padStart(2, '0');
+
+/* ================= 讲解内容 ================= */
+const STEPS = [
+  { id:'overview', chip:'总览', color:'--ink', group:'总览', en:'Chip Design Flow', zh:'一颗芯片是怎么做出来的', dur:10000,
+    lede:'一颗芯片从想法到成品，大致分三段：前端把功能写成代码并反复验证；后端把代码变成由几十亿个晶体管组成的物理版图；最后交给晶圆厂制造，再封装、测试。一颗大芯片走完全程通常要 1–3 年。',
+    phases:true,
+    notes:['拖动旋转，滚轮或双指缩放。左边是芯片版图，右后方是光刻中的晶圆，右前方是封装。点「下一步」按顺序走一遍，也可以点下面的任意一步直接跳过去。','图中尺寸和数量都是示意。真实芯片有几十亿个晶体管，这里只画了几百个单元。'] },
+  { id:'spec', chip:'规格', color:'--p-front', group:'前端', en:'Spec & Architecture', zh:'规格与架构', dur:10000,
+    qa:[['是什么','先决定芯片要做什么：算力多少、功耗多少、面积多大，再拆成几个模块，比如 CPU 核心、AI 加速器（NPU）、SRAM 缓存、片上互联和接口。图中半透明的四个方块就是这四个模块。'],
+        ['负责什么','定下 PPA 目标（性能 Performance、功耗 Power、面积 Area），并决定模块之间怎样连接、数据怎样流动。'],
+        ['为什么重要','后面所有步骤都在为这里的目标服务。架构选错了，后面再怎么优化也很难补回来。']],
+    specs:[['产出','架构文档 · 性能模型'],['核心指标','PPA'],['常用工具','C++ / Python 建模']] },
+  { id:'rtl', chip:'RTL', color:'--p-front', group:'前端', en:'RTL Design', zh:'寄存器传输级设计', dur:10000,
+    qa:[['是什么','用 Verilog / SystemVerilog 等硬件描述语言，把每个模块的行为写成代码：每个时钟周期，数据怎样在寄存器之间流动、怎样运算。上方屏幕里是一段乘加单元（MAC）的代码，AI 芯片里有成千上万个这样的单元。'],
+        ['负责什么','把架构变成可以仿真、可以综合的精确描述。'],
+        ['为什么重要','这是芯片的「源代码」。一颗大芯片的 RTL 往往有几十万到几百万行。']],
+    specs:[['语言','Verilog / SV / Chisel'],['规模','数十万–数百万行'],['产出','RTL 代码']] },
+  { id:'verify', chip:'验证', color:'--p-front', group:'前端', en:'Verification', zh:'功能验证', dur:11000,
+    qa:[['是什么','搭一个测试平台（testbench），往设计里灌入海量测试激励，把输出和预期结果对比；再用形式验证，从数学上证明某些性质永远成立。'],
+        ['负责什么','在流片之前找出功能 bug。图中左边的测试平台不停发出激励，模块闪红表示发现错误，修复后变绿。'],
+        ['为什么重要','芯片一旦制造出来就改不了。一个漏掉的 bug 可能意味着重新流片，损失数千万美元和半年时间。所以验证的工作量常常占整个项目的一半以上。']],
+    specs:[['方法','UVM · 形式验证'],['加速','FPGA 原型 · 硬件仿真'],['指标','覆盖率 Coverage']] },
+  { id:'synth', chip:'综合', color:'--p-front', group:'前端 → 后端', en:'Logic Synthesis', zh:'逻辑综合', dur:10000,
+    qa:[['是什么','EDA 工具把 RTL 代码翻译成门级网表（netlist）：由与门、或门、触发器等「标准单元」连接而成的电路。'],
+        ['负责什么','在满足时序的前提下，挑出面积和功耗最小的实现方式。'],
+        ['为什么重要','代码第一次变成真正的电路。图中每个模块散成了成百上千个小方块，每个方块就是一个标准单元，细线是它们之间的连线。']],
+    specs:[['输入','RTL + 工艺单元库'],['输出','门级网表'],['规模','数千万–数亿个单元']] },
+  { id:'floorplan', chip:'布图', color:'--p-back', group:'后端', en:'Floorplan', zh:'布图规划', dur:10000,
+    qa:[['是什么','定下芯片的尺寸，再安排各模块的位置、SRAM 宏单元（macro）的位置、四周的 IO 引脚，并铺好电源网络。'],
+        ['负责什么','像城市规划一样，先划好地块、主干道和供电线路，后面的布局布线都在这张图上进行。'],
+        ['为什么重要','模块摆得远，连线就长，延迟和功耗都会上去；电源网络不够粗，芯片局部会掉电压（IR drop）。']],
+    specs:[['产出','芯片面积 · 模块位置'],['关键对象','宏单元 · IO · 电源网络'],['面积','几–几百 mm²']] },
+  { id:'place', chip:'布局', color:'--p-back', group:'后端', en:'Placement', zh:'布局', dur:10000,
+    qa:[['是什么','把网表里每一个标准单元放进芯片上一行行等高的「单元行」里。图中漂浮的单元正在一个个落进各自的位置。'],
+        ['负责什么','让互相连接的单元尽量靠近，同时避免某个区域挤得太满、线布不下。'],
+        ['为什么重要','布局决定了连线有多长，也就决定了芯片能跑多快、功耗多少，以及后面能不能布通。']],
+    specs:[['利用率','约 60–80%'],['排列','等高单元行'],['优化目标','线长 · 拥塞 · 时序']] },
+  { id:'cts', chip:'时钟树', color:'--p-back', group:'后端', en:'Clock Tree Synthesis', zh:'时钟树综合', dur:10000,
+    qa:[['是什么','从时钟源（PLL）出发，搭一棵左右对称、层层分叉的树，把时钟信号送到每一个触发器。图中的 H 形结构叫 H-tree。'],
+        ['负责什么','让时钟几乎在同一时刻到达所有触发器，到达时间的偏差叫时钟偏斜（skew）。看那些脉冲：它们同时出发，也同时到达末端。'],
+        ['为什么重要','芯片按时钟节拍工作。时钟到得有早有晚，数据就会被抓错。时钟网络每个周期都在翻转，本身也是功耗大户。']],
+    specs:[['目标','skew 尽量小'],['常见结构','H-tree · 时钟网格'],['时钟频率','约 1–5 GHz']] },
+  { id:'route', chip:'布线', color:'--p-back', group:'后端', en:'Routing', zh:'布线', dur:11000,
+    qa:[['是什么','用十几层金属线把所有单元连起来。相邻两层的走线方向互相垂直，层与层之间用通孔（via）连接。图中把六层金属拉开了，颜色按版图工具的习惯区分各层。'],
+        ['负责什么','在不违反任何制造规则的前提下，连通每一条线网（net）。'],
+        ['为什么重要','先进工艺下，连线的延迟和功耗已经超过晶体管本身。底层的线最细最密，用来连近处的单元；顶层又粗又宽，用来走电源和长距离信号。']],
+    specs:[['金属层','10–20 层'],['底层线距','数十 nm'],['线网数量','数千万–上亿']] },
+  { id:'signoff', chip:'签核', color:'--p-back', group:'后端', en:'Signoff', zh:'签核', dur:11000,
+    qa:[['是什么','流片前的最终检查。静态时序分析（STA）检查每条路径的信号是否来得及；IR drop 分析检查电压降；DRC 检查版图是否违反制造规则；LVS 核对版图和电路是否一致。'],
+        ['负责什么','发现问题就回到前面的步骤修改，直到所有检查全部通过，最后导出交给晶圆厂的版图文件（GDSII）。'],
+        ['为什么重要','红色细线是最慢的「关键路径」，它决定芯片最高能跑多快；彩色热力图是电压降，红色区域最容易出问题；闪烁的红框是 DRC 违例。']],
+    specs:[['检查项','STA · IR · DRC · LVS'],['工艺角','数十种 PVT 组合'],['产出','GDSII 版图']] },
+  { id:'fab', chip:'制造', color:'--p-fab', group:'制造', en:'Tapeout & Fab', zh:'流片与晶圆制造', dur:12000,
+    qa:[['是什么','把最终版图交给晶圆厂（流片 tapeout）。工厂按版图做出几十张掩膜（mask），再用光刻机把掩膜上的图形一层层「印」到硅晶圆上，配合刻蚀、沉积等工序，前后上千道。'],
+        ['负责什么','在一片直径 300 mm 的晶圆上同时造出几十到几百颗芯片（die）。光刻时晶圆在下面移动，光束透过掩膜，按格子逐颗曝光。'],
+        ['为什么重要','先进工艺一套掩膜就要上千万美元，从投片到出货通常要两三个月。这一步一旦开始，设计就再也改不了了。']],
+    specs:[['晶圆','直径 300 mm'],['掩膜','数十层 · EUV / DUV'],['周期','约 2–4 个月']] },
+  { id:'feol', chip:'晶体管', color:'--p-fab', group:'制造 · 放大', en:'Front-End of Line', zh:'前道工艺：一颗晶体管是怎么造出来的', dur:22000,
+    lede:'把「制造」放大到一颗晶体管。以 FinFET 为例：一根鳍做成 PMOS，另一根做成 NMOS，一根栅极同时横跨两根鳍。动画按下面 10 道工序循环播放，当前工序会高亮。',
+    stages:[['准备晶圆','300 mm 单晶硅片，表面抛光到原子级平整'],
+            ['刻鳍','用多重图形印出比光刻极限更细的线条，以硬掩膜为模板刻出 5–8 nm 宽的硅鳍'],
+            ['浅沟槽隔离 STI','用氧化物把鳍之间填满、磨平，再回刻，让鳍的上半截露出来'],
+            ['离子注入做阱','光刻胶挡住一半：PMOS 区打磷做 N 阱，NMOS 区打硼做 P 阱，再退火修复晶格'],
+            ['立假栅','先放一根多晶硅栅极占位，横跨在鳍上，因为后面的高温工序真栅极扛不住'],
+            ['侧墙','在假栅两侧留下氮化硅薄墙，定出栅极和源漏之间的距离'],
+            ['源漏外延','把栅极两侧的鳍刻掉一截再长回来：PMOS 长锗硅，产生应力让载流子跑得更快；NMOS 长掺磷硅'],
+            ['填平','沉积介质把一切埋住，用化学机械抛光磨到假栅顶部露出来'],
+            ['换金属栅','拆掉假栅，用原子层沉积依次铺 1–2 nm 的高 k 介质和功函数金属，再填满金属'],
+            ['完成','栅极从三个面包住鳍，一对互补的晶体管成形，接下来就是接触孔和金属布线']],
+    specs:[['鳍宽','约 5–8 nm'],['栅介质','1–2 nm（ALD）'],['前道工序','数百道']],
+    notes:['每一道工序基本都是同一个循环：铺材料或涂光刻胶 → 光刻 → 刻蚀或离子注入 → 去胶清洗。真实流程有几百步，这里只保留关键的 10 步。','到了 3 nm / 2 nm 的 GAA（环栅）工艺，鳍换成硅和锗硅交替的叠层。拆掉假栅后把锗硅刻掉，留下几片悬空的纳米片，金属栅从四面把它们包住。'] },
+  { id:'package', chip:'封装', color:'--p-fab', group:'制造', en:'Packaging & Test', zh:'封装与测试', dur:11000,
+    qa:[['是什么','晶圆先用探针逐颗测试，切成单颗 die，再倒装（flip-chip）到基板上：芯片表面成百上千个微小凸点（bump）对准基板焊牢，最后盖上散热盖。'],
+        ['负责什么','给芯片接上电源和信号引脚，提供散热和保护，再做成品测试，并按能跑的频率分档（binning）。'],
+        ['为什么重要','封装正在成为性能的一部分。先进封装（2.5D 中介层、3D 堆叠）把多颗芯粒（chiplet）和 HBM 拼在一起，AI 芯片就是这么做的。']],
+    specs:[['凸点间距','数十–上百 µm'],['形式','Flip-chip · 2.5D · 3D'],['最后一步','测试 · 分档']] },
+];
+const PHASES = [
+  ['--p-front', '前端 Front-end', '把功能写成代码，并证明它是对的', ['spec', 'rtl', 'verify', 'synth']],
+  ['--p-back', '后端 Back-end', '把电路变成可以制造的物理版图', ['floorplan', 'place', 'cts', 'route', 'signoff']],
+  ['--p-fab', '制造 Manufacturing', '流片、光刻、造晶体管、封装、测试', ['fab', 'feol', 'package']],
+];
+
+/* ================= 面板 UI ================= */
+const stepsNav = $('#steps'), card = $('#card'), btnPlay = $('#play'), progress = $('#progress');
+let cur = 0, playing = false, stepStart = performance.now(), scene3d = null;
+
+stepsNav.innerHTML = STEPS.map((s, i) =>
+  `<button type="button" class="chip" data-i="${i}" style="--pc:var(${s.color})"><span class="n">${pad(i + 1)}</span>${s.chip}</button>`).join('');
+
+function renderCard(i) {
+  const s = STEPS[i];
+  let h = `<p class="eyebrow" style="--pc:var(${s.color})"><i></i>${pad(i + 1)} / ${pad(STEPS.length)} · ${s.group}</p>
+    <h2 class="title"><span class="en">${s.en}</span><span class="zh">${s.zh}</span></h2>`;
+  if (s.lede) h += `<p class="lede">${s.lede}</p>`;
+  if (s.phases) h += `<div class="phases">${PHASES.map(([c, name, desc, ids]) => `<section class="phase" style="--pc:var(${c})"><h3><i></i>${name}<small>${desc}</small></h3><ol>${ids.map(id => { const k = STEPS.findIndex(x => x.id === id); return `<li><button type="button" data-go="${id}"><span>${pad(k + 1)}</span>${STEPS[k].zh.replace(/^.*?·\s*/, '')}</button></li>`; }).join('')}</ol></section>`).join('')}</div>`;
+  if (s.qa) h += `<dl class="qa">${s.qa.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+  if (s.stages) h += `<ol class="stages" id="stages">${s.stages.map(([t, d], k) => `<li data-k="${k}"><span>${pad(k + 1)}</span><div><b>${t}</b>　${d}</div></li>`).join('')}</ol>`;
+  if (s.specs) h += `<div class="specs">${s.specs.map(([k, v]) => `<div><span>${k}</span><b>${v}</b></div>`).join('')}</div>`;
+  if (s.notes) h += s.notes.map(n => `<p class="note">${n}</p>`).join('');
+  card.innerHTML = h;
+  card.scrollTop = 0;
+}
+
+function goTo(i, instant) {
+  cur = (i + STEPS.length) % STEPS.length;
+  renderCard(cur);
+  stepsNav.querySelectorAll('.chip').forEach((c, k) => { if (k === cur) c.setAttribute('aria-current', 'step'); else c.removeAttribute('aria-current'); });
+  const chip = stepsNav.children[cur];
+  stepsNav.scrollTo({ left: chip.offsetLeft - (stepsNav.clientWidth - chip.offsetWidth) / 2, behavior: instant || reduceMotion ? 'auto' : 'smooth' });
+  stepStart = performance.now();
+  if (scene3d) scene3d.setStep(STEPS[cur].id, instant);
+}
+const goToId = id => { const k = STEPS.findIndex(s => s.id === id); if (k >= 0) goTo(k); };
+
+function setPlaying(on) {
+  playing = on;
+  stepStart = performance.now();
+  btnPlay.setAttribute('aria-pressed', String(on));
+  btnPlay.innerHTML = on
+    ? '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4.5 3h2.5v10H4.5zM9 3h2.5v10H9z" fill="currentColor"/></svg>暂停'
+    : '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" fill="currentColor"/></svg>自动播放';
+  if (!on) progress.style.transform = 'scaleX(0)';
+}
+
+stepsNav.addEventListener('click', e => { const b = e.target.closest('.chip'); if (b) goTo(+b.dataset.i); });
+card.addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b) goToId(b.dataset.go); });
+$('#prev').addEventListener('click', () => goTo(cur - 1));
+$('#next').addEventListener('click', () => goTo(cur + 1));
+btnPlay.addEventListener('click', () => setPlaying(!playing));
+document.addEventListener('keydown', e => {
+  if (e.metaKey || e.ctrlKey || e.altKey) return;
+  if (e.key === 'ArrowRight') { goTo(cur + 1); e.preventDefault(); }
+  else if (e.key === 'ArrowLeft') { goTo(cur - 1); e.preventDefault(); }
+  else if (e.key === ' ' && e.target === document.body) { setPlaying(!playing); e.preventDefault(); }
+});
+(function uiTick(now) {
+  if (playing) {
+    const p = (now - stepStart) / STEPS[cur].dur;
+    progress.style.transform = `scaleX(${Math.min(1, p).toFixed(4)})`;
+    if (p >= 1) goTo(cur + 1);
+  }
+  requestAnimationFrame(uiTick);
+})(performance.now());
+
+setPlaying(false);
+const startId = (location.hash || '').slice(1);
+const startIdx = Math.max(0, STEPS.findIndex(s => s.id === startId));
+try {
+  scene3d = initScene({
+    goToId,
+    feolStage(k) { const list = document.getElementById('stages'); if (list) list.querySelectorAll('li').forEach((li, j) => li.classList.toggle('on', j === k)); },
+  });
+} catch (err) {
+  console.warn(err);
+  const fb = $('#fallback');
+  fb.textContent = '3D 场景没能加载（需要 WebGL，并能访问 cdn.jsdelivr.net）。右侧的文字讲解仍然可以正常阅读。';
+  fb.hidden = false;
+  $('#hint').hidden = true;
+}
+goTo(startIdx, true);
+
+/* ================= 3D 场景 ================= */
+function initScene(ui) {
+  const T = window.THREE;
+  if (!T || !T.OrbitControls) throw new Error('three.js 没有加载');
+  T.ColorManagement.legacyMode = false;
+
+  const stageEl = $('#stage'), canvas = $('#scene'), labelsEl = $('#labels');
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setClearColor(0x000000, 0);
+  renderer.outputEncoding = T.sRGBEncoding;
+  renderer.toneMapping = T.ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = T.PCFSoftShadowMap;
+
+  const scene = new T.Scene();
+  const camera = new T.PerspectiveCamera(36, 1, 0.1, 400);
+  camera.position.set(-8, 22, 28);
+  const controls = new T.OrbitControls(camera, canvas);
+  Object.assign(controls, { enableDamping: true, dampingFactor: 0.08, minDistance: 2, maxDistance: 80, maxPolarAngle: Math.PI * 0.49, rotateSpeed: 0.8, zoomSpeed: 0.9, autoRotateSpeed: 0.4 });
+  controls.target.set(7, 0, 1);
+
+  const css = n => getComputedStyle(root).getPropertyValue(n).trim();
+  const V = (x, y, z) => new T.Vector3(x, y, z);
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp01 = t => Math.max(0, Math.min(1, t));
+  const smooth = t => t * t * (3 - 2 * t);
+  const ease = (dt, k) => 1 - Math.exp(-dt * k);
+  let seed = 7;
+  const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  /* ---- 布局常量 ---- */
+  const HALF = 4.4;                 // 芯片内核区半宽（die 为 10×10）
+  const AIR = 2.6;                  // 前端阶段模块悬浮高度
+  const WP = V(17, 0, -8);          // 晶圆 / 光刻机位置
+  const PP = V(17, 0, 9);           // 封装位置
+  const BLOCKS = [
+    { id: 'cpu', name: 'CPU 核心', sub: 'CPU cores', c: '--p-cpu', x: -2.5, z: -2.3, w: 3.8, d: 4.2, cells: true },
+    { id: 'npu', name: 'NPU 加速器', sub: 'AI 计算', c: '--p-npu', x: 2.1, z: -2.3, w: 4.6, d: 4.2, cells: true },
+    { id: 'sram', name: 'SRAM 缓存', sub: '宏单元', c: '--p-sram', x: -2.5, z: 2.3, w: 3.8, d: 4.2, cells: false },
+    { id: 'io', name: 'NoC / IO', sub: '互联 · 接口', c: '--p-io', x: 2.1, z: 2.3, w: 4.6, d: 4.2, cells: true },
+  ];
+
+  /* ---- 环境与灯光 ---- */
+  (function buildEnv() {
+    const env = new T.Scene();
+    const geo = new T.SphereGeometry(50, 32, 16), pos = geo.attributes.position, cols = [];
+    const top = new T.Color('#ffffff'), mid = new T.Color('#8f9ba6'), bot = new T.Color('#2a3037'), c = new T.Color();
+    for (let i = 0; i < pos.count; i++) { const y = pos.getY(i) / 50; if (y > 0) c.copy(mid).lerp(top, y); else c.copy(mid).lerp(bot, -y); cols.push(c.r, c.g, c.b); }
+    geo.setAttribute('color', new T.Float32BufferAttribute(cols, 3));
+    env.add(new T.Mesh(geo, new T.MeshBasicMaterial({ vertexColors: true, side: T.BackSide })));
+    const soft = (w, h, x, y, z, k) => { const m = new T.Mesh(new T.PlaneGeometry(w, h), new T.MeshBasicMaterial({ color: new T.Color(k, k, k), side: T.DoubleSide })); m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m); };
+    soft(40, 14, 0, 42, 0, 3.2); soft(22, 22, 40, 16, 22, 1.8); soft(20, 20, -40, 12, -14, 1.1);
+    const pm = new T.PMREMGenerator(renderer);
+    scene.environment = pm.fromScene(env, 0.02).texture;
+    pm.dispose();
+  })();
+  scene.add(new T.HemisphereLight(0xffffff, 0x3a4450, 0.45));
+  const sun = new T.DirectionalLight(0xffffff, 1.4);
+  sun.position.set(6, 22, 12); sun.target.position.set(7, 0, 0);
+  sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
+  Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, near: 1, far: 80 });
+  sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.02;
+  scene.add(sun, sun.target);
+
+  const floorMat = new T.ShadowMaterial({ opacity: 0.16 });
+  const floor = new T.Mesh(new T.PlaneGeometry(200, 200), floorMat);
+  floor.rotation.x = -Math.PI / 2; floor.position.y = -0.31; floor.receiveShadow = true;
+  scene.add(floor);
+  const gridMat = new T.LineBasicMaterial({ vertexColors: true, transparent: true, depthWrite: false });
+  (function buildGrid() {
+    const pos = [], col = [], R = 44;
+    const a = (x, z) => { const r = Math.hypot(x - 7, z); return 1 - smooth(clamp01((r - 14) / 26)); };
+    for (let k = -R; k <= R; k += 2) for (let s = -R; s < R; s++) {
+      pos.push(k + 7, -0.3, s, k + 7, -0.3, s + 1); col.push(1, 1, 1, a(k + 7, s), 1, 1, 1, a(k + 7, s + 1));
+      pos.push(s + 7, -0.3, k, s + 8, -0.3, k); col.push(1, 1, 1, a(s + 7, k), 1, 1, 1, a(s + 8, k));
+    }
+    const g = new T.BufferGeometry();
+    g.setAttribute('position', new T.Float32BufferAttribute(pos, 3));
+    g.setAttribute('color', new T.Float32BufferAttribute(col, 4));
+    scene.add(new T.LineSegments(g, gridMat));
+  })();
+
+  /* ---- 可淡入淡出的分组 ---- */
+  const G = {};
+  function grp(name, parent) { const g = new T.Group(); (parent || scene).add(g); G[name] = { g, mats: [], val: 0, target: 0 }; return g; }
+  function gm(name, o) { const m = new T.MeshStandardMaterial(Object.assign({ roughness: 0.5, metalness: 0.1, transparent: true }, o)); m.userData.op = o.opacity == null ? 1 : o.opacity; G[name].mats.push(m); return m; }
+  function gl(name, o) { const m = new T.LineBasicMaterial(Object.assign({ transparent: true }, o)); m.userData.op = o.opacity == null ? 1 : o.opacity; G[name].mats.push(m); return m; }
+  const pick = [];
+  function mesh(geo, mat, x, y, z, parent, step) {
+    const m = new T.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true;
+    (parent || scene).add(m);
+    if (step) { m.userData.step = step; pick.push(m); }
+    return m;
+  }
+  const Bx = (w, h, d) => new T.BoxGeometry(w, h, d);
+  const UNIT = Bx(1, 1, 1);
+  const mtx = new T.Matrix4(), q0 = new T.Quaternion(), tv = new T.Vector3(), ts = new T.Vector3();
+
+  /* ---- 芯片版图贴图（晶圆上的 die、掩膜、封装用） ---- */
+  const layoutTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 512;
+    const g = c.getContext('2d'), S = v => (v + 5) / 10 * 512;
+    g.fillStyle = '#1a2230'; g.fillRect(0, 0, 512, 512);
+    const cols = { cpu: '#3d78c9', npu: '#8559d4', sram: '#c9921c', io: '#1c9a8c' };
+    BLOCKS.forEach(b => {
+      g.fillStyle = cols[b.id]; g.globalAlpha = 0.85;
+      g.fillRect(S(b.x - b.w / 2), S(b.z - b.d / 2), b.w / 10 * 512, b.d / 10 * 512);
+      g.globalAlpha = 0.35; g.fillStyle = '#ffffff';
+      for (let y = S(b.z - b.d / 2) + 4; y < S(b.z + b.d / 2) - 4; y += 7) g.fillRect(S(b.x - b.w / 2) + 4, y, b.w / 10 * 512 - 8, 2);
+    });
+    g.globalAlpha = 1; g.fillStyle = '#d9b46a';
+    for (let i = 0; i < 14; i++) { const p = 30 + i * 32; g.fillRect(p, 6, 14, 10); g.fillRect(p, 496, 14, 10); g.fillRect(6, p, 10, 14); g.fillRect(496, p, 10, 14); }
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; t.anisotropy = 4; return t;
+  })();
+
+  /* ---- 芯片基底 ---- */
+  const dieBase = mesh(Bx(10, 0.3, 10), new T.MeshStandardMaterial({ color: '#232b36', roughness: 0.35, metalness: 0.5 }), 0, -0.15, 0, scene, 'floorplan');
+  dieBase.castShadow = true;
+
+  /* ---- 模块方块（前端悬浮，后端压平成版图区域） ---- */
+  const blockObjs = BLOCKS.map(b => {
+    const g = new T.Group(); scene.add(g);
+    const fillMat = new T.MeshStandardMaterial({ color: '#888', roughness: 0.4, metalness: 0.1, transparent: true, opacity: 0, depthWrite: false });
+    const fill = new T.Mesh(UNIT, fillMat); fill.userData.step = 'spec'; pick.push(fill);
+    const edgeMat = new T.LineBasicMaterial({ color: '#888', transparent: true, opacity: 0 });
+    const edge = new T.LineSegments(new T.EdgesGeometry(UNIT), edgeMat);
+    g.add(fill, edge);
+    const anchor = new T.Object3D(); anchor.position.set(0, 0.5, 0); g.add(anchor);
+    return Object.assign({}, b, { g, fill, edge, fillMat, edgeMat, anchor, flash: 0, flashCol: new T.Color() });
+  });
+
+  /* ---- 标准单元：综合时悬浮，布局后落进单元行 ---- */
+  const cells = [];
+  BLOCKS.forEach((b, bi) => {
+    if (!b.cells) return;
+    const x0 = b.x - b.w / 2 + 0.15, x1 = b.x + b.w / 2 - 0.15, z0 = b.z - b.d / 2 + 0.18, z1 = b.z + b.d / 2 - 0.12;
+    for (let z = z0; z < z1; z += 0.26) {
+      let x = x0 + rnd() * 0.1;
+      while (x < x1) {
+        const w = [0.12, 0.18, 0.24, 0.36][Math.floor(rnd() * 4)];
+        if (x + w > x1) break;
+        if (rnd() < 0.72) cells.push({ bi, w, placed: V(x + w / 2, 0.06, z), air: V(lerp(x0, x1, rnd()), AIR + (rnd() - 0.5) * 1.1, lerp(z0, z1, rnd())), delay: rnd() * 0.55 });
+        x += w + 0.02 + rnd() * 0.08;
+      }
+    }
+  });
+  const cellMat = new T.MeshStandardMaterial({ color: '#ffffff', roughness: 0.45, metalness: 0.15 });
+  const cellIM = new T.InstancedMesh(UNIT, cellMat, cells.length);
+  cellIM.castShadow = true; cellIM.userData.step = 'place'; pick.push(cellIM);
+  cells.forEach((c, i) => cellIM.setColorAt(i, new T.Color('#888')));
+  scene.add(cellIM);
+  // 网表连线（综合阶段可见）
+  const netMat = new T.LineBasicMaterial({ color: '#888', transparent: true, opacity: 0, depthWrite: false });
+  {
+    const pts = [];
+    cells.forEach((c, i) => {
+      for (let t = 0; t < 6; t++) {
+        const j = Math.floor(rnd() * cells.length), o = cells[j];
+        if (j !== i && o.bi === c.bi && o.air.distanceTo(c.air) < 0.9) { pts.push(c.air.x, c.air.y, c.air.z, o.air.x, o.air.y, o.air.z); break; }
+      }
+    });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    scene.add(new T.LineSegments(g, netMat));
+  }
+
+  /* ---- 布图规划：IO、宏单元、电源网络 ---- */
+  const fpG = grp('fp');
+  const padMat = gm('fp', { color: '#d4ac62', roughness: 0.35, metalness: 0.8 });
+  const pads = new T.InstancedMesh(Bx(0.36, 0.06, 0.22), padMat, 56);
+  { let i = 0; for (let k = 0; k < 14; k++) { const p = -4.2 + k * 0.646;
+      [[p, 0.03, -4.78, 0], [p, 0.03, 4.78, 0], [-4.78, 0.03, p, 1], [4.78, 0.03, p, 1]].forEach(([x, y, z, r]) => {
+        mtx.compose(V(x, y, z), new T.Quaternion().setFromAxisAngle(V(0, 1, 0), r ? Math.PI / 2 : 0), V(1, 1, 1)); pads.setMatrixAt(i++, mtx); }); } }
+  pads.castShadow = true; fpG.add(pads);
+  const macroMat = gm('fp', { color: '#c99a2e', roughness: 0.35, metalness: 0.55 });
+  const macros = [];
+  for (const dx of [-0.95, 0.95]) for (const dz of [-1.0, 1.0]) macros.push(mesh(Bx(1.6, 0.14, 1.65), macroMat, -2.5 + dx, 0.07, 2.3 + dz, fpG, 'floorplan'));
+  const pwrMat = gm('fp', { color: '#c98a4a', roughness: 0.4, metalness: 0.7, opacity: 0.9 });
+  [[0, -4.45, 9.0, 0.08], [0, 4.45, 9.0, 0.08]].forEach(([x, z, w, d]) => mesh(Bx(w, 0.03, d), pwrMat, x, 0.015, z, fpG));
+  [[-4.45, 0, 0.08, 9.0], [4.45, 0, 0.08, 9.0]].forEach(([x, z, w, d]) => mesh(Bx(w, 0.03, d), pwrMat, x, 0.015, z, fpG));
+  for (let x = -3.85; x < 4.4; x += 1.1) mesh(Bx(0.04, 0.02, 8.8), pwrMat, x, 0.012, 0, fpG).castShadow = false;
+  // 单元行
+  const rowsG = grp('rows');
+  { const pts = []; BLOCKS.forEach(b => { if (!b.cells) return; for (let z = b.z - b.d / 2 + 0.18 - 0.13; z < b.z + b.d / 2 - 0.1; z += 0.26) pts.push(b.x - b.w / 2 + 0.1, 0.006, z, b.x + b.w / 2 - 0.1, 0.006, z); });
+    const g = new T.BufferGeometry(); g.setAttribute('position', new T.Float32BufferAttribute(pts, 3));
+    rowsG.add(new T.LineSegments(g, gl('rows', { color: '#9fb0bd', opacity: 0.8 }))); }
+
+  /* ---- 时钟树 H-tree ---- */
+  const ctsG = grp('cts');
+  const CY = 0.32;
+  const clkMat = gm('cts', { color: '#2fb3d6', roughness: 0.3, metalness: 0.6, emissive: '#1aa6cc', emissiveIntensity: 0.3 });
+  const leafPaths = [];
+  function hTree(cx, cz, s, lvl, path) {
+    const th = [0.1, 0.075, 0.055][lvl];
+    mesh(Bx(s, 0.04, th), clkMat, cx, CY, cz, ctsG).castShadow = false;
+    for (const sx of [-1, 1]) {
+      mesh(Bx(th, 0.04, s), clkMat, cx + sx * s / 2, CY, cz, ctsG).castShadow = false;
+      for (const sz of [-1, 1]) {
+        const p = path.concat([V(cx + sx * s / 2, CY + 0.03, cz), V(cx + sx * s / 2, CY + 0.03, cz + sz * s / 2)]);
+        if (lvl < 2) hTree(cx + sx * s / 2, cz + sz * s / 2, s / 2, lvl + 1, p); else leafPaths.push(p);
+      }
+    }
+  }
+  const pll = mesh(Bx(0.7, 0.2, 0.7), gm('cts', { color: '#1d2632', roughness: 0.4, metalness: 0.4 }), -4.0, 0.12, 0, ctsG, 'cts');
+  mesh(Bx(4.0, 0.04, 0.1), clkMat, -2.0, CY, 0, ctsG).castShadow = false;
+  hTree(0, 0, 4.4, 0, [V(-4.0, CY + 0.03, 0), V(0, CY + 0.03, 0)]);
+  const ffMat = gm('cts', { color: '#e8eef2', roughness: 0.4, emissive: '#3fd0f0', emissiveIntensity: 0 });
+  leafPaths.forEach(p => { const e = p[p.length - 1]; mesh(Bx(0.16, 0.1, 0.16), ffMat, e.x, CY + 0.02, e.z, ctsG).castShadow = false; });
+  const leafCurves = leafPaths.map(p => { const c = new T.CurvePath(); for (let i = 1; i < p.length; i++) c.add(new T.LineCurve3(p[i - 1], p[i])); return c; });
+
+  /* ---- 金属层 ---- */
+  const LAY = [
+    { n: 'M1', dir: 'x', pitch: 0.16, w: 0.045, t: 0.03, c: '#4a8fe0' },
+    { n: 'M2', dir: 'z', pitch: 0.16, w: 0.045, t: 0.03, c: '#2fb5a3' },
+    { n: 'M3', dir: 'x', pitch: 0.24, w: 0.065, t: 0.04, c: '#9b6ee0' },
+    { n: 'M4', dir: 'z', pitch: 0.24, w: 0.065, t: 0.04, c: '#e0a43a' },
+    { n: 'M5', dir: 'x', pitch: 0.55, w: 0.16, t: 0.06, c: '#e2703e' },
+    { n: 'M6', dir: 'z', pitch: 1.1, w: 0.36, t: 0.08, c: '#b9c2cc' },
+  ];
+  const routeG = grp('route');
+  const layers = LAY.map((L, li) => {
+    const segs = [];
+    for (let p = -HALF + L.pitch / 2; p < HALF; p += L.pitch) {
+      if (li >= 4) { segs.push([p, -HALF, HALF]); continue; }
+      let a = -HALF + rnd() * 0.6;
+      while (a < HALF) { const len = 0.4 + rnd() * 2.0 * (1 + li * 0.35); if (rnd() < 0.62) segs.push([p, a, Math.min(HALF, a + len)]); a += len + 0.12 + rnd() * 0.6; }
+    }
+    const mat = gm('route', { color: L.c, roughness: 0.3, metalness: 0.75 });
+    const im = new T.InstancedMesh(UNIT, mat, segs.length);
+    segs.forEach(([p, a, b], i) => {
+      const len = b - a, mid = (a + b) / 2;
+      if (L.dir === 'x') mtx.compose(V(mid, 0, p), q0, V(len, L.t, L.w)); else mtx.compose(V(p, 0, mid), q0, V(L.w, L.t, len));
+      im.setMatrixAt(i, mtx);
+    });
+    im.castShadow = true; im.userData.step = 'route'; pick.push(im);
+    const g = new T.Group(); g.add(im); routeG.add(g);
+    const anchor = new T.Object3D(); anchor.position.set(HALF + 0.25, 0, HALF + 0.25); g.add(anchor);
+    return { g, anchor };
+  });
+  const viaMat = gm('route', { color: '#d9dee3', roughness: 0.3, metalness: 0.8 });
+  const vias = LAY.slice(0, 5).map(() => {
+    const im = new T.InstancedMesh(UNIT, viaMat, 36);
+    for (let i = 0; i < 36; i++) { mtx.compose(V((rnd() - 0.5) * 8.4, 0, (rnd() - 0.5) * 8.4), q0, V(0.05, 1, 0.05)); im.setMatrixAt(i, mtx); }
+    const g = new T.Group(); g.add(im); routeG.add(g); return g;
+  });
+  function layoutRoute(e) {
+    const gap = lerp(0.055, 0.85, e);
+    layers.forEach((L, i) => { L.g.position.y = 0.25 + i * gap; });
+    vias.forEach((g, i) => { g.position.y = 0.25 + i * gap + gap / 2; g.scale.y = gap; });
+  }
+  layoutRoute(0);
+
+  /* ---- 签核：关键路径、IR 热力图、DRC 违例 ---- */
+  const signG = grp('sign');
+  const irTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 256;
+    const g = c.getContext('2d'), img = g.createImageData(256, 256);
+    const spots = [[0.71, 0.27, 0.22, 1], [0.27, 0.28, 0.18, 0.7], [0.62, 0.72, 0.15, 0.45]];
+    const ramp = v => { const s = [[0, [40, 90, 220]], [0.35, [40, 190, 120]], [0.6, [240, 210, 60]], [1, [230, 60, 40]]]; for (let i = 1; i < s.length; i++) if (v <= s[i][0]) { const k = (v - s[i - 1][0]) / (s[i][0] - s[i - 1][0]); return s[i - 1][1].map((a, j) => a + (s[i][1][j] - a) * k); } return s[3][1]; };
+    for (let y = 0; y < 256; y++) for (let x = 0; x < 256; x++) {
+      let v = 0.08; spots.forEach(([sx, sy, r, k]) => { const d = Math.hypot(x / 256 - sx, y / 256 - sy); v += k * Math.exp(-(d * d) / (2 * r * r)); });
+      v = Math.min(1, v); const [r, gg, b] = ramp(v), i = (y * 256 + x) * 4;
+      img.data[i] = r; img.data[i + 1] = gg; img.data[i + 2] = b; img.data[i + 3] = 150 + v * 90;
+    }
+    g.putImageData(img, 0, 0);
+    const t = new T.CanvasTexture(c); t.encoding = T.sRGBEncoding; return t;
+  })();
+  const irMat = new T.MeshBasicMaterial({ map: irTex, transparent: true, opacity: 0, depthWrite: false });
+  irMat.userData.op = 0.62; G.sign.mats.push(irMat);
+  const ir = new T.Mesh(new T.PlaneGeometry(8.8, 8.8), irMat); ir.rotation.x = -Math.PI / 2; ir.position.y = 0.66; signG.add(ir);
+  const critPts = [V(-3.6, 0.8, -3.4), V(-2.8, 0.8, -3.0), V(-2.1, 0.8, -3.3), V(-1.4, 0.8, -2.6), V(-0.4, 0.8, -2.9), V(0.6, 0.8, -2.2), V(1.4, 0.8, -2.7), V(2.4, 0.8, -1.9), V(3.5, 0.8, -2.4)];
+  const critCurve = new T.CatmullRomCurve3(critPts, false, 'catmullrom', 0.2);
+  const critMat = gm('sign', { color: '#e5483a', emissive: '#e5483a', emissiveIntensity: 0.5, roughness: 0.4 });
+  mesh(new T.TubeGeometry(critCurve, 120, 0.05, 8), critMat, 0, 0, 0, signG, 'signoff').castShadow = false;
+  [critPts[0], critPts[critPts.length - 1]].forEach(p => mesh(Bx(0.26, 0.2, 0.26), critMat, p.x, 0.78, p.z, signG, 'signoff'));
+  const drcMat = gl('sign', { color: '#ff3b30' });
+  const drcs = [[-3.3, 1.2], [0.9, 3.4], [3.6, 0.6], [-1.1, -0.6]].map(([x, z]) => { const l = new T.LineSegments(new T.EdgesGeometry(Bx(0.55, 0.35, 0.55)), drcMat); l.position.set(x, 0.85, z); signG.add(l); return l; });
+
+  /* ---- 验证：测试平台 & 屏幕 ---- */
+  const tbG = grp('tb');
+  const tb = mesh(Bx(2.2, 1.5, 1.7), gm('tb', { color: '#26303c', roughness: 0.5, metalness: 0.3 }), -8.3, AIR, 0, tbG, 'verify');
+  mesh(Bx(1.7, 0.9, 0.04), gm('tb', { color: '#2e9e52', emissive: '#2e9e52', emissiveIntensity: 0.6 }), -8.3, AIR + 0.1, 0.87, tbG);
+  const scrG = grp('screen');
+  const scrCanvas = document.createElement('canvas'); scrCanvas.width = 1024; scrCanvas.height = 512;
+  const scrTex = new T.CanvasTexture(scrCanvas); scrTex.encoding = T.sRGBEncoding; scrTex.anisotropy = 4;
+  const scrMat = new T.MeshBasicMaterial({ map: scrTex, transparent: true, opacity: 0, side: T.DoubleSide, toneMapped: false });
+  scrMat.userData.op = 1; G.screen.mats.push(scrMat);
+  const screen = mesh(new T.PlaneGeometry(8.4, 4.2), scrMat, 0.2, 6.5, -5.2, scrG, 'rtl');
+  screen.rotation.x = -0.18; screen.castShadow = false;
+  const frameMat = gm('screen', { color: '#1b232c', roughness: 0.6 });
+  const scrFrame = mesh(Bx(8.7, 4.5, 0.12), frameMat, 0.2, 6.5, -5.29, scrG); scrFrame.rotation.x = -0.18;
+  const CODE = [
+    [['kw', 'module '], ['id', 'mac_unit'], ['p', ' (']],
+    [['p', '  '], ['kw', 'input  logic       '], ['id', 'clk, rst_n,']],
+    [['p', '  '], ['kw', 'input  logic [7:0] '], ['id', 'a, b,']],
+    [['p', '  '], ['kw', 'input  logic       '], ['id', 'valid,']],
+    [['p', '  '], ['kw', 'output logic [31:0] '], ['id', 'acc']],
+    [['p', ');']],
+    [['p', '  '], ['kw', 'always_ff '], ['p', '@('], ['kw', 'posedge '], ['id', 'clk '], ['kw', 'or negedge '], ['id', 'rst_n'], ['p', ')']],
+    [['p', '    '], ['kw', 'if '], ['p', '(!rst_n)      '], ['id', 'acc '], ['p', '<= '], ['num', "'0"], ['p', ';']],
+    [['p', '    '], ['kw', 'else if '], ['p', '(valid)  '], ['id', 'acc '], ['p', '<= acc + a * b;'], ['cm', '  // 乘加']],
+    [['kw', 'endmodule']],
+  ];
+  const CODE_LEN = CODE.reduce((s, l) => s + l.reduce((a, [, t]) => a + t.length, 0) + 1, 0);
+  const SYN = { kw: '#7fb4ff', id: '#e6edf3', p: '#a8b3bd', num: '#f2b630', cm: '#6f8a7a' };
+  function drawCode(n) {
+    const g = scrCanvas.getContext('2d');
+    g.fillStyle = '#0f151c'; g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = '#18212b'; g.fillRect(0, 0, 1024, 40);
+    g.font = '500 20px ui-monospace, Menlo, monospace'; g.fillStyle = '#8b98a5'; g.fillText('mac_unit.sv', 22, 27);
+    g.font = '500 25px ui-monospace, Menlo, Consolas, monospace';
+    let left = n;
+    CODE.forEach((line, i) => {
+      const y = 82 + i * 41; g.fillStyle = '#4a5866'; g.fillText(String(i + 1).padStart(2, ' '), 18, y);
+      let x = 70;
+      for (const [k, t] of line) { if (left <= 0) break; const s = t.slice(0, left); left -= s.length; g.fillStyle = SYN[k]; g.fillText(s, x, y); x += g.measureText(s).width; }
+      left -= 1;
+      if (left <= 0 && left > -1 - 0) { g.fillStyle = '#f2f5f7'; g.fillRect(x + 2, y - 22, 12, 27); }
+    });
+    scrTex.needsUpdate = true;
+  }
+  function drawWave(t) {
+    const g = scrCanvas.getContext('2d');
+    g.fillStyle = '#0f151c'; g.fillRect(0, 0, 1024, 512);
+    g.fillStyle = '#18212b'; g.fillRect(0, 0, 1024, 40);
+    g.font = '500 20px ui-monospace, Menlo, monospace'; g.fillStyle = '#8b98a5'; g.fillText('simulation · mac_unit_tb', 22, 27);
+    const sig = ['clk', 'rst_n', 'valid', 'a[7:0]', 'acc[31:0]', 'check'];
+    const off = (t * 90) % 60;
+    g.lineWidth = 3;
+    sig.forEach((s, i) => {
+      const y0 = 86 + i * 70; g.fillStyle = '#a8b3bd'; g.font = '500 22px ui-monospace, Menlo, monospace'; g.fillText(s, 20, y0 + 22);
+      g.strokeStyle = i === 5 ? '#4fd27a' : '#7fb4ff'; g.beginPath();
+      for (let x = 170 - off; x < 1024; x += 30) {
+        const k = Math.floor((x + t * 90) / 30);
+        let hi;
+        if (i === 0) hi = k % 2 === 0; else if (i === 1) hi = k > -1e9; else if (i === 2) hi = (k * 7 % 5) > 1; else hi = null;
+        if (hi === null) { g.moveTo(Math.max(170, x), y0 + 4); g.lineTo(x + 26, y0 + 4); g.moveTo(Math.max(170, x), y0 + 30); g.lineTo(x + 26, y0 + 30); g.moveTo(x + 26, y0 + 4); g.lineTo(x + 30, y0 + 30); g.moveTo(x + 26, y0 + 30); g.lineTo(x + 30, y0 + 4); }
+        else { const y = hi ? y0 + 4 : y0 + 30; g.moveTo(Math.max(170, x), y); g.lineTo(x + 30, y); if (i === 0) { g.moveTo(x + 30, y0 + 4); g.lineTo(x + 30, y0 + 30); } }
+      }
+      g.stroke();
+    });
+    const bug = (t % 6) < 1.4;
+    g.fillStyle = bug ? '#ff6b4e' : '#4fd27a'; g.font = '600 24px ui-monospace, Menlo, monospace';
+    g.fillText(bug ? '✗ MISMATCH  acc=0x0000_01F2  expected 0x0000_01E2' : '✓ PASS  12,480 / 12,480 checks', 170, 496);
+    scrTex.needsUpdate = true;
+  }
+
+  /* ---- 晶圆与光刻机 ---- */
+  const fabG = new T.Group(); fabG.position.copy(WP); scene.add(fabG);
+  const stageG = new T.Group(); fabG.add(stageG);
+  mesh(Bx(16, 0.3, 16), new T.MeshStandardMaterial({ color: '#3a4450', roughness: 0.6, metalness: 0.4 }), 0, -0.15, 0, fabG);
+  const wafer = mesh(new T.CylinderGeometry(7, 7, 0.1, 96), new T.MeshStandardMaterial({ color: '#9aa2b8', roughness: 0.22, metalness: 0.95 }), 0, 0.05, 0, stageG, 'fab');
+  const dies = [];
+  for (let i = -7; i <= 7; i++) for (let j = -7; j <= 7; j++) {
+    const x = i * 1.12, z = j * 1.12;
+    if (Math.hypot(Math.abs(x) + 0.56, Math.abs(z) + 0.56) < 6.85) dies.push({ x, z });
+  }
+  dies.sort((a, b) => a.z - b.z || ((Math.round(a.z / 1.12) % 2 ? -1 : 1) * (a.x - b.x)));
+  const dieMat = new T.MeshStandardMaterial({ color: '#ffffff', map: layoutTex, roughness: 0.3, metalness: 0.4 });
+  const dieIM = new T.InstancedMesh(Bx(1.04, 0.03, 1.04), dieMat, dies.length);
+  dies.forEach((d, i) => { mtx.makeTranslation(d.x, 0.115, d.z); dieIM.setMatrixAt(i, mtx); dieIM.setColorAt(i, new T.Color('#ffffff')); });
+  dieIM.userData.step = 'fab'; pick.push(dieIM); stageG.add(dieIM);
+  const toolMat = new T.MeshStandardMaterial({ color: '#c6ccd3', roughness: 0.3, metalness: 0.6, transparent: true, opacity: 0.35, depthWrite: false });
+  const lens = mesh(new T.CylinderGeometry(1.1, 0.8, 4.0, 40, 1, true), toolMat, 0, 4.4, 0, fabG, 'fab'); lens.castShadow = false;
+  mesh(new T.TorusGeometry(1.1, 0.08, 10, 40), new T.MeshStandardMaterial({ color: '#7d8894', metalness: 0.8, roughness: 0.3 }), 0, 6.4, 0, fabG).rotation.x = Math.PI / 2;
+  const reticle = mesh(Bx(3.2, 0.08, 3.2), new T.MeshStandardMaterial({ color: '#ffffff', map: layoutTex, roughness: 0.1, metalness: 0.2, transparent: true, opacity: 0.85 }), 0, 7.2, 0, fabG, 'fab');
+  mesh(Bx(2.2, 0.5, 2.2), new T.MeshStandardMaterial({ color: '#2a323c', roughness: 0.5, metalness: 0.5 }), 0, 9.0, 0, fabG);
+  const beamMat = new T.MeshBasicMaterial({ color: '#8a4dff', transparent: true, opacity: 0, depthWrite: false, toneMapped: false });
+  const beamLow = new T.Mesh(new T.CylinderGeometry(0.55, 0.5, 2.3, 24, 1, true), beamMat); beamLow.position.set(0, 1.3, 0);
+  const beamMid = new T.Mesh(new T.CylinderGeometry(0.75, 0.55, 3.9, 24, 1, true), beamMat); beamMid.position.set(0, 4.4, 0);
+  const beamTop = new T.Mesh(new T.CylinderGeometry(0.9, 0.9, 1.5, 24, 1, true), beamMat); beamTop.position.set(0, 7.95, 0);
+  fabG.add(beamLow, beamMid, beamTop);
+
+  /* ---- 封装 ---- */
+  const pkgG = new T.Group(); pkgG.position.copy(PP); scene.add(pkgG);
+  const balls = new T.InstancedMesh(new T.SphereGeometry(0.15, 12, 8), new T.MeshStandardMaterial({ color: '#c9ccd1', roughness: 0.25, metalness: 0.9 }), 100);
+  { let i = 0; for (let a = 0; a < 10; a++) for (let b = 0; b < 10; b++) { mtx.makeTranslation(-2.48 + a * 0.55, -0.15, -2.48 + b * 0.55); balls.setMatrixAt(i++, mtx); } }
+  balls.castShadow = true; balls.userData.step = 'package'; pick.push(balls); pkgG.add(balls);
+  mesh(Bx(6.2, 0.36, 6.2), new T.MeshStandardMaterial({ color: '#2d5a45', roughness: 0.6 }), 0, 0.18, 0, pkgG, 'package');
+  const bumps = new T.InstancedMesh(new T.SphereGeometry(0.06, 8, 6), new T.MeshStandardMaterial({ color: '#d8dbe0', roughness: 0.3, metalness: 0.9 }), 144);
+  { let i = 0; for (let a = 0; a < 12; a++) for (let b = 0; b < 12; b++) { mtx.makeTranslation(-1.32 + a * 0.24, 0.42, -1.32 + b * 0.24); bumps.setMatrixAt(i++, mtx); } }
+  pkgG.add(bumps);
+  const chip = new T.Group(); pkgG.add(chip);
+  mesh(Bx(3, 0.3, 3), [0, 0, 0, 0, 0, 0].map((_, k) => k === 2 ? new T.MeshStandardMaterial({ color: '#ffffff', map: layoutTex, roughness: 0.3, metalness: 0.4 }) : new T.MeshStandardMaterial({ color: '#5c6672', roughness: 0.3, metalness: 0.6 })), 0, 0, 0, chip, 'package');
+  const lid = new T.Group(); pkgG.add(lid);
+  const lidMat = new T.MeshStandardMaterial({ color: '#b9c0c8', roughness: 0.28, metalness: 0.95, transparent: true, opacity: 1 });
+  mesh(Bx(5.2, 0.18, 5.2), lidMat, 0, 0.92, 0, lid, 'package');
+  [[0, -2.5, 5.2, 0.2], [0, 2.5, 5.2, 0.2], [-2.5, 0, 0.2, 5.2], [2.5, 0, 0.2, 5.2]].forEach(([x, z, w, d]) => mesh(Bx(w, 0.6, d), lidMat, x, 0.6, z, lid));
+  function layoutPkg(t) {
+    const flip = smooth(clamp01((t - 0.12) / 0.3)), drop = smooth(clamp01((t - 0.45) / 0.2)), lidK = smooth(clamp01((t - 0.72) / 0.2));
+    chip.rotation.x = Math.PI * flip;
+    chip.position.y = lerp(3.0, 0.63, drop);
+    lid.position.y = lerp(4.0, 0, lidK);
+    lidMat.opacity = lerp(0.45, 0.92, lidK);
+  }
+
+  /* ---- 前道工艺：放大看一颗 FinFET 的制造 ---- */
+  const FP = V(33, 0, -8);
+  const feolG = new T.Group(); feolG.position.copy(FP); scene.add(feolG);
+  const fm = (color, o) => new T.MeshStandardMaterial(Object.assign({ color, roughness: 0.45, metalness: 0.2, transparent: true }, o));
+  const subL = mesh(Bx(4, 1.6, 7), fm('#7d8796', { metalness: 0.35 }), -2, -0.8, 0, feolG, 'feol');
+  const subR = mesh(Bx(4, 1.6, 7), fm('#7d8796', { metalness: 0.35 }), 2, -0.8, 0, feolG, 'feol');
+  const FX = [-1.3, 1.3];
+  const finMat = fm('#8d97a6', { metalness: 0.35 });
+  const fins = FX.map(x => mesh(Bx(0.55, 2, 7), finMat, x, 1, 0, feolG, 'feol'));
+  const maskMat = fm('#5aa0d8');
+  const masks = FX.map(x => mesh(Bx(0.62, 0.25, 7), maskMat, x, 2.12, 0, feolG));
+  const stiMat = fm('#bcd8ee', { opacity: 0.6, depthWrite: false, roughness: 0.2 });
+  const sti = mesh(UNIT, stiMat, 0, 0.5, 0, feolG); sti.scale.set(8, 1, 7); sti.castShadow = false;
+  const resist = mesh(Bx(3.9, 0.5, 7), fm('#f08a3c', { opacity: 0.55, depthWrite: false }), 2, 2.6, 0, feolG); resist.castShadow = false;
+  const dgMat = fm('#c9a46a', { roughness: 0.6 });
+  const dgate = mesh(Bx(8, 2.6, 1.0), dgMat, 0, 2.2, 0, feolG, 'feol');
+  const spacers = [-0.625, 0.625].map(z => mesh(Bx(8, 2.6, 0.25), fm('#9fbfd4'), 0, 2.2, z, feolG));
+  const epis = [];
+  FX.forEach((x, i) => [-2.2, 2.2].forEach(z => { const m = mesh(new T.OctahedronGeometry(1, 0), fm(i ? '#3fae6a' : '#b45fd6', { flatShading: true }), x, 1.55, z, feolG, 'feol'); m.userData.s = V(0.62, 0.75, 1.35); epis.push(m); }));
+  const ildMat = fm('#e6ecf1', { opacity: 0.35, depthWrite: false, roughness: 0.2 });
+  const ild = mesh(UNIT, ildMat, 0, 2.2, 0, feolG); ild.scale.set(8, 1, 7); ild.castShadow = false;
+  const hkMat = fm('#e2b93b', { opacity: 0, depthWrite: false, metalness: 0.4 });
+  const hk = mesh(Bx(8.02, 2.66, 1.06), hkMat, 0, 2.2, 0, feolG); hk.castShadow = false;
+  const mgate = mesh(Bx(7.96, 2.56, 0.94), fm('#9aa3ad', { metalness: 0.9, roughness: 0.3 }), 0, 2.2, 0, feolG, 'feol');
+  const FD = 1.9, FEOL_LEN = FD * 10 + 2.2;
+  const cSi = new T.Color('#7d8796'), cNw = new T.Color('#9a7fb8'), cPw = new T.Color('#6fa184');
+  function setFeol(t) {
+    const p = k => smooth(clamp01((t - k * FD) / (FD * 0.75)));
+    const fs = p(1);
+    fins.forEach(f => { f.scale.y = Math.max(0.001, fs); f.position.y = fs; f.visible = fs > 0.002; });
+    maskMat.opacity = t < FD ? 0 : 1 - clamp01((t - 2 * FD) / (FD * 0.3));
+    masks.forEach(m => { m.position.y = 2 * fs + 0.125; m.visible = maskMat.opacity > 0.01; });
+    const q2 = clamp01((t - 2 * FD) / (FD * 0.85));
+    const h = t < 2 * FD ? 0 : q2 < 0.5 ? 2.1 * smooth(q2 / 0.5) : lerp(2.1, 0.9, smooth((q2 - 0.5) / 0.5));
+    sti.visible = h > 0.01; sti.scale.y = Math.max(0.001, h); sti.position.y = h / 2;
+    const q3 = (t - 3 * FD) / FD;
+    resist.visible = q3 >= 0 && q3 < 1; resist.position.x = q3 < 0.5 ? 2 : -2;
+    subL.material.color.copy(cSi).lerp(cNw, smooth(clamp01(q3 / 0.5)));
+    subR.material.color.copy(cSi).lerp(cPw, smooth(clamp01((q3 - 0.5) / 0.5)));
+    const g = p(4), out = clamp01((t - 8 * FD) / (FD * 0.4));
+    dgate.position.y = 2.2 + (1 - g) * 3; dgMat.opacity = g * (1 - out); dgate.visible = dgMat.opacity > 0.01;
+    const sp = p(5); spacers.forEach(s => { s.scale.y = Math.max(0.001, sp); s.position.y = 0.9 + 1.3 * sp; s.visible = sp > 0.01; });
+    const e = p(6); epis.forEach(m => { m.scale.copy(m.userData.s).multiplyScalar(Math.max(0.001, e)); m.visible = e > 0.01; });
+    const il = p(7); ild.scale.y = Math.max(0.001, 2.6 * il); ild.position.y = 0.9 + 1.3 * il; ild.visible = il > 0.01;
+    ildMat.opacity = 0.35 - 0.22 * clamp01((t - 9 * FD) / FD);
+    const q8 = (t - 8 * FD) / FD;
+    hkMat.opacity = 0.7 * clamp01((q8 - 0.35) / 0.25); hk.visible = hkMat.opacity > 0.01;
+    const mg = smooth(clamp01((q8 - 0.6) / 0.35)); mgate.scale.y = Math.max(0.001, mg); mgate.position.y = 0.9 + 1.28 * mg; mgate.visible = mg > 0.01;
+    return Math.max(0, Math.min(9, Math.floor(t / FD)));
+  }
+  setFeol(FEOL_LEN);
+
+  /* ---- 粒子 ---- */
+  const dotTex = (() => {
+    const c = document.createElement('canvas'); c.width = c.height = 64;
+    const g = c.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(0.42, 'rgba(255,255,255,.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, 64, 64);
+    return new T.CanvasTexture(c);
+  })();
+  const allPoints = [];
+  function makePoints(n, size) {
+    const geo = new T.BufferGeometry(), pos = new Float32Array(n * 3), col = new Float32Array(n * 4);
+    geo.setAttribute('position', new T.BufferAttribute(pos, 3).setUsage(T.DynamicDrawUsage));
+    geo.setAttribute('color', new T.BufferAttribute(col, 4).setUsage(T.DynamicDrawUsage));
+    const mat = new T.PointsMaterial({ size: size * 2.8, map: dotTex, vertexColors: true, transparent: true, depthWrite: false, opacity: 0, sizeAttenuation: true });
+    const pts = new T.Points(geo, mat); pts.frustumCulled = false; pts.renderOrder = 5;
+    scene.add(pts); allPoints.push(mat);
+    return { geo, pos, col, mat, pts, val: 0, target: 0, color: new T.Color() };
+  }
+  // 测试激励：测试平台 ↔ 各模块
+  const verifTracks = BLOCKS.map(b => new T.CatmullRomCurve3([V(-7.2, AIR + 0.3, 0), V(-5.5, AIR + 1.6, b.z * 0.4), V(b.x - 0.6, AIR + 1.3, b.z), V(b.x, AIR + 0.72, b.z)]));
+  const verif = makePoints(4 * 16, 0.16);
+  verif.p = []; verifTracks.forEach((c, ti) => { for (let k = 0; k < 16; k++) verif.p.push({ ti, u: k / 16, dir: k % 4 === 3 ? -1 : 1 }); });
+  const clk = makePoints(leafCurves.length, 0.16);
+  const crit = makePoints(6, 0.22);
+  const ions = makePoints(70, 0.12), ionQ = [...Array(70)].map(() => ({ x: rnd(), z: (rnd() - 0.5) * 6.4, ph: rnd() }));
+  const ionNCol = new T.Color(), ionPCol = new T.Color();
+
+  /* ---- 标签 ---- */
+  const anchors = {};
+  const anchor = (id, x, y, z, parent) => { const o = new T.Object3D(); o.position.set(x, y, z); (parent || scene).add(o); anchors[id] = o; return o; };
+  blockObjs.forEach(b => { anchors[b.id] = b.anchor; });
+  anchor('tb', -8.3, AIR + 0.75, 0);
+  anchor('screen', 0.2, 8.75, -5.6);
+  const cellAnchor = anchor('cell', 0, 0, 0);
+  anchor('macro', -3.45, 0.14, 3.3);
+  anchor('pad', 4.78, 0.06, -3.6);
+  anchor('power', 0.55, 0.02, -4.45);
+  anchor('row', 3.9, 0.02, -4.12);
+  anchor('pll', -4.0, 0.22, 0);
+  anchor('htree', 2.2, CY + 0.04, 0);
+  { const e = leafPaths[leafPaths.length - 1]; const p = e[e.length - 1]; anchor('ff', p.x, CY + 0.08, p.z); }
+  layers.forEach((L, i) => { anchors['m' + (i + 1)] = L.anchor; });
+  anchor('crit', 0.6, 0.85, -2.2);
+  anchor('ir', 2.6, 0.67, -1.0);
+  anchor('drc', 3.6, 1.05, 0.6);
+  anchor('wafer', WP.x - 5.2, 0.1, WP.z + 3.6, null);
+  anchor('reticle', WP.x + 1.6, 7.25, WP.z);
+  anchor('lens', WP.x + 1.0, 4.4, WP.z);
+  anchor('expose', WP.x, 0.13, WP.z);
+  anchor('pkg', PP.x, 1.02, PP.z);
+  anchor('pkgdie', 1.2, 0.15, 1.2, chip);
+  anchor('bump', PP.x + 1.32, 0.45, PP.z + 1.32);
+  anchor('sub', PP.x - 2.8, 0.36, PP.z + 2.8);
+  anchor('lid', PP.x + 2.4, 1.2, PP.z - 2.0);
+  anchor('bga', PP.x + 2.5, -0.2, PP.z + 3.05);
+  anchor('si', 2.6, 0, 3.5, feolG); anchor('fin', -1.3, 2.0, 3.5, feolG); anchor('mask', 1.3, 2.25, 3.5, feolG);
+  anchor('sti', -3.2, 0.9, 3.5, feolG); anchor('well', -2.6, -0.4, 3.5, feolG); anchor('resist', 0, 0.25, 3.5, resist);
+  anchor('dgate', 3.2, 1.3, 0, dgate); anchor('spacer', 3.6, 3.5, 0.62, feolG); anchor('epip', -1.3, 2.3, 2.2, feolG);
+  anchor('epin', 1.3, 2.3, -2.2, feolG); anchor('ild', -3.6, 3.5, 3.0, feolG); anchor('hk', 2.8, 3.53, 0.53, feolG); anchor('mg', -2.6, 3.48, 0, feolG);
+  const LBL = {
+    cpu: ['CPU 核心', 'CPU cores', '--p-cpu'], npu: ['NPU 加速器', 'AI 计算', '--p-npu'], sram: ['SRAM', '片上缓存', '--p-sram'], io: ['NoC / IO', '互联 · 接口', '--p-io'],
+    tb: ['Testbench', '测试平台', '--p-test'], screen: ['mac_unit.sv', 'RTL 代码', '--p-front'], cell: ['标准单元', 'Std cell', '--p-front'],
+    macro: ['SRAM macro', '宏单元', '--p-sram'], pad: ['IO pad', '引脚', '--copper'], power: ['电源环 / 电源条', 'Power', '--copper'], row: ['单元行', 'Std-cell rows', '--p-back'],
+    pll: ['PLL', '时钟源', '--p-clk'], htree: ['H-tree', '时钟树', '--p-clk'], ff: ['触发器', 'Flip-flop', '--p-clk'],
+    m1: ['M1', '最细最密', '--p-back'], m2: ['M2', '', '--p-back'], m3: ['M3', '', '--p-back'], m4: ['M4', '', '--p-back'], m5: ['M5', '', '--p-back'], m6: ['M6', '电源 · 最粗', '--p-back'],
+    crit: ['关键路径', 'Critical path', '--p-hot'], ir: ['IR drop', '电压降热点', '--p-hot'], drc: ['DRC', '违例', '--p-hot'],
+    wafer: ['晶圆', '300 mm wafer', '--p-fab'], reticle: ['掩膜', 'Reticle', '--p-fab'], lens: ['投影物镜', 'Lens', '--p-fab'], expose: ['正在曝光的 die', '', '--p-light'],
+    pkg: ['封装', 'Package', '--p-fab'], pkgdie: ['Die', '倒装 flip-chip', '--p-fab'], bump: ['Bump', '凸点', '--copper'], sub: ['基板', 'Substrate', '--p-back'], lid: ['散热盖', 'Lid', '--ink-2'], bga: ['BGA 焊球', '接主板', '--ink-2'],
+    si: ['硅衬底', 'Si wafer', '--ink-2'], fin: ['鳍 Fin', '沟道', '--p-front'], mask: ['硬掩膜', 'Hard mask', '--p-front'], sti: ['STI', '隔离氧化物', '--p-io'],
+    well: ['N 阱 | P 阱', '离子注入', '--p-npu'], resist: ['光刻胶', '挡住另一半', '--copper'], dgate: ['假栅', '多晶硅占位', '--p-sram'], spacer: ['侧墙', 'Spacer', '--p-io'],
+    epip: ['SiGe 源漏', 'PMOS', '--p-npu'], epin: ['Si:P 源漏', 'NMOS', '--p-test'], ild: ['介质', 'ILD', '--ink-2'], hk: ['高 k 介质', 'HfO₂', '--p-sram'], mg: ['金属栅', 'Metal gate', '--p-back'],
+  };
+  const labelEls = {};
+  for (const id in LBL) {
+    const el = document.createElement('div');
+    el.className = 'pin'; el.hidden = true;
+    el.innerHTML = `<div class="tag" style="--pc:var(${LBL[id][2]})"><i></i><span>${LBL[id][0]}</span>${LBL[id][1] ? `<em>${LBL[id][1]}</em>` : ''}</div>`;
+    labelsEl.appendChild(el);
+    labelEls[id] = { el, shown: false, want: false };
+  }
+
+  /* ---- 每一步的场景状态 ---- */
+  const BL = ['cpu', 'npu', 'sram', 'io'];
+  const BASE = { feol: 0, fill: 0, edge: 0, flat: 1, cells: 0, morph: 1, nets: 0, fp: 0, rows: 0, cts: 0, route: 0, explode: 0, sign: 0, tb: 0, screen: 0, mode: 'code', fab: 0, pkg: 0 };
+  const DONE = { fill: 0.1, edge: 0.45, flat: 1, cells: 1, morph: 1, fp: 1, route: 1 };
+  const SC = {
+    overview:  Object.assign({}, DONE, { cam: [[-9, 21, 27], [7, 0, 0.5]], labels: ['cpu', 'npu', 'sram', 'io', 'wafer', 'pkg'], rotate: true }),
+    spec:      { cam: [[2, 9.5, 13.5], [0, AIR - 0.4, 0]], fill: 0.2, edge: 1, flat: 0, labels: BL, on: BL },
+    rtl:       { cam: [[1.5, 9, 16], [0, AIR + 1.4, -1.6]], fill: 0.55, edge: 1, flat: 0, screen: 1, mode: 'code', labels: BL.concat('screen'), on: ['screen'] },
+    verify:    { cam: [[-2, 10, 17], [-2.6, AIR + 1, -0.8]], fill: 0.5, edge: 1, flat: 0, screen: 1, mode: 'wave', tb: 1, labels: BL.concat('tb'), on: ['tb'] },
+    synth:     { cam: [[2, 8.5, 12.5], [0, AIR - 0.3, 0]], fill: 0.04, edge: 0.55, flat: 0, cells: 1, morph: 0, nets: 1, labels: BL.concat('cell'), on: ['cell'] },
+    floorplan: { cam: [[0.5, 13, 8.5], [0, 0, 0.4]], fill: 0.3, edge: 1, flat: 1, fp: 1, morph: 0, labels: BL.concat('macro', 'pad', 'power'), on: ['macro', 'pad', 'power'] },
+    place:     { cam: [[2.5, 9.5, 10], [0, 0.6, -0.5]], fill: 0.1, edge: 0.8, flat: 1, fp: 1, cells: 1, morph: 1, rows: 1, labels: ['row', 'macro', 'cpu', 'npu', 'io'], on: ['row'] },
+    cts:       { cam: [[0.5, 12.5, 9], [0, 0, 0.4]], fill: 0.05, edge: 0.4, flat: 1, fp: 1, cells: 1, cts: 1, labels: ['pll', 'htree', 'ff'], on: ['htree'] },
+    route:     { cam: [[11, 6.5, 12], [0, 2.0, 0]], fill: 0, edge: 0.3, flat: 1, fp: 1, cells: 1, route: 1, explode: 1, labels: ['m1', 'm2', 'm3', 'm4', 'm5', 'm6'], on: ['m1', 'm6'] },
+    signoff:   { cam: [[1, 12, 9.5], [0, 0.5, -0.2]], fill: 0, edge: 0.3, flat: 1, fp: 1, cells: 1, route: 1, sign: 1, labels: ['crit', 'ir', 'drc'], on: ['crit'] },
+    fab:       Object.assign({}, DONE, { cam: [[WP.x + 9, 9.5, WP.z + 13], [WP.x, 3.2, WP.z]], fab: 1, labels: ['wafer', 'reticle', 'lens', 'expose'], on: ['expose'] }),
+    feol:      Object.assign({}, DONE, { cam: [[FP.x - 10, 9, FP.z + 11.5], [FP.x, 1.2, FP.z]], feol: 1, labels: [] }),
+    package:   Object.assign({}, DONE, { cam: [[PP.x + 6.5, 6.5, PP.z + 8.5], [PP.x, 1.0, PP.z]], pkg: 1, labels: ['pkgdie', 'bump', 'sub', 'lid', 'bga'], on: ['pkgdie'] }),
+  };
+  for (const k in SC) SC[k] = Object.assign({}, BASE, SC[k]);
+  const FEOL_LBL = [['si'], ['fin', 'mask'], ['sti', 'fin'], ['well', 'resist'], ['dgate'], ['spacer', 'dgate'], ['epip', 'epin'], ['ild'], ['hk', 'mg'], ['mg', 'epip', 'epin', 'fin']];
+  const FEOL_ALL = ['si', 'fin', 'mask', 'sti', 'well', 'resist', 'dgate', 'spacer', 'epip', 'epin', 'ild', 'hk', 'mg'];
+  function applyFeolLabels(s) {
+    const list = FEOL_LBL[s];
+    FEOL_ALL.forEach(id => { const L = labelEls[id]; L.want = list.includes(id); L.el.classList.toggle('on', id === list[0]); L.el.classList.remove('dim'); });
+  }
+
+  const st = { fill: 0, edge: 0, flat: 1, cells: 0, morph: 0, nets: 0, explode: 0, beam: 0 };
+  let curId = 'overview', cfg = SC.overview, tween = null, userTouched = false, stepT = 0;
+
+  function aspectScale() { const a = camera.aspect; return a >= 1.25 ? 1 : Math.min(2.3, Math.pow(1.25 / a, 0.85)); }
+  function flyTo(c, instant) {
+    const t1 = V(...c[1]), off = V(...c[0]).sub(t1).multiplyScalar(aspectScale());
+    const s0 = new T.Spherical().setFromVector3(camera.position.clone().sub(controls.target)), s1 = new T.Spherical().setFromVector3(off);
+    let dT = s1.theta - s0.theta; while (dT > Math.PI) dT -= 2 * Math.PI; while (dT < -Math.PI) dT += 2 * Math.PI;
+    tween = { t0: controls.target.clone(), t1, s0, s1, dT, start: performance.now(), dur: instant || reduceMotion ? 1 : 1700, bump: Math.min(0.18, controls.target.distanceTo(t1) / 60) };
+  }
+  const tmpS = new T.Spherical();
+  function updateTween(now) {
+    if (!tween) return;
+    const a = Math.min(1, (now - tween.start) / tween.dur), e = a < 0.5 ? 4 * a * a * a : 1 - Math.pow(-2 * a + 2, 3) / 2;
+    controls.target.lerpVectors(tween.t0, tween.t1, e);
+    tmpS.set(lerp(tween.s0.radius, tween.s1.radius, e) * (1 + tween.bump * Math.sin(Math.PI * e)), lerp(tween.s0.phi, tween.s1.phi, e), tween.s0.theta + tween.dT * e);
+    camera.position.setFromSpherical(tmpS).add(controls.target);
+    if (a >= 1) tween = null;
+  }
+
+  function setStep(id, instant) {
+    curId = id; cfg = SC[id] || SC.overview;
+    flyTo(cfg.cam, instant);
+    userTouched = false; stepT = 0;
+    for (const k of ['fp', 'rows', 'cts', 'route', 'sign', 'tb', 'screen']) G[k].target = cfg[k];
+    const on = new Set(cfg.on || []), shown = new Set(cfg.labels || []);
+    for (const lid in labelEls) {
+      const L = labelEls[lid];
+      L.el.classList.toggle('on', on.has(lid));
+      L.el.classList.toggle('dim', on.size > 0 && !on.has(lid));
+      L.want = shown.has(lid);
+    }
+    if (id === 'rtl') codeN = 0;
+    if (id === 'feol') { feolT = 0; feolStage = -1; }
+  }
+
+  /* ---- 主题 ---- */
+  const bgCol = new T.Color(), tc = new T.Color(), white = new T.Color('#ffffff');
+  let isDark = false;
+  function applyTheme() {
+    bgCol.set(css('--stage') || '#e3e8eb');
+    isDark = 0.2126 * bgCol.r + 0.7152 * bgCol.g + 0.0722 * bgCol.b < 0.2;
+    gridMat.color.set(css('--grid') || '#c3ccd3');
+    floorMat.opacity = isDark ? 0.45 : 0.16;
+    netMat.color.set(css('--ink-2'));
+    blockObjs.forEach(b => { const c = css(b.c); b.fillMat.color.set(c); b.edgeMat.color.set(c); b.base = new T.Color(c); });
+    cells.forEach((c, i) => { tc.copy(blockObjs[c.bi].base).lerp(white, 0.15 + (i * 0.37 % 1) * 0.3); cellIM.setColorAt(i, tc); });
+    cellIM.instanceColor.needsUpdate = true;
+    ionNCol.set(css('--p-npu')); ionPCol.set(css('--p-io'));
+    verif.color.set(css('--p-test')); clk.color.set(css('--p-clk')); crit.color.set(css('--p-hot'));
+    beamMat.color.set(css('--p-light'));
+    const blend = isDark ? T.AdditiveBlending : T.NormalBlending;
+    allPoints.forEach(m => { m.blending = blend; });
+    beamMat.blending = isDark ? T.AdditiveBlending : T.NormalBlending;
+  }
+  applyTheme();
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', applyTheme);
+  new MutationObserver(applyTheme).observe(root, { attributes: true, attributeFilter: ['data-theme', 'class', 'style'] });
+
+  /* ---- 点击跳转 ---- */
+  const ray = new T.Raycaster(), ndc = new T.Vector2();
+  function pickAt(e) {
+    const r = canvas.getBoundingClientRect();
+    ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+    ray.setFromCamera(ndc, camera);
+    for (const h of ray.intersectObjects(pick, false)) if (h.object.visible && h.object.userData.step) return h.object.userData.step;
+    return null;
+  }
+  let down = null, lastHover = 0;
+  canvas.addEventListener('pointerdown', e => { down = { x: e.clientX, y: e.clientY }; });
+  canvas.addEventListener('pointerup', e => {
+    if (!down) return;
+    const moved = Math.hypot(e.clientX - down.x, e.clientY - down.y); down = null;
+    if (moved > 6) return;
+    const id = pickAt(e); if (id && id !== curId) ui.goToId(id);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.buttons || e.pointerType !== 'mouse') return;
+    const now = performance.now(); if (now - lastHover < 70) return; lastHover = now;
+    canvas.style.cursor = pickAt(e) ? 'pointer' : '';
+  });
+  const hint = $('#hint');
+  controls.addEventListener('start', () => { tween = null; userTouched = true; hint.classList.add('gone'); });
+
+  let W = 1, H = 1;
+  function resize() {
+    W = stageEl.clientWidth; H = stageEl.clientHeight; if (!W || !H) return;
+    renderer.setSize(W, H, false); camera.aspect = W / H; camera.updateProjectionMatrix();
+  }
+  new ResizeObserver(resize).observe(stageEl); resize();
+
+  /* ---- 每帧 ---- */
+  let feolT = FEOL_LEN, feolStage = -1;
+  let time = 0, last = performance.now(), codeN = 0, lastCodeN = -1, waveClock = 0, exposeT = 0, pkgT = 1;
+  const pv = new T.Vector3();
+
+  function animate(dt) {
+    const mul = reduceMotion ? 0.4 : 1;
+    // 分组淡入淡出
+    for (const k in G) {
+      const g = G[k]; g.val += (g.target - g.val) * ease(dt, 4);
+      g.g.visible = g.val > 0.01;
+      for (const m of g.mats) m.opacity = m.userData.op * g.val;
+    }
+    // 模块方块
+    for (const k of ['fill', 'edge', 'flat', 'nets']) st[k] += ((cfg[k] || 0) - st[k]) * ease(dt, 3);
+    const fl = smooth(clamp01(st.flat));
+    blockObjs.forEach((b, i) => {
+      const h = lerp(1.4, 0.02, fl), shrink = lerp(0.2, 0, fl);
+      b.g.position.set(b.x, lerp(AIR, 0.011, fl), b.z);
+      b.g.scale.set(b.w - shrink, h, b.d - shrink);
+      b.flash *= Math.exp(-dt * 2.5);
+      if (curId === 'verify') {
+        const ph = (time * 0.9 + i * 0.37) % 1.6;
+        if (ph < dt * 0.9) { const bug = i === 1 && (time % 6) < 1.4; b.flash = 1; b.flashCol.set(bug ? css('--p-hot') : css('--p-test')); }
+      }
+      b.fillMat.color.copy(b.base).lerp(b.flashCol, b.flash * 0.8);
+      b.fillMat.opacity = st.fill + b.flash * 0.35;
+      b.edgeMat.opacity = st.edge;
+      b.fill.visible = b.fillMat.opacity > 0.01; b.edge.visible = st.edge > 0.01;
+    });
+    netMat.opacity = st.nets * 0.45 * (1 - st.morph);
+    // 标准单元
+    st.cells += (cfg.cells - st.cells) * ease(dt, 4);
+    const mT = cfg.morph; st.morph += Math.sign(mT - st.morph) * Math.min(Math.abs(mT - st.morph), dt * 0.55 * mul * 1.6);
+    cellIM.visible = st.cells > 0.01;
+    if (cellIM.visible) {
+      cells.forEach((c, i) => {
+        const e = smooth(clamp01((st.morph * 1.55 - c.delay) / 0.45));
+        tv.lerpVectors(c.air, c.placed, e); tv.y += Math.sin(Math.PI * e) * 0.6;
+        const s = st.cells;
+        mtx.compose(tv, q0, ts.set(c.w * s, 0.1 * s, 0.19 * s));
+        cellIM.setMatrixAt(i, mtx);
+      });
+      cellIM.instanceMatrix.needsUpdate = true;
+      cellAnchor.position.copy(tv);
+    }
+    // 金属层展开
+    const exPrev = st.explode; st.explode += (cfg.explode - st.explode) * ease(dt, 2.6);
+    if (Math.abs(st.explode - exPrev) > 1e-4) layoutRoute(smooth(clamp01(st.explode)));
+    // 屏幕：代码 / 波形
+    if (G.screen.val > 0.01) {
+      if (cfg.mode === 'code') { codeN = Math.min(CODE_LEN, codeN + dt * 38 * mul); const n = Math.floor(codeN); if (n !== lastCodeN) { drawCode(n); lastCodeN = n; } }
+      else { waveClock += dt; drawWave(waveClock * mul); lastCodeN = -1; }
+    }
+    // 验证粒子
+    const vOn = cfg.tb ? 1 : 0;
+    verif.val += (vOn - verif.val) * ease(dt, 3); verif.pts.visible = verif.val > 0.01;
+    if (verif.pts.visible) {
+      verif.mat.opacity = verif.val;
+      verif.p.forEach((q, i) => {
+        q.u = (q.u + q.dir * dt * 0.35 * mul + 1) % 1;
+        verifTracks[q.ti].getPointAt(q.u, pv);
+        verif.pos.set([pv.x, pv.y, pv.z], i * 3);
+        const c = q.dir < 0 ? clk.color : verif.color;
+        verif.col.set([c.r, c.g, c.b, Math.min(1, q.u / 0.08, (1 - q.u) / 0.08)], i * 4);
+      });
+      verif.geo.attributes.position.needsUpdate = verif.geo.attributes.color.needsUpdate = true;
+    }
+    // 时钟脉冲：同时出发、同时到达
+    const cOn = cfg.cts ? 1 : 0;
+    clk.val += (cOn - clk.val) * ease(dt, 3); clk.pts.visible = clk.val > 0.01;
+    const cu = (time * 0.4 * mul) % 1;
+    if (clk.pts.visible) {
+      clk.mat.opacity = clk.val;
+      leafCurves.forEach((c, i) => { c.getPointAt(cu, pv); clk.pos.set([pv.x, pv.y + 0.05, pv.z], i * 3); clk.col.set([clk.color.r, clk.color.g, clk.color.b, Math.min(1, cu / 0.04, (1 - cu) / 0.04)], i * 4); });
+      clk.geo.attributes.position.needsUpdate = clk.geo.attributes.color.needsUpdate = true;
+    }
+    ffMat.emissiveIntensity = cfg.cts ? smooth(clamp01((cu - 0.9) / 0.1)) * 2.2 + 0.05 : 0;
+    // 关键路径脉冲 & DRC 闪烁
+    crit.val += ((cfg.sign ? 1 : 0) - crit.val) * ease(dt, 3); crit.pts.visible = crit.val > 0.01;
+    if (crit.pts.visible) {
+      crit.mat.opacity = crit.val;
+      for (let i = 0; i < 6; i++) { const u = (time * 0.3 * mul + i / 6) % 1; critCurve.getPointAt(u, pv); crit.pos.set([pv.x, pv.y + 0.02, pv.z], i * 3); crit.col.set([crit.color.r, crit.color.g, crit.color.b, Math.min(1, u / 0.06, (1 - u) / 0.06)], i * 4); }
+      crit.geo.attributes.position.needsUpdate = crit.geo.attributes.color.needsUpdate = true;
+    }
+    drcs.forEach((d, i) => { const s = 1 + 0.18 * Math.sin(time * 5 + i); d.scale.set(s, 1, s); });
+    drcMat.opacity = G.sign.val * (0.55 + 0.45 * Math.sin(time * 5) ** 2);
+    // 光刻：晶圆台移动，逐颗曝光
+    const fabOn = cfg.fab ? 1 : 0;
+    st.beam += (fabOn - st.beam) * ease(dt, 3);
+    beamMat.opacity = st.beam * (isDark ? 0.5 : 0.32) * (0.75 + 0.25 * Math.sin(time * 30));
+    beamLow.visible = beamMid.visible = beamTop.visible = st.beam > 0.01;
+    if (fabOn) {
+      exposeT += dt * mul;
+      const per = 0.32, total = dies.length * per + 1.2;
+      if (exposeT > total) exposeT = 0;
+      const k = Math.min(dies.length - 1, Math.floor(exposeT / per));
+      const d = dies[k];
+      stageG.position.x += (-d.x - stageG.position.x) * ease(dt, 9);
+      stageG.position.z += (-d.z - stageG.position.z) * ease(dt, 9);
+      dies.forEach((_, i) => { dieIM.setColorAt(i, tc.set(i < k ? '#ffffff' : i === k ? '#e7d8ff' : '#6b5a8c')); });
+      dieIM.instanceColor.needsUpdate = true;
+    } else if (stepT === 0 || Math.abs(stageG.position.x) > 1e-3 || exposeT) {
+      exposeT = 0;
+      stageG.position.x *= 1 - ease(dt, 4); stageG.position.z *= 1 - ease(dt, 4);
+      dies.forEach((_, i) => dieIM.setColorAt(i, white)); dieIM.instanceColor.needsUpdate = true;
+    }
+    // 前道工艺：逐道工序搭出晶体管
+    if (cfg.feol) {
+      feolT += dt * mul; if (feolT > FEOL_LEN) feolT = 0;
+      const s = setFeol(feolT);
+      if (s !== feolStage) { feolStage = s; ui.feolStage(s); applyFeolLabels(s); }
+      const q3 = (feolT - 3 * FD) / FD, on = q3 >= 0 && q3 < 1;
+      ions.val += ((on ? 1 : 0) - ions.val) * ease(dt, 8); ions.pts.visible = ions.val > 0.01;
+      if (ions.pts.visible) {
+        ions.mat.opacity = ions.val;
+        const left = q3 < 0.5, c = left ? ionNCol : ionPCol;
+        ionQ.forEach((o, i) => {
+          const f = (o.ph + feolT * 1.4) % 1;
+          ions.pos.set([FP.x + (left ? -3.8 : 0.2) + o.x * 3.6, 5.5 - f * 3.4, FP.z + o.z], i * 3);
+          ions.col.set([c.r, c.g, c.b, Math.sin(Math.PI * f)], i * 4);
+        });
+        ions.geo.attributes.position.needsUpdate = ions.geo.attributes.color.needsUpdate = true;
+      }
+    } else if (feolT !== FEOL_LEN) { feolT = FEOL_LEN; setFeol(FEOL_LEN); ions.pts.visible = false; }
+    // 封装动画
+    if (cfg.pkg) { pkgT = (stepT * mul / 7) % 1.25; layoutPkg(Math.min(1, pkgT)); }
+    else if (pkgT !== 1) { pkgT = 1; layoutPkg(1); }
+  }
+
+  const tmpV = new T.Vector3();
+  function updateLabels() {
+    for (const id in labelEls) {
+      const L = labelEls[id];
+      if (L.want !== L.shown) { L.el.hidden = !L.want; L.shown = L.want; }
+      if (!L.want) continue;
+      anchors[id].getWorldPosition(tmpV).project(camera);
+      const x = (tmpV.x * 0.5 + 0.5) * W, y = (-tmpV.y * 0.5 + 0.5) * H;
+      L.el.style.visibility = tmpV.z > 1 || x < -60 || x > W + 60 || y < 0 || y > H + 40 ? 'hidden' : '';
+      L.el.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0)`;
+    }
+  }
+
+  function frame(now) {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now; time += dt; stepT += dt;
+    updateTween(now);
+    controls.autoRotate = !!cfg.rotate && !tween && !userTouched && !reduceMotion;
+    controls.update();
+    animate(dt);
+    updateLabels();
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  return { setStep };
+}
+})();
+</script>
+
+</body>
+</html>
