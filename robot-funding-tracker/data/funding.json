@@ -26,7 +26,8 @@
 ],
 "source": "https://www.siliconreport.com/tutor-intelligence-raises-75m-series-b-led-by-andreessen-horowitz",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://tutorintelligence.com/"
 },
 {
 "id": "bb69a63b",
@@ -49,7 +50,8 @@
 "hw_names": [],
 "source": "https://www.robotics247.com/article/foundry-robotics-raises-100m-series-a-to-build-autonomous-factory-for-assembly",
 "note": "Autonomous assembly factory",
-"reported": false
+"reported": false,
+"website": "https://foundryrobotics.ai/"
 },
 {
 "id": "f8d6932b",
@@ -72,7 +74,8 @@
 "hw_names": [],
 "source": "https://pulse2.com/syncere-raises-11-million-pre-seed-round-led-by-a16z-speedrun-for-home-robotics",
 "note": "LUME lamp-form home robot",
-"reported": false
+"reported": false,
+"website": "https://syncere.com/"
 },
 {
 "id": "56e5710d",
@@ -95,7 +98,8 @@
 "hw_names": [],
 "source": "https://leosu2026.substack.com/p/ep-33-physical-ai-and-robotics-investment",
 "note": "Autonomous excavators / construction",
-"reported": false
+"reported": false,
+"website": "https://bedrockrobotics.com/"
 },
 {
 "id": "037459b0",
@@ -118,7 +122,8 @@
 "hw_names": [],
 "source": "https://evertiq.com/news/2026-10-26-us-startup-formic-raises-50-million-to-scale-physical-ai",
 "note": "Robots-as-a-service for manufacturing",
-"reported": false
+"reported": false,
+"website": "https://formic.co/"
 },
 {
 "id": "b8bd86f7",
@@ -151,7 +156,8 @@
 ],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://casbot.tech/"
 },
 {
 "id": "203bcb7e",
@@ -178,7 +184,8 @@
 ],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Multimodal training data collection",
-"reported": false
+"reported": false,
+"website": "https://www.noitomrobotics.com/"
 },
 {
 "id": "dfd4bda4",
@@ -201,7 +208,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Embodied brain, causal world model",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "ee389fbc",
@@ -224,7 +232,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Whole-body tactile skin for humanoids",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "f2354574",
@@ -247,7 +256,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "High-compute chips for embodied AI",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "44ef37cf",
@@ -270,7 +280,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Egocentric data collection",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "d38406e3",
@@ -293,7 +304,8 @@
 "hw_names": [],
 "source": "https://theaiinsider.tech/2026/10/22/enact-emerges-from-stealth-with-30m-in-pre-seed-funding-to-build-force-and-touch-robot-intelligence/",
 "note": "Zurich; force- and touch-based robot intelligence; founded Mar 2026",
-"reported": false
+"reported": false,
+"website": "https://enact-intelligence.com/"
 },
 {
 "id": "bb999cb8",
@@ -316,7 +328,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Compliant force-controlled arms, joint modules",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "fef6abf0",
@@ -339,7 +352,8 @@
 "hw_names": [],
 "source": "https://letsdatascience.com/news/dream-labs-raises-90-million-seed-round-and-launches-robot-f-0b7b2366",
 "note": "Robot foundation-model API",
-"reported": false
+"reported": false,
+"website": "https://dreamlabs.ai/"
 },
 {
 "id": "80af36d7",
@@ -362,7 +376,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/kodama-raises-7m-bring-robotics-forestry/",
 "note": "Teleoperated / supervised-autonomy forestry machines; total $14M",
-"reported": false
+"reported": false,
+"website": "https://kodama.ai/"
 },
 {
 "id": "50e114c6",
@@ -385,7 +400,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Physics world model, dexterous manipulation",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "a318082e",
@@ -414,7 +430,8 @@
 ],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Cobot arms, force-controlled humanoid arms",
-"reported": false
+"reported": false,
+"website": "https://www.fairino.com/"
 },
 {
 "id": "508c68b2",
@@ -437,7 +454,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Multimodal robot brain",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "4f32a6e2",
@@ -500,7 +518,8 @@
 ],
 "source": "https://technode.com/2026/10/14/robot-maker-agibot-nears-new-funding-round-at-rmb-50-billion-valuation/",
 "note": "Reported as nearing close; company declined to comment",
-"reported": true
+"reported": true,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "fcdd6a76",
@@ -523,7 +542,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "RoboForge embodied brain",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "52fd23bc",
@@ -552,7 +572,8 @@
 ],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Post-money CNY 15B",
-"reported": false
+"reported": false,
+"website": "https://www.astribot.com/"
 },
 {
 "id": "c58b7ef7",
@@ -575,7 +596,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Humanoid joint reducers / actuators",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "7cc1e00a",
@@ -598,7 +620,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Real-time multimodal (speech/vision) foundation models",
-"reported": false
+"reported": false,
+"website": "https://www.moss.cn/"
 },
 {
 "id": "51d2fe4b",
@@ -621,7 +644,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Cable-driven flexible arms",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "159b73f5",
@@ -644,7 +668,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Home robots, dual-arm mobile base",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "c183b782",
@@ -667,7 +692,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Data-collection gloves, tactile sensors",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "90fb1cab",
@@ -694,7 +720,8 @@
 ],
 "source": "https://siliconangle.com/2026/10/09/warehouse-robot-maker-ultra-robotics-bags-62m/",
 "note": "Brooklyn; leased dual-arm packing robot OP1; $62M total incl. $12M seed (YC, NextView)",
-"reported": false
+"reported": false,
+"website": "https://ultra.tech/"
 },
 {
 "id": "0837125a",
@@ -717,7 +744,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Physical-AI data collection, simulation and evaluation",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "d89cfcf1",
@@ -740,7 +768,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/4045272990455681",
 "note": "Action-native embodied foundation model",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "a30030ad",
@@ -763,7 +792,8 @@
 "hw_names": [],
 "source": "https://dealroom.co/news/160699-mecka-raises-60m-series-b-to-turn-human-motion-into-robot-training-data/",
 "note": "Egocentric human-motion data; ~$500M valuation per media, unconfirmed",
-"reported": false
+"reported": false,
+"website": "https://www.mecka.ai/"
 },
 {
 "id": "45d42761",
@@ -786,7 +816,8 @@
 "hw_names": [],
 "source": "https://theaiinsider.tech/2026/10/06/multiply-labs-raises-75m-in-series-b-funding-to-expand-robotic-drug-manufacturing/",
 "note": "Robotic cell- and gene-therapy manufacturing",
-"reported": false
+"reported": false,
+"website": "https://www.multiplylabs.com/"
 },
 {
 "id": "810dacf7",
@@ -809,7 +840,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/10/02/robotics-ai-developer-fieldai-reportedly-raising-700m-in-funding/",
 "note": "Reported via Business Insider: term sheet signed; close not confirmed",
-"reported": true
+"reported": true,
+"website": "https://www.fieldai.com/"
 },
 {
 "id": "0964f244",
@@ -832,7 +864,8 @@
 "hw_names": [],
 "source": "https://leosu2026.substack.com/p/ep-33-physical-ai-and-robotics-investment",
 "note": "Dexterous manipulation",
-"reported": false
+"reported": false,
+"website": "https://ekarobotics.com/"
 },
 {
 "id": "4f3d1835",
@@ -855,7 +888,8 @@
 "hw_names": [],
 "source": "https://leosu2026.substack.com/p/ep-33-physical-ai-and-robotics-investment",
 "note": "Learning software for humanoids",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "ca5cae60",
@@ -882,7 +916,8 @@
 ],
 "source": "https://www.tectonicdefense.com/minerva-humanoids-emerges-from-stealth-with-10m-led-by-gc/",
 "note": "Emerged from stealth",
-"reported": false
+"reported": false,
+"website": "https://www.minervahumanoids.com/"
 },
 {
 "id": "c3c630c0",
@@ -905,7 +940,8 @@
 "hw_names": [],
 "source": "https://leosu2026.substack.com/p/ep-33-physical-ai-and-robotics-investment",
 "note": "Wearable exoskeletons",
-"reported": false
+"reported": false,
+"website": "https://hurotics.com/"
 },
 {
 "id": "92c2c57c",
@@ -928,7 +964,8 @@
 "hw_names": [],
 "source": "https://leosu2026.substack.com/p/ep-33-physical-ai-and-robotics-investment",
 "note": "Processors for physical AI",
-"reported": false
+"reported": false,
+"website": "https://www.ubitium.com/"
 },
 {
 "id": "f998b014",
@@ -955,7 +992,8 @@
 ],
 "source": "https://leosu2026.substack.com/p/ep-33-physical-ai-and-robotics-investment",
 "note": "Debt financing for ugo Nova semi-humanoid mass production",
-"reported": false
+"reported": false,
+"website": "https://ugo.plus/"
 },
 {
 "id": "9fac66da",
@@ -978,7 +1016,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/09/30/destro-ai-raises-8m-to-coordinate-mixed-robot-fleets-in-enterprise-warehouses/",
 "note": "Brooklyn; orchestration software for mixed-vendor warehouse robot fleets",
-"reported": false
+"reported": false,
+"website": "https://www.destroai.com/"
 },
 {
 "id": "dc3b1b63",
@@ -1001,7 +1040,8 @@
 "hw_names": [],
 "source": "https://www.roboticstomorrow.com/news/2026/09/30/inbolt-raises-125m-to-bring-sight-and-intelligence-to-industrial-robots-from-stellantis-and-toyota-to-data-centers/27185",
 "note": "Paris; real-time 3D vision + AI guidance for industrial arms",
-"reported": false
+"reported": false,
+"website": "https://www.inbolt.com/"
 },
 {
 "id": "e0d0ea50",
@@ -1028,7 +1068,8 @@
 ],
 "source": "https://m.chinaventure.com.cn/news/114-20260920-393359.html",
 "note": "Sales >15,000 units",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "be1e4f27",
@@ -1051,7 +1092,8 @@
 "hw_names": [],
 "source": "https://embeddedcomputing.com/application/industrial/automation-robotics/d-robotics-secures-investments-to-enhance-the-sunrise-chip-product-portfolio",
 "note": "Reported",
-"reported": true
+"reported": true,
+"website": "https://www.d-robotics.cc/"
 },
 {
 "id": "639e5428",
@@ -1086,7 +1128,8 @@
 ],
 "source": "https://m.tech.china.com/articles/20260917/202609171960529.html",
 "note": "Cumulative >CNY 4B",
-"reported": false
+"reported": false,
+"website": "https://www.paxini.com/"
 },
 {
 "id": "679e3754",
@@ -1109,7 +1152,8 @@
 "hw_names": [],
 "source": "https://dealroom.co/news/150090-maven-robotics-exits-stealth-with-100m-series-a/",
 "note": "Ex-Apple team; palletizing / general industrial robots",
-"reported": false
+"reported": false,
+"website": "https://www.mavenrobotics.ai/"
 },
 {
 "id": "1d98378e",
@@ -1132,7 +1176,8 @@
 "hw_names": [],
 "source": "https://runtimewire.com/article/antioch-robotics-raises-32m-series-a-greylock",
 "note": "Total disclosed funding $40.5M",
-"reported": false
+"reported": false,
+"website": "https://antioch.com/"
 },
 {
 "id": "120331fb",
@@ -1167,7 +1212,8 @@
 ],
 "source": "https://kr-asia.com/sharpa-raises-over-rmb-4-5-billion-as-it-puts-robots-to-work-at-dairy-queen",
 "note": "Post-money CNY 22B; cumulative of several rounds; founded by Hesai co-founders",
-"reported": false
+"reported": false,
+"website": "https://www.sharpa.com/"
 },
 {
 "id": "ae25cbf7",
@@ -1190,7 +1236,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2026/08/25/robotics-startup-generalist-reaches-3b-valuation-sources-say/",
 "note": "Per sources; extension brings Series B to ~$600M",
-"reported": false
+"reported": false,
+"website": "https://generalistai.com/"
 },
 {
 "id": "70d3825b",
@@ -1221,7 +1268,8 @@
 ],
 "source": "https://aibusiness.com/robotics/xpeng-s-robotics-unit-valued-6-3b-after-investment",
 "note": "First external round of XPeng's humanoid (IRON) unit; date approximate (late Aug)",
-"reported": false
+"reported": false,
+"website": "https://www.xpeng.com/"
 },
 {
 "id": "404db110",
@@ -1302,7 +1350,8 @@
 ],
 "source": "https://www.caixinglobal.com/2026-07-31/robotics-startup-unitree-launches-620-million-star-market-ipo-102469723.html",
 "note": "Priced CNY 150.80; valuation at offer price; first-day close +460%",
-"reported": false
+"reported": false,
+"website": "https://www.unitree.com/"
 },
 {
 "id": "cb5c9383",
@@ -1325,7 +1374,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/avatar-robotics-raises-6-5-m-seed-round-address-industrial-labor-constraints/",
 "note": "Teleoperated industrial workforce",
-"reported": false
+"reported": false,
+"website": "https://www.avatarrobotics.com/"
 },
 {
 "id": "5b559af5",
@@ -1360,7 +1410,8 @@
 ],
 "source": "https://technode.com/2026/08/04/embodied-ai-startup-paxini-raises-rmb1-billion-to-scale-tactile-sensing-technology/",
 "note": "Cumulative CNY 3.5B",
-"reported": false
+"reported": false,
+"website": "https://www.paxini.com/"
 },
 {
 "id": "5c2957d3",
@@ -1383,7 +1434,8 @@
 "hw_names": [],
 "source": "https://www.robotics247.com/article/gritt-launches-with-32.4m-in-funding-to-build-physical-ai-that-accelerates-global-infrastructure-buildout",
 "note": "Physical AI for infrastructure construction",
-"reported": false
+"reported": false,
+"website": "https://www.gritt.ai/"
 },
 {
 "id": "79844ad0",
@@ -1406,7 +1458,8 @@
 "hw_names": [],
 "source": "https://www.robotics247.com/article/limitless-labs-raises-20m-series-a-to-expand-physical-ai-foundation-model-and-platform-for-precision-manufacturing",
 "note": "Physical-AI model for precision manufacturing (CAD/CAM)",
-"reported": false
+"reported": false,
+"website": "https://limitless-labs.ai/"
 },
 {
 "id": "f594ceb8",
@@ -1429,7 +1482,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/07/27/enigma-raises-71m-develop-foundation-models-robots/",
 "note": "Foundation models for robots",
-"reported": false
+"reported": false,
+"website": "https://www.enigma.inc/"
 },
 {
 "id": "9e6aa26a",
@@ -1452,7 +1506,8 @@
 "hw_names": [],
 "source": "https://hackernoon.com/lite/axis-robotics-secures-$12-million-seed-funding",
 "note": "Physical-AI data engine",
-"reported": false
+"reported": false,
+"website": "https://www.axisrobotics.ai/"
 },
 {
 "id": "0e437345",
@@ -1475,7 +1530,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/07/23/ropedia-raises-22m-scale-human-centric-data-collection-embodied-ai/",
 "note": "HOMIE head-mounted human-data capture rig; ~$30M total incl. $8M seed (Mar 2026)",
-"reported": false
+"reported": false,
+"website": "https://ropedia.com/"
 },
 {
 "id": "dcd39977",
@@ -1504,7 +1560,8 @@
 ],
 "source": "https://tech.eu/2026/07/21/uk-robotics-startup-humanoid-hits-135b-valuation-with-152m-series-a/",
 "note": "SKL Robotics Ltd; post-money; total raised $270M",
-"reported": false
+"reported": false,
+"website": "https://thehumanoid.ai/"
 },
 {
 "id": "48cb46da",
@@ -1527,7 +1584,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/07/16/microagi-nabs-55m-teach-factory-robots-work/",
 "note": "Munich; Atlas platform trains policies from factory-floor and human-video data; described as Germany's largest seed",
-"reported": false
+"reported": false,
+"website": "https://www.microagi.ai/"
 },
 {
 "id": "848290c6",
@@ -1550,7 +1608,8 @@
 "hw_names": [],
 "source": "https://www.businesswire.com/news/home/20260715089377/en/",
 "note": "Out of stealth; TRI/MIT/Stanford/Amazon founders; large behavior models for factory and logistics robots; $1.1B valuation",
-"reported": false
+"reported": false,
+"website": "https://www.waldenrobotics.com/"
 },
 {
 "id": "f1db6cd3",
@@ -1573,7 +1632,8 @@
 "hw_names": [],
 "source": "https://fortune.com/2026/07/15/construction-robotics-startup-monumental-raises-32-million-from-khosla-ventures-to-tackle-labor-shortages/",
 "note": "Amsterdam; autonomous bricklaying robots; UK + US expansion",
-"reported": false
+"reported": false,
+"website": "https://www.monumental.co/"
 },
 {
 "id": "ab78e345",
@@ -1608,7 +1668,8 @@
 ],
 "source": "https://stock.10jqka.com.cn/20260714/c678152090.shtml",
 "note": "Post-money CNY 15B",
-"reported": false
+"reported": false,
+"website": "https://www.limxdynamics.com/"
 },
 {
 "id": "26903c5c",
@@ -1637,7 +1698,8 @@
 ],
 "source": "https://www.therobotreport.com/x-square-robot-brings-valuation-2-8b-four-consecutive-funding-rounds/",
 "note": "Four consecutive rounds; valuation >CNY 20B",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "bc01000c",
@@ -1666,7 +1728,8 @@
 ],
 "source": "https://thenextweb.com/news/proception-robot-hand-tesla-trade-secret-settlement-seed-round",
 "note": "ProHand 22-DoF dexterous hand + data gloves; announced with settlement of Tesla trade-secret suit",
-"reported": false
+"reported": false,
+"website": "https://www.proception.ai/"
 },
 {
 "id": "07eb10ca",
@@ -1695,7 +1758,8 @@
 ],
 "source": "https://www.verdict.co.uk/agility-to-merge-churchill-capital/",
 "note": "$2.5B pre-money equity value; $420M trust + $200M PIPE assuming no redemptions; merger closed early Nov 2026 (Nasdaq: AGLT)",
-"reported": false
+"reported": false,
+"website": "https://www.agilityrobotics.com/"
 },
 {
 "id": "e90e0b46",
@@ -1718,7 +1782,8 @@
 "hw_names": [],
 "source": "https://sifted.eu/articles/deepmind-robotics-accelerator-acumino-seed-round",
 "note": "Hardware-agnostic physical AI for industrial tasks; lead per A3 roundup; Google DeepMind robotics accelerator cohort",
-"reported": false
+"reported": false,
+"website": "https://acumino.ai/"
 },
 {
 "id": "9ede1cda",
@@ -1745,7 +1810,8 @@
 ],
 "source": "https://www.roboticstomorrow.com/news/2026/06/23/oversonic-robotics-stmicroelectronics-fondazione-enea-tech-biomedical-and-spotinvest-acquire-a-stake-in-the-company/26762/",
 "note": "RoBee cognitive humanoid; minority stakes",
-"reported": false
+"reported": false,
+"website": "https://www.oversonicrobotics.com/"
 },
 {
 "id": "c5b9c50a",
@@ -1768,7 +1834,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/06/17/robotic-teleoperation-data-startup-xdof-launches-70m-funding/",
 "note": "Teleoperation data (GELLO); later said to be in Series B talks at ~$1.2B",
-"reported": false
+"reported": false,
+"website": "https://www.xdof.ai/"
 },
 {
 "id": "0c4ae3f3",
@@ -1791,7 +1858,8 @@
 "hw_names": [],
 "source": "https://bebeez.eu/2026/06/11/barcelona-based-theker-raises-e73-million-series-a-to-accelerate-ai-robotics-deployment/",
 "note": "Barcelona; AI-native factory robots; some outlets say €73.7M",
-"reported": false
+"reported": false,
+"website": "https://www.theker.ai/"
 },
 {
 "id": "790bbe3a",
@@ -1826,7 +1894,8 @@
 ],
 "source": "https://www.eweek.com/news/neura-robotics-funding-humanoid-robots-emea-germany/",
 "note": "'Up to' $1.4B; ~$7B valuation per Bloomberg, not confirmed",
-"reported": true
+"reported": true,
+"website": "https://neura-robotics.com/"
 },
 {
 "id": "e934fa8a",
@@ -1857,7 +1926,8 @@
 ],
 "source": "https://siliconangle.com/2026/06/09/standard-bots-raises-200m-1b-valuation-revolutionize-ai-native-industrial-robotics/",
 "note": "Lead named differently by outlets (RoboStrategy vs GiantLeap)",
-"reported": false
+"reported": false,
+"website": "https://standardbots.com/"
 },
 {
 "id": "d9543109",
@@ -1880,7 +1950,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/06/04/generalist-ai-raises-400m-2b-valuation-build-general-intelligence-real-world/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://generalistai.com/"
 },
 {
 "id": "25700c75",
@@ -1907,7 +1978,8 @@
 ],
 "source": "https://cj.sina.com.cn/articles/view/2587691232/9a3d08e002001q2rq",
 "note": "~CNY 5B raised in three months",
-"reported": false
+"reported": false,
+"website": "https://www.spirit-ai.com/"
 },
 {
 "id": "17aae6e7",
@@ -1930,7 +2002,8 @@
 "hw_names": [],
 "source": "https://startupfortune.com/mecka-ai-turns-robot-training-data-into-a-startup-category/",
 "note": "$25M A (Nov 2025) + $35M follow-on; human motion data; Series B is a separate row",
-"reported": false
+"reported": false,
+"website": "https://www.mecka.ai/"
 },
 {
 "id": "f473112a",
@@ -1959,7 +2032,8 @@
 ],
 "source": "https://www.36kr.com/p/3836068296209537",
 "note": "Three rounds in three months; valuation >CNY 10B",
-"reported": false
+"reported": false,
+"website": "https://www.astribot.com/"
 },
 {
 "id": "46485bfc",
@@ -1982,7 +2056,8 @@
 "hw_names": [],
 "source": "https://news.pedaily.cn/202606/565220.shtml",
 "note": "World models for driving + embodied AI",
-"reported": false
+"reported": false,
+"website": "https://gigaai.cc/"
 },
 {
 "id": "792ddbc3",
@@ -2011,7 +2086,8 @@
 ],
 "source": "https://www.tmtpost.com/8007775.html",
 "note": "Hangzhou dexterous-hand maker; nearly CNY 1B raised within six months",
-"reported": false
+"reported": false,
+"website": "https://www.xynova.ai/"
 },
 {
 "id": "11671ad4",
@@ -2034,7 +2110,8 @@
 "hw_names": [],
 "source": "https://news.qq.com/rain/a/20260526A05DAU00",
 "note": "Physical-AI data and evaluation",
-"reported": false
+"reported": false,
+"website": "https://www.lightwheel.ai/"
 },
 {
 "id": "a16b6578",
@@ -2065,7 +2142,8 @@
 ],
 "source": "https://www.36kr.com/p/3819852534501762",
 "note": "Kelin to reach 51% control; earlier strategic round CNY ~100M in Feb 2026",
-"reported": false
+"reported": false,
+"website": "https://www.gotokepler.com/"
 },
 {
 "id": "c8dcf97e",
@@ -2094,7 +2172,8 @@
 ],
 "source": "https://www.yicaiglobal.com/news/embodied-ai-little-dragon-deep-robotics-moves-toward-star-market-listing",
 "note": "Planned raise; not yet listed as of source; last private valuation ~CNY 5.2B",
-"reported": false
+"reported": false,
+"website": "https://www.deeprobotics.cn/"
 },
 {
 "id": "0c91856b",
@@ -2121,7 +2200,8 @@
 ],
 "source": "https://wallstreetcn.com/articles/3771982",
 "note": "Consumer robot dog; seed led by Horizon & Hillhouse",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "fff65a84",
@@ -2144,7 +2224,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2026/05/11/koreas-biggest-manufacturers-back-config-the-tsmc-of-robot-data/",
 "note": "Bimanual robot data / training service ('TSMC of robot data'); valuation >$200M per reports",
-"reported": false
+"reported": false,
+"website": "https://config.inc/"
 },
 {
 "id": "a93ff54c",
@@ -2167,7 +2248,8 @@
 "hw_names": [],
 "source": "https://dealroom.co/news/127095-robot-ai-startup-physical-intelligence-seeks-1b-at-11b-valuation/",
 "note": "Reported: talks in Mar 2026 (Bloomberg), filings in May authorise ~$1.05B Series C at ~$11B; not confirmed by company",
-"reported": true
+"reported": true,
+"website": "https://www.physicalintelligence.company/"
 },
 {
 "id": "b44400f6",
@@ -2202,7 +2284,8 @@
 ],
 "source": "https://m.jiemian.com/article/14483646.html",
 "note": "Month approximate; up to 20M shares",
-"reported": false
+"reported": false,
+"website": "https://www.lejurobot.com/"
 },
 {
 "id": "0af81c45",
@@ -2255,7 +2338,8 @@
 ],
 "source": "https://www.thestandard.com.hk/innovation/article/331016/China-robot-hand-building-unicorn-Linkerbot-targets-US6-billion-valuation",
 "note": "Per Reuters (4 May 2026); targets $6B next round",
-"reported": false
+"reported": false,
+"website": "https://www.linkerbot.cn/"
 },
 {
 "id": "420ab285",
@@ -2294,7 +2378,8 @@
 ],
 "source": "https://www.caixinglobal.com/2026-04-27/robot-era-raises-more-than-200-million-as-chinas-humanoid-robot-race-heats-up-102438549.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.robotera.com/"
 },
 {
 "id": "d9975b46",
@@ -2317,7 +2402,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/sereact-gets-series-b-funding-expand-cortex-2-robot-brain-enter-u-s-market/",
 "note": "Cortex 2.0 robot brain; US expansion",
-"reported": false
+"reported": false,
+"website": "https://sereact.ai/"
 },
 {
 "id": "b1fad2e0",
@@ -2340,7 +2426,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2026/04/16/this-simulation-startup-wants-to-be-the-cursor-for-physical-ai/",
 "note": "Simulation / digital-twin testing for robots; $60M valuation",
-"reported": false
+"reported": false,
+"website": "https://antioch.com/"
 },
 {
 "id": "39ecb82c",
@@ -2363,7 +2450,8 @@
 "hw_names": [],
 "source": "https://eu.36kr.com/zh/p/3617738278519815",
 "note": "Lead per press; source search summary",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "891f0f98",
@@ -2390,7 +2478,8 @@
 ],
 "source": "https://eu.36kr.com/zh/p/3756015111291654",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.spirit-ai.com/"
 },
 {
 "id": "d031eaa5",
@@ -2425,7 +2514,8 @@
 ],
 "source": "https://www.mrjjxw.com/articles/2026-04-02/4321897.html",
 "note": "Post-money >CNY 20B",
-"reported": false
+"reported": false,
+"website": "https://galaxea-dynamics.com/"
 },
 {
 "id": "7a80420d",
@@ -2456,7 +2546,8 @@
 ],
 "source": "https://autonews.gasgoo.com/articles/news/embodied-ai-company-booster-robotics-completes-nearly-1-billion-yuan-financing-2046225660790435840",
 "note": "Round label not given in source",
-"reported": false
+"reported": false,
+"website": "https://www.booster.tech/"
 },
 {
 "id": "3851e0b8",
@@ -2537,7 +2628,8 @@
 ],
 "source": "https://www.thestandard.com.hk/innovation/article/327287/Unitree-seeks-to-raise-42-billion-yuan-in-Shanghai-IPO",
 "note": "Planned raise; actual IPO raised ~CNY 6.1B in Aug 2026",
-"reported": false
+"reported": false,
+"website": "https://www.unitree.com/"
 },
 {
 "id": "67c69fd7",
@@ -2560,7 +2652,8 @@
 "hw_names": [],
 "source": "https://startupintros.com/news/d-robotics-series-b-2026-03-17",
 "note": "Horizon spin-off; robot compute chips (Sunrise)",
-"reported": false
+"reported": false,
+"website": "https://www.d-robotics.cc/"
 },
 {
 "id": "f9da1ac2",
@@ -2589,7 +2682,8 @@
 ],
 "source": "https://siliconangle.com/2026/03/12/sunday-raises-165m-1-15b-valuation-launch-memo-household-robot/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.sunday.ai/"
 },
 {
 "id": "a1d63838",
@@ -2612,7 +2706,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2026/03/11/rivian-mind-robotics-series-a-500m-fund-raise-industrial-ai-powered-robots/",
 "note": "Valuation ~$2B per media",
-"reported": false
+"reported": false,
+"website": "https://www.mindrobotics.com/"
 },
 {
 "id": "8c940b98",
@@ -2649,7 +2744,8 @@
 ],
 "source": "https://news.10jqka.com.cn/20260310/c675178183.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "1a12deda",
@@ -2680,7 +2776,8 @@
 ],
 "source": "https://wallstreetcn.com/articles/3766500",
 "note": "Valuation >CNY 20B per media; total raised ~CNY 7B",
-"reported": false
+"reported": false,
+"website": "https://www.galbot.com/"
 },
 {
 "id": "db128416",
@@ -2719,7 +2816,8 @@
 ],
 "source": "https://www.caixinglobal.com/2026-03-05/chinas-robot-era-valued-at-over-10-billion-yuan-102419832.html",
 "note": "Valuation >CNY 10B",
-"reported": false
+"reported": false,
+"website": "https://www.robotera.com/"
 },
 {
 "id": "95dcedfe",
@@ -2754,7 +2852,8 @@
 ],
 "source": "https://m.sohu.com/a/993376013_115377",
 "note": "Tactile sensors; year inferred",
-"reported": false
+"reported": false,
+"website": "https://www.paxini.com/"
 },
 {
 "id": "70dbbb9b",
@@ -2793,7 +2892,8 @@
 ],
 "source": "https://news.pedaily.cn/202603/561275.shtml",
 "note": "B-series cumulative",
-"reported": false
+"reported": false,
+"website": "https://www.noetixrobotics.com/"
 },
 {
 "id": "0b68ee5a",
@@ -2824,7 +2924,32 @@
 ],
 "source": "https://finance.eastmoney.com/a/202603023658321415.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.unix-group.ai/"
+},
+{
+"id": "fc6600ee",
+"company": "Markov Robotics",
+"zh": "",
+"country": "US",
+"cty": "",
+"segment": "foundation_model",
+"date": "2026-03",
+"round": "Seed",
+"round_type": "seed",
+"amount_usd_m": 5,
+"amount_est": false,
+"amount_raw": "USD 5M (PitchBook)",
+"valuation_usd_m": 26,
+"valuation_raw": "USD ~26M (PremierAlts)",
+"lead": "Pebblebed",
+"investors": "",
+"hw": [],
+"hw_names": [],
+"source": "https://www.pebblebed.com/portfolio/markov",
+"note": "mr.inc; data-efficient dexterous generalist policy across embodiments. Amount and date from PitchBook; no press release",
+"reported": true,
+"website": "https://mr.inc/"
 },
 {
 "id": "a63d5f5a",
@@ -2857,7 +2982,8 @@
 ],
 "source": "https://autonews.gasgoo.com/articles/news/seeds-psibot-announces-completion-of-2-billion-yuan-financing-2031589417448222721",
 "note": "Combined angel + Pre-A; valuation undisclosed",
-"reported": false
+"reported": false,
+"website": "https://www.psibot.ai/"
 },
 {
 "id": "a4c64c61",
@@ -2880,7 +3006,8 @@
 "hw_names": [],
 "source": "https://autonews.gasgoo.com/articles/news/seeds-flexiv-completes-new-funding-round-2031623250881138688",
 "note": "Adaptive force-controlled arms",
-"reported": false
+"reported": false,
+"website": "https://www.flexiv.com/"
 },
 {
 "id": "4fc1d69e",
@@ -2903,7 +3030,8 @@
 "hw_names": [],
 "source": "https://www.crowdfundinsider.com/2026/02/264497-south-koreas-rlwrld-raises-26m-funding-to-scale-industrial-robotics-ai/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.rlwrld.ai/"
 },
 {
 "id": "ac3bd590",
@@ -2926,7 +3054,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2026/02/26/physical-ai-data-infrastructure-startup-encord-lands-60m-accelerate-intelligent-robot-drone-development/",
 "note": "Physical-AI data infrastructure; valuation per media",
-"reported": false
+"reported": false,
+"website": "https://encord.com/"
 },
 {
 "id": "54bd8e44",
@@ -2953,7 +3082,8 @@
 ],
 "source": "https://www.caixinglobal.com/2026-02-24/chinas-spirit-ai-valued-at-over-10-billion-yuan-after-two-funding-rounds-102416556.html",
 "note": "Valued >CNY 10B after two rounds",
-"reported": false
+"reported": false,
+"website": "https://www.spirit-ai.com/"
 },
 {
 "id": "51f9cd7b",
@@ -2980,7 +3110,8 @@
 ],
 "source": "https://www.bjnews.com.cn/detail/1771819839129832.html",
 "note": "Valuation >CNY 10B; 12 rounds in a year",
-"reported": false
+"reported": false,
+"website": "https://ai2robotics.com/"
 },
 {
 "id": "17870320",
@@ -3015,7 +3146,8 @@
 ],
 "source": "https://equalocean.com/news/2026021221744-galaxea-ai-secures-10-billion-rmb-series-b-funding",
 "note": "Post-money ~CNY 10B",
-"reported": false
+"reported": false,
+"website": "https://galaxea-dynamics.com/"
 },
 {
 "id": "3c8fa9df",
@@ -3048,7 +3180,8 @@
 ],
 "source": "https://www.apptronik.com/news-collection/apptronik-closes-over-935-million-series-a",
 "note": "Series A total >$935M; valuation $5.3–5.5B per TechCrunch/Bloomberg (not in release)",
-"reported": false
+"reported": false,
+"website": "https://apptronik.com/"
 },
 {
 "id": "b3acbb3e",
@@ -3071,7 +3204,8 @@
 "hw_names": [],
 "source": "https://www.businesswire.com/news/home/20260210315522/en/Trener-Robotics-raises-$32M-Series-A-to-bring-Physical-Intelligence-to-Industrial-Automation-Providing-a-Foundational-Intelligence-Layer-that-Enables-Software-Defined-Control-of-Robots",
 "note": "Formerly T-Robotics; pre-trained skills layer (Acteris) for industrial arms",
-"reported": false
+"reported": false,
+"website": "https://trener.ai/"
 },
 {
 "id": "2bb5cf60",
@@ -3094,7 +3228,8 @@
 "hw_names": [],
 "source": "https://www.constructiondive.com/news/bedrock-robotics-raise-ai-automation-funding/811982/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://bedrockrobotics.com/"
 },
 {
 "id": "852b47c3",
@@ -3129,7 +3264,8 @@
 ],
 "source": "https://stock.10jqka.com.cn/20260714/c678152090.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.limxdynamics.com/"
 },
 {
 "id": "b62fd52f",
@@ -3160,7 +3296,8 @@
 ],
 "source": "https://www.36kr.com/p/3819852534501762",
 "note": "Precursor to Kelin's control acquisition",
-"reported": false
+"reported": false,
+"website": "https://www.gotokepler.com/"
 },
 {
 "id": "c4b4e404",
@@ -3213,7 +3350,8 @@
 ],
 "source": "https://equalocean.com/news/2026021321747-linkerbot-secures-nearly-cny-1-5-billion-series-b-funding",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.linkerbot.cn/"
 },
 {
 "id": "0032e75b",
@@ -3236,7 +3374,8 @@
 "hw_names": [],
 "source": "https://www.rob.co/company/press/robco-series-c",
 "note": "Modular industrial robots",
-"reported": false
+"reported": false,
+"website": "https://www.rob.co/"
 },
 {
 "id": "05558b28",
@@ -3259,7 +3398,8 @@
 "hw_names": [],
 "source": "https://fortune.com/2026/01/15/mytra-raises-120-million-series-c-scale-supply-chain-robotics/",
 "note": "Pallet AS/RS",
-"reported": false
+"reported": false,
+"website": "https://mytra.ai/"
 },
 {
 "id": "684daa71",
@@ -3282,7 +3422,8 @@
 "hw_names": [],
 "source": "https://www.streetinsider.com/Press+Releases/Skild+AI+Raises+%241.4B%2C+Now+Valued+Over+%2414B/25848129.html",
 "note": "Valuation 'above $14B'",
-"reported": false
+"reported": false,
+"website": "https://www.skild.ai/"
 },
 {
 "id": "38cd426a",
@@ -3311,7 +3452,8 @@
 ],
 "source": "https://technode.com/2026/01/12/x-square-robot-secures-140-million-in-funding-from-bytedance-sequoia-and-others/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "72f20b31",
@@ -3340,7 +3482,8 @@
 ],
 "source": "https://siliconangle.com/2026/01/06/mobileye-acquire-ai-humanoid-robotics-startup-mentee-robotics-900m-deal/",
 "note": "$612M cash + up to 26.2M Mobileye shares",
-"reported": false
+"reported": false,
+"website": "https://www.menteebot.com/"
 },
 {
 "id": "5e679481",
@@ -3363,7 +3506,8 @@
 "hw_names": [],
 "source": "https://www.robotics.press/news/diligent-robotics-company-profile/",
 "note": "Agreed; expected to close Q1 2026",
-"reported": false
+"reported": false,
+"website": "https://www.diligentrobots.com/"
 },
 {
 "id": "3edc1e9a",
@@ -3404,7 +3548,32 @@
 ],
 "source": "https://www.sohu.com/a/986404670_121207965",
 "note": "Beijing Humanoid Robot Innovation Center (Tiangong)",
-"reported": false
+"reported": false,
+"website": "https://www.x-humanoid.com/"
+},
+{
+"id": "8739bac1",
+"company": "Medra",
+"zh": "",
+"country": "US",
+"cty": "",
+"segment": "applied",
+"date": "2025-12-11",
+"round": "A",
+"round_type": "early",
+"amount_usd_m": 52,
+"amount_est": false,
+"amount_raw": "USD 52M",
+"valuation_usd_m": null,
+"valuation_raw": "",
+"lead": "Human Capital",
+"investors": "Lux Capital, Neo, NFDG, Catalio Capital Management, Menlo Ventures",
+"hw": [],
+"hw_names": [],
+"source": "https://www.businesswire.com/news/home/20251211748411/en/Medra-Raises-%2452-Million-Series-A-to-Build-Physical-AI",
+"note": "San Francisco; 'physical AI scientists' that run lab experiments with standard instruments; Genentech partnership",
+"reported": false,
+"website": "https://www.medra.ai/"
 },
 {
 "id": "de77554a",
@@ -3433,7 +3602,8 @@
 ],
 "source": "https://www.tmtpost.com/7803333.html",
 "note": "Last private round before STAR filing; ~CNY 5.2B valuation (CNY 13.89/share) per Jiemian",
-"reported": false
+"reported": false,
+"website": "https://www.deeprobotics.cn/"
 },
 {
 "id": "b608b0f5",
@@ -3480,7 +3650,8 @@
 ],
 "source": "https://www.scmp.com/business/markets/article/3334021/chinas-ubtech-robotics-eyes-us400-million-hong-kong-share-placement",
 "note": "31.47M shares at HK$98.80",
-"reported": false
+"reported": false,
+"website": "https://www.ubtrobot.com/"
 },
 {
 "id": "8f342b94",
@@ -3509,7 +3680,8 @@
 ],
 "source": "https://thebridge.jp/en/2025/12/mujin-raises-%C2%A536-4-billion-in-initial-close-of-series-d-round-jointly-led-by-ntt-group-and-qatar-investment-authority",
 "note": "JPY 36.4B incl. bank debt",
-"reported": false
+"reported": false,
+"website": "https://mujin-corp.com/"
 },
 {
 "id": "580552a9",
@@ -3536,7 +3708,8 @@
 ],
 "source": "https://www.qbitai.com/2025/12/358016.html",
 "note": "'亿元级'; 4th round",
-"reported": false
+"reported": false,
+"website": "https://www.dmrobot.com/"
 },
 {
 "id": "552ec0ae",
@@ -3565,7 +3738,8 @@
 ],
 "source": "https://siliconangle.com/2025/12/01/tutor-intelligence-raises-34m-scale-fleet-ai-powered-warehouse-robots/",
 "note": "Warehouse robot workers, robots-as-a-service",
-"reported": false
+"reported": false,
+"website": "https://tutorintelligence.com/"
 },
 {
 "id": "f849a468",
@@ -3596,7 +3770,8 @@
 ],
 "source": "https://stock.10jqka.com.cn/20260305/c675093674.shtml",
 "note": "Post-money >CNY 20B",
-"reported": false
+"reported": false,
+"website": "https://www.galbot.com/"
 },
 {
 "id": "60505a67",
@@ -3631,7 +3806,8 @@
 ],
 "source": "https://www.tmtpost.com/7801102.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.engineai.com.cn/"
 },
 {
 "id": "0a2e1e74",
@@ -3662,7 +3838,8 @@
 ],
 "source": "https://www.stcn.com/article/detail/3527600.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.unix-group.ai/"
 },
 {
 "id": "5962a7aa",
@@ -3715,7 +3892,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/3220383134980225",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.linkerbot.cn/"
 },
 {
 "id": "c7fba0ff",
@@ -3738,7 +3916,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2025/11/20/jeff-bezos-backed-physical-intelligence-raises-600m-improve-ai-robot-brains/",
 "note": "Post-money",
-"reported": false
+"reported": false,
+"website": "https://www.physicalintelligence.company/"
 },
 {
 "id": "ae01685c",
@@ -3761,7 +3940,8 @@
 "hw_names": [],
 "source": "https://www.crowdfundinsider.com/2025/11/255869-robotics-software-startup-flexion-raises-50m-series-a-to-power-humanoid-autonomy/",
 "note": "Humanoid autonomy stack; prior $7.35M seed",
-"reported": false
+"reported": false,
+"website": "https://flexion.ai/"
 },
 {
 "id": "27832307",
@@ -3790,7 +3970,8 @@
 ],
 "source": "https://www.tmtpost.com/7769457.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.astribot.com/"
 },
 {
 "id": "0fa54c72",
@@ -3821,7 +4002,8 @@
 ],
 "source": "https://finance.eastmoney.com/a/202511173566173898.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.booster.tech/"
 },
 {
 "id": "a0462a3c",
@@ -3844,7 +4026,8 @@
 "hw_names": [],
 "source": "https://pandaily.com/dexmal-secures-1b-140m-across-two-rounds-led-by-alibaba-and-nio-capital",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.dexmal.com/"
 },
 {
 "id": "a4620d7b",
@@ -3873,7 +4056,8 @@
 ],
 "source": "https://siliconangle.com/?p=719395",
 "note": "AI-driven dexterous hands on standard arms",
-"reported": false
+"reported": false,
+"website": "https://www.mimicrobotics.com/"
 },
 {
 "id": "0e961f2d",
@@ -3912,7 +4096,8 @@
 ],
 "source": "https://www2.yicaiglobal.com/news/chinese-robot-startup-robotera-bags-usd1405-million-in-latest-fundraiser-led-by-geely",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.robotera.com/"
 },
 {
 "id": "4c020edc",
@@ -3941,7 +4126,8 @@
 ],
 "source": "https://techcrunch.com/2026/03/12/humanoid-robotics-maker-sunday-reaches-1-15b-valuation-to-build-household-robots/",
 "note": "Launch of Memo home robot",
-"reported": false
+"reported": false,
+"website": "https://www.sunday.ai/"
 },
 {
 "id": "d43579fa",
@@ -3964,7 +4150,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2026/03/11/rivian-mind-robotics-series-a-500m-fund-raise-industrial-ai-powered-robots/",
 "note": "Rivian spin-out",
-"reported": false
+"reported": false,
+"website": "https://www.mindrobotics.com/"
 },
 {
 "id": "3ac4d343",
@@ -4017,7 +4204,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/3220383134980225",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.linkerbot.cn/"
 },
 {
 "id": "140e5c39",
@@ -4040,7 +4228,8 @@
 "hw_names": [],
 "source": "https://www.bloomberg.com/news/articles/2025-10-28/cruise-founder-kyle-vogt-s-robotics-startup-eyes-4-billion-valuation",
 "note": "Bloomberg: set to raise at >$4B; close not confirmed",
-"reported": true
+"reported": true,
+"website": "https://www.bot.co/"
 },
 {
 "id": "2d712f3d",
@@ -4063,7 +4252,8 @@
 "hw_names": [],
 "source": "https://news.pedaily.cn/202510/555985.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.noematrix.ai/"
 },
 {
 "id": "43de471e",
@@ -4086,7 +4276,8 @@
 "hw_names": [],
 "source": "https://www.orrick.com/en/News/2025/10/Serve-Robotics-Registered-Direct-Offering-to-Raise-100-Million",
 "note": "Registered direct offering, 6.25M shares at $16",
-"reported": false
+"reported": false,
+"website": "https://www.serverobotics.com/"
 },
 {
 "id": "d93e4b8c",
@@ -4129,7 +4320,8 @@
 ],
 "source": "https://www.bloomberg.com/news/articles/2025-10-08/softbank-to-buy-abb-s-robotics-arm-in-5-4-billion-deal",
 "note": "Agreed; expected to close mid–late 2026 pending approvals",
-"reported": false
+"reported": false,
+"website": "https://new.abb.com/products/robotics"
 },
 {
 "id": "c56dc5ff",
@@ -4164,7 +4356,8 @@
 ],
 "source": "https://news.pedaily.cn/202510/556364.shtml",
 "note": "Later filed for ChiNext IPO",
-"reported": false
+"reported": false,
+"website": "https://www.lejurobot.com/"
 },
 {
 "id": "8e708201",
@@ -4217,7 +4410,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/3220383134980225",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.linkerbot.cn/"
 },
 {
 "id": "c48bcc1d",
@@ -4248,7 +4442,8 @@
 ],
 "source": "https://www.figure.ai/news/series-c",
 "note": "Post-money",
-"reported": false
+"reported": false,
+"website": "https://www.figure.ai/"
 },
 {
 "id": "fa52a067",
@@ -4277,7 +4472,8 @@
 ],
 "source": "https://www.therobotreport.com/dyna-robotics-closes-120m-funding-round-to-scale-robotics-foundation-model/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.dyna.co/"
 },
 {
 "id": "60253ffa",
@@ -4306,7 +4502,8 @@
 ],
 "source": "https://zhuanlan.zhihu.com/p/2011837748236014996",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "01ec7b12",
@@ -4337,7 +4534,8 @@
 ],
 "source": "https://sifted.eu/articles/1x-humanoid-robot-launch",
 "note": "Reported by The Information: seeking up to $1B at ≥$10B; close not confirmed as of mid-2026",
-"reported": true
+"reported": true,
+"website": "https://www.1x.tech/"
 },
 {
 "id": "13151722",
@@ -4364,7 +4562,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/2353549897566085",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://ai2robotics.com/"
 },
 {
 "id": "29e594b6",
@@ -4391,7 +4590,8 @@
 ],
 "source": "https://www.36kr.com/p/3439402583084424",
 "note": "Visuotactile sensors / dexterous hands; HKUST spin-out; '亿元级'",
-"reported": false
+"reported": false,
+"website": "https://www.dmrobot.com/"
 },
 {
 "id": "2ccb4f89",
@@ -4414,7 +4614,8 @@
 "hw_names": [],
 "source": "https://www.geekwire.com/2025/robotics-startup-fieldai-backed-by-gates-and-bezos-hits-2b-valuation-after-latest-funding/",
 "note": "Latest tranche $314M",
-"reported": false
+"reported": false,
+"website": "https://www.fieldai.com/"
 },
 {
 "id": "a4561397",
@@ -4477,7 +4678,8 @@
 ],
 "source": "https://www.thepaper.cn/newsDetail_forward_31280029",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "2326b530",
@@ -4516,7 +4718,8 @@
 ],
 "source": "https://news.pedaily.cn/202510/556361.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.noetixrobotics.com/"
 },
 {
 "id": "7d07e280",
@@ -4569,7 +4772,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/3220383134980225",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.linkerbot.cn/"
 },
 {
 "id": "9ed45fb2",
@@ -4616,7 +4820,8 @@
 ],
 "source": "https://www.itiger.com/news/1124107664",
 "note": "30.16M shares at HK$82",
-"reported": false
+"reported": false,
+"website": "https://www.ubtrobot.com/"
 },
 {
 "id": "c114f881",
@@ -4651,7 +4856,8 @@
 ],
 "source": "https://m.bjnews.com.cn/detail/1753069483168769.html",
 "note": "Unnamed new round led by JD; JD also led Spirit AI and EngineAI rounds the same day",
-"reported": false
+"reported": false,
+"website": "https://www.limxdynamics.com/"
 },
 {
 "id": "f038438c",
@@ -4674,7 +4880,8 @@
 "hw_names": [],
 "source": "https://www.equipmentworld.com/technology/article/15751791/bedrock-robotics-emerges-with-80m-for-autonomous-equipment",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://bedrockrobotics.com/"
 },
 {
 "id": "21fcec80",
@@ -4697,7 +4904,8 @@
 "hw_names": [],
 "source": "https://www.mundiventures.com/insights/mundi-ventures-participates-in-theker-robotics-21m-seed-round",
 "note": "Described as Spain's largest seed round; some outlets give ~EUR 18M",
-"reported": false
+"reported": false,
+"website": "https://www.theker.ai/"
 },
 {
 "id": "22c43edb",
@@ -4724,7 +4932,8 @@
 ],
 "source": "https://kr-asia.com/geek-goes-public-in-hong-kong-with-a-global-robotics-agenda",
 "note": "Warehouse AMRs; net HK$2.2B before greenshoe",
-"reported": false
+"reported": false,
+"website": "https://www.geekplus.com/"
 },
 {
 "id": "ea514b2a",
@@ -4787,7 +4996,8 @@
 ],
 "source": "https://www.yicai.com/news/102713560.html",
 "note": "Acquired ~63.6% control of STAR-listed Swancor Advanced Materials (上纬新材, 688585) for ~CNY 2.1B; completed Nov 2025",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "33f926d1",
@@ -4816,7 +5026,8 @@
 ],
 "source": "https://www.36kr.com/p/3370927626211080",
 "note": "Round name not disclosed ('近5亿元'); the Series C came in Dec 2025",
-"reported": false
+"reported": false,
+"website": "https://www.deeprobotics.cn/"
 },
 {
 "id": "24d4a051",
@@ -4843,7 +5054,8 @@
 ],
 "source": "https://techcrunch.com/2025/07/01/genesis-ai-launches-with-105m-seed-funding-from-eclipse-khosla-to-build-ai-models-for-robots/",
 "note": "Palo Alto + Paris",
-"reported": false
+"reported": false,
+"website": "https://www.genesis.ai/"
 },
 {
 "id": "202e3feb",
@@ -4878,7 +5090,8 @@
 ],
 "source": "https://media.dealstreetasia.com/stories/engineai-funding-449971",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.engineai.com.cn/"
 },
 {
 "id": "be56f4e8",
@@ -4909,7 +5122,8 @@
 ],
 "source": "https://news.qq.com/rain/a/20251117A03P8B00",
 "note": "Two rounds Jun–Jul 2025",
-"reported": false
+"reported": false,
+"website": "https://www.booster.tech/"
 },
 {
 "id": "afe22156",
@@ -4936,7 +5150,8 @@
 ],
 "source": "https://news.pedaily.cn/202507/552571.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.spirit-ai.com/"
 },
 {
 "id": "06a329fe",
@@ -4975,7 +5190,8 @@
 ],
 "source": "https://zhuanlan.zhihu.com/p/2011837748236014996",
 "note": "Some reports date this round to Mar 2025",
-"reported": false
+"reported": false,
+"website": "https://www.robotera.com/"
 },
 {
 "id": "a1b6a694",
@@ -4998,7 +5214,8 @@
 "hw_names": [],
 "source": "https://www.cls.cn/detail/2080243",
 "note": "",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "60f3d731",
@@ -5031,7 +5248,8 @@
 ],
 "source": "https://www.stdaily.com/web/gdxw/2025-06/26/content_360833.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://casbot.tech/"
 },
 {
 "id": "38dc9ea9",
@@ -5062,7 +5280,8 @@
 ],
 "source": "https://www.news.cn/digital/20250623/00657ee2fbde4b4d8c005ea667b31737/c.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.galbot.com/"
 },
 {
 "id": "fce36fea",
@@ -5085,7 +5304,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/prismax-launches-with-11m-to-scale-virtual-datasets-for-robotics-foundation-models/",
 "note": "Teleop data marketplace",
-"reported": false
+"reported": false,
+"website": "https://prismax.ai/"
 },
 {
 "id": "15c8b83a",
@@ -5112,7 +5332,8 @@
 ],
 "source": "https://tech.eu/2025/06/11/wandercraft-brings-in-75m-for-global-acceleration-of-ai-powered-robotics/",
 "note": "Exoskeletons + Calvin humanoid",
-"reported": false
+"reported": false,
+"website": "https://www.wandercraft.eu/"
 },
 {
 "id": "e4f9d8be",
@@ -5193,7 +5414,8 @@
 ],
 "source": "https://www.36kr.com/p/3344368397190018",
 "note": "Post-money valuation >CNY 12B per LatePost",
-"reported": false
+"reported": false,
+"website": "https://www.unitree.com/"
 },
 {
 "id": "53bef1bf",
@@ -5216,7 +5438,8 @@
 "hw_names": [],
 "source": "https://www.goodwinlaw.com/en/news-and-events/news/2025/06/announcements-technology-goodwin-advises-gecko-robotics",
 "note": "Inspection robots",
-"reported": false
+"reported": false,
+"website": "https://www.geckorobotics.com/"
 },
 {
 "id": "5e0102a9",
@@ -5247,7 +5470,8 @@
 ],
 "source": "https://news.pedaily.cn/202506/551640.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.gotokepler.com/"
 },
 {
 "id": "56af6350",
@@ -5270,7 +5494,8 @@
 "hw_names": [],
 "source": "https://www.flexiv.com/history",
 "note": "Series C confirmed on company history page; ~$100M at ~$1B post-money per trackers (not company-confirmed)",
-"reported": true
+"reported": true,
+"website": "https://www.flexiv.com/"
 },
 {
 "id": "b00f1deb",
@@ -5293,7 +5518,8 @@
 "hw_names": [],
 "source": "https://www.stdaily.com/web/gdxw/2025-05/28/content_346937.html",
 "note": "Horizon Robotics spin-off; >10 investors",
-"reported": false
+"reported": false,
+"website": "https://www.d-robotics.cc/"
 },
 {
 "id": "3e07922a",
@@ -5320,7 +5546,8 @@
 ],
 "source": "https://www.therobotreport.com/persona-ai-raises-27m-develops-purpose-built-humanoid-robots-shipyards/",
 "note": "Shipyard humanoids (HD Hyundai deal)",
-"reported": false
+"reported": false,
+"website": "https://persona.ai/"
 },
 {
 "id": "80fa688e",
@@ -5349,7 +5576,8 @@
 ],
 "source": "https://news.pedaily.cn/202505/549495.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "7e4708b0",
@@ -5378,7 +5606,8 @@
 ],
 "source": "https://news.pedaily.cn/202505/549491.shtml",
 "note": "7 rounds, >CNY 1B cumulative at this point",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "0f5bf984",
@@ -5401,7 +5630,8 @@
 "hw_names": [],
 "source": "https://www.bloomberg.com/news/articles/2025-01-28/softbank-in-talks-to-lead-500-million-ai-robotics-funding",
 "note": "Size reported as ~$500M; some databases list $100–135M",
-"reported": true
+"reported": true,
+"website": "https://www.skild.ai/"
 },
 {
 "id": "7a952cbf",
@@ -5464,7 +5694,8 @@
 ],
 "source": "https://www.tmtpost.com/7576146.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "3d453e7d",
@@ -5495,7 +5726,8 @@
 ],
 "source": "https://news.pedaily.cn/202506/551640.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.gotokepler.com/"
 },
 {
 "id": "3cdeb67f",
@@ -5526,7 +5758,8 @@
 ],
 "source": "https://news.pedaily.cn/202505/550311.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.unix-group.ai/"
 },
 {
 "id": "469a24d7",
@@ -5549,7 +5782,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/?p=2985670",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.rlwrld.ai/"
 },
 {
 "id": "83d2da91",
@@ -5580,7 +5814,8 @@
 ],
 "source": "https://techcrunch.com/2025/04/14/hugging-face-buys-a-humanoid-robotics-startup",
 "note": "Reachy 2 maker",
-"reported": false
+"reported": false,
+"website": "https://pollen-robotics.com/"
 },
 {
 "id": "c5d80db1",
@@ -5609,7 +5844,8 @@
 ],
 "source": "https://www.freightwaves.com/news/agility-robotics-humanoid-robot-reportedly-raising-400m",
 "note": "Reported; valuation ~$1.75B pre / $2.1B post",
-"reported": true
+"reported": true,
+"website": "https://www.agilityrobotics.com/"
 },
 {
 "id": "39ce862b",
@@ -5644,7 +5880,8 @@
 ],
 "source": "https://media.dealstreetasia.com/stories/engineai-funding-449971",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.engineai.com.cn/"
 },
 {
 "id": "17bf5e81",
@@ -5673,7 +5910,8 @@
 ],
 "source": "https://news.pedaily.cn/202504/548164.shtml",
 "note": "Cable-driven humanoid",
-"reported": false
+"reported": false,
+"website": "https://www.astribot.com/"
 },
 {
 "id": "d0a43b2c",
@@ -5696,7 +5934,8 @@
 "hw_names": [],
 "source": "https://news.pedaily.cn/202504/548157.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.noematrix.ai/"
 },
 {
 "id": "d3067ce1",
@@ -5719,7 +5958,8 @@
 "hw_names": [],
 "source": "https://www.robotics247.com/article/chef-robotics-raises-43m-series-a-to-scale-ai-enabled-robots",
 "note": "Food assembly",
-"reported": false
+"reported": false,
+"website": "https://www.chefrobotics.ai/"
 },
 {
 "id": "8f619c5e",
@@ -5742,7 +5982,8 @@
 "hw_names": [],
 "source": "https://www.jiemian.com/article/12524296.html",
 "note": "Record angel round in China embodied AI",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "598aaac6",
@@ -5805,7 +6046,8 @@
 ],
 "source": "https://news.pedaily.cn/202505/550304.shtml",
 "note": "Valuation ~CNY 15B per media",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "d7fdbb9d",
@@ -5828,7 +6070,8 @@
 "hw_names": [],
 "source": "https://thestar.com.my/tech/tech-news/2025/03/22/exclusive-former-cruise-ceo-vogt039s-robotics-startup-valued-at-2-billion-in-new-funding-sources-say",
 "note": "Per Reuters sources",
-"reported": false
+"reported": false,
+"website": "https://www.bot.co/"
 },
 {
 "id": "23dd7a82",
@@ -5861,7 +6104,8 @@
 ],
 "source": "https://www.globenewswire.com/news-release/2025/03/18/3044434/0/en/Apptronik-Closes-Additional-Series-A-Funding-Bringing-Total-Round-to-403M.html",
 "note": "Series A total $403M",
-"reported": false
+"reported": false,
+"website": "https://apptronik.com/"
 },
 {
 "id": "948f52ef",
@@ -5888,7 +6132,8 @@
 ],
 "source": "https://techcrunch.com/2025/03/11/yet-another-ai-robotics-firm-lands-major-funding-as-dexterity-closes-latest-round/",
 "note": "Truck loading/unloading; post-money",
-"reported": false
+"reported": false,
+"website": "https://dexterity.ai/"
 },
 {
 "id": "42e6a628",
@@ -5923,7 +6168,8 @@
 ],
 "source": "https://m.thepaper.cn/newsDetail_forward_30320504",
 "note": "A + A+ total ~CNY 500M within six months",
-"reported": false
+"reported": false,
+"website": "https://www.limxdynamics.com/"
 },
 {
 "id": "d9d05968",
@@ -5952,7 +6198,8 @@
 ],
 "source": "https://www.therobotreport.com/dyna-robotics-closes-120m-funding-round-to-scale-robotics-foundation-model/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.dyna.co/"
 },
 {
 "id": "8a5ee729",
@@ -5979,7 +6226,8 @@
 ],
 "source": "https://www.ithome.com/0/842/028.htm",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.spirit-ai.com/"
 },
 {
 "id": "e4f46273",
@@ -6002,7 +6250,8 @@
 "hw_names": [],
 "source": "https://news.pedaily.cn/202511/557317.shtml",
 "note": "Founded by ex-Megvii team",
-"reported": false
+"reported": false,
+"website": "https://www.dexmal.com/"
 },
 {
 "id": "bec2f781",
@@ -6029,7 +6278,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/2353549897566085",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://ai2robotics.com/"
 },
 {
 "id": "2f62be80",
@@ -6052,7 +6302,8 @@
 "hw_names": [],
 "source": "https://pitchhub.36kr.com/project/1713094090156551",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.mech-mind.com/"
 },
 {
 "id": "c90c3f46",
@@ -6075,7 +6326,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2025/02/26/nomagic-picks-up-44m-for-its-ai-powered-robotic-arms",
 "note": "AI picking arms",
-"reported": false
+"reported": false,
+"website": "https://nomagic.ai/"
 },
 {
 "id": "8ebf97c8",
@@ -6104,7 +6356,8 @@
 ],
 "source": "https://news.pedaily.cn/202502/546291.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "c79a5690",
@@ -6137,7 +6390,8 @@
 ],
 "source": "https://techcrunch.com/2025/02/13/apptronik-raises-350m-to-build-humanoid-robots-with-help-from-google/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://apptronik.com/"
 },
 {
 "id": "f36d22a4",
@@ -6184,7 +6438,8 @@
 ],
 "source": "https://www.scmp.com/business/markets/article/3319084/chinas-ubtech-robotics-eyes-us307-million-hong-kong-share-placement",
 "note": "HK-listed (9880.HK) share placement",
-"reported": false
+"reported": false,
+"website": "https://www.ubtrobot.com/"
 },
 {
 "id": "6541c7fe",
@@ -6219,7 +6474,8 @@
 ],
 "source": "https://zhuanlan.zhihu.com/p/2011837748236014996",
 "note": "Wheeled dual-arm platforms + models",
-"reported": false
+"reported": false,
+"website": "https://galaxea-dynamics.com/"
 },
 {
 "id": "abdf7b61",
@@ -6252,7 +6508,8 @@
 ],
 "source": "https://www.36kr.com/p/3170949892205056",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://casbot.tech/"
 },
 {
 "id": "16c4029d",
@@ -6275,7 +6532,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2025/01/27/openai-backed-1x-acquires-kind-humanoid",
 "note": "Mona home humanoid",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "79321b00",
@@ -6298,7 +6556,8 @@
 "hw_names": [],
 "source": "https://www.lg.com/global/newsroom/news/corporate/lg-acquires-majority-stake-in-bear-robotics-to-bolster-robotics-capabilities/",
 "note": "LG to 51%; first invested $60M for 21% in Mar 2024",
-"reported": false
+"reported": false,
+"website": "https://www.bearrobotics.ai/"
 },
 {
 "id": "0c2751f7",
@@ -6321,7 +6580,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2025/01/20/ai-powered-robotics-startup-sereact-raises-e25-million/",
 "note": "VLA-based picking software (PickGPT)",
-"reported": false
+"reported": false,
+"website": "https://sereact.ai/"
 },
 {
 "id": "38b4a5bf",
@@ -6344,7 +6604,8 @@
 "hw_names": [],
 "source": "https://ir.symbotic.com/news-releases/news-release-details/symbotic-acquire-walmarts-advanced-systems-and-robotics-business",
 "note": "Walmart Advanced Systems & Robotics (APD micro-fulfilment)",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "9930a562",
@@ -6379,7 +6640,8 @@
 ],
 "source": "https://tech.eu/2025/01/17/neura-robotics-secures-eur120m-in-series-b-for-its-for/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://neura-robotics.com/"
 },
 {
 "id": "0bf36853",
@@ -6416,7 +6678,8 @@
 ],
 "source": "https://www.tmtpost.com/7410476.html",
 "note": "E-series total",
-"reported": false
+"reported": false,
+"website": "https://www.fftai.com/"
 },
 {
 "id": "15fa40ff",
@@ -6439,7 +6702,8 @@
 "hw_names": [],
 "source": "https://investors.serverobotics.com/news-releases/news-release-details/serve-robotics-announces-80-million-registered-direct-offering/",
 "note": "Registered direct offering, 4.21M shares",
-"reported": false
+"reported": false,
+"website": "https://www.serverobotics.com/"
 },
 {
 "id": "865ea1de",
@@ -6466,7 +6730,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/2353549897566085",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://ai2robotics.com/"
 },
 {
 "id": "b50520a2",
@@ -6493,7 +6758,8 @@
 ],
 "source": "https://siliconangle.com/2024/12/31/samsung-invests-180m-rainbow-robotics-become-largest-shareholder/",
 "note": "Call option lifted stake 14.7%→35%; became Samsung subsidiary",
-"reported": false
+"reported": false,
+"website": "https://rainbow-robotics.com/"
 },
 {
 "id": "97dc74c1",
@@ -6562,7 +6828,8 @@
 ],
 "source": "https://yicaiglobal.com/news/chinese-cobot-maker-dobot-bags-usd876-million-in-hong-kong-debut",
 "note": "Net HK$681M",
-"reported": false
+"reported": false,
+"website": "https://www.dobot-robots.com/"
 },
 {
 "id": "bc28dc66",
@@ -6585,7 +6852,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2024/12/12/anybotics-raises-60m-to-scale-autonomous-industrial-robots-in-the-u-s/",
 "note": "Series B total $110M",
-"reported": false
+"reported": false,
+"website": "https://www.anybotics.com/"
 },
 {
 "id": "b80b377f",
@@ -6608,7 +6876,8 @@
 "hw_names": [],
 "source": "https://m.chinaventure.com.cn/news/108-20241205-384170.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.noematrix.ai/"
 },
 {
 "id": "11823d3d",
@@ -6645,7 +6914,8 @@
 ],
 "source": "https://eu.36kr.com/zh/p/3092588205553800",
 "note": "",
-"reported": false
+"reported": false,
+"website": ""
 },
 {
 "id": "0d2f7487",
@@ -6668,7 +6938,8 @@
 "hw_names": [],
 "source": "https://pitchhub.36kr.com/project/1713094090156551",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.mech-mind.com/"
 },
 {
 "id": "80f29be3",
@@ -6695,7 +6966,8 @@
 ],
 "source": "https://www.globenewswire.com/news-release/2024/11/20/2984232/0/en/Pickle-Robot-Closes-50-Million-Series-B-Funding-and-Secures-New-Orders-for-30-Unload-Robots.html",
 "note": "Truck-unloading robots",
-"reported": false
+"reported": false,
+"website": "https://www.picklerobot.com/"
 },
 {
 "id": "d629673b",
@@ -6742,7 +7014,8 @@
 ],
 "source": "https://m.rccaijing.com/news-7353716604448470681.html?week_id=4149",
 "note": "Net proceeds; gross ~HK$587M (7M shares at HK$83.88)",
-"reported": false
+"reported": false,
+"website": "https://www.ubtrobot.com/"
 },
 {
 "id": "a6d8e17e",
@@ -6769,7 +7042,8 @@
 ],
 "source": "https://www.36kr.com/p/2990834468563720",
 "note": "Two consecutive '亿元级' angel+ rounds; visuotactile sensors and tactile hands",
-"reported": false
+"reported": false,
+"website": "https://www.dmrobot.com/"
 },
 {
 "id": "8e7c4c99",
@@ -6792,7 +7066,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2024/11/04/ai-startup-physical-intelligence-raises-400m-create-brain-robot/",
 "note": "Post-money",
-"reported": false
+"reported": false,
+"website": "https://www.physicalintelligence.company/"
 },
 {
 "id": "0bf23a9f",
@@ -6821,7 +7096,8 @@
 ],
 "source": "https://news.pedaily.cn/202411/542429.shtml",
 "note": "'亿元级' total",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "74639bec",
@@ -6852,7 +7128,8 @@
 ],
 "source": "https://www.huxiu.com/article/3699934.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.galbot.com/"
 },
 {
 "id": "80e7568d",
@@ -6885,7 +7162,8 @@
 ],
 "source": "https://thebambooworks.com/?p=59582",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.psibot.ai/"
 },
 {
 "id": "1e749af2",
@@ -6920,7 +7198,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/2878416934134791",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://galaxea-dynamics.com/"
 },
 {
 "id": "80f458ce",
@@ -6949,7 +7228,8 @@
 ],
 "source": "https://bnnbloomberg.ca/business/company-news/2024/10/25/humanoid-robot-startup-agility-nears-deal-to-raise-150-million",
 "note": "Bloomberg: nearing deal; close not confirmed",
-"reported": true
+"reported": true,
+"website": "https://www.agilityrobotics.com/"
 },
 {
 "id": "a3061b1d",
@@ -6972,7 +7252,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/horizon-robotics-raises-696m-in-hong-kongs-biggest-ipo-of-2024/",
 "note": "Edge-AI chips for driving and robots; largest HK IPO of 2024",
-"reported": false
+"reported": false,
+"website": "https://www.horizon.auto/"
 },
 {
 "id": "8ad962ed",
@@ -6995,7 +7276,8 @@
 "hw_names": [],
 "source": "https://www.businesswire.com/news/home/20241023998446/en/Nimble-Closes-106-Million-Series-C-Funding-Round-Scales-Fully-Autonomous-Fulfillment-with-FedEx",
 "note": "Autonomous fulfillment",
-"reported": false
+"reported": false,
+"website": "https://nimble.ai/"
 },
 {
 "id": "0ca0f03a",
@@ -7018,7 +7300,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/carbon-robotics-brings-in-70m-to-scale-laserweeder/",
 "note": "LaserWeeder agri-robots",
-"reported": false
+"reported": false,
+"website": "https://carbonrobotics.com/"
 },
 {
 "id": "626f8541",
@@ -7041,7 +7324,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2024/10/02/autonomous-warehouse-robotics-platform-company-dexory-raises-80m/",
 "note": "Autonomous warehouse-scanning robots",
-"reported": false
+"reported": false,
+"website": "https://www.dexory.com/"
 },
 {
 "id": "9949997e",
@@ -7064,7 +7348,8 @@
 "hw_names": [],
 "source": "https://seedtable.com/companies/path-robotics/funding-rounds/series-d-2024-10",
 "note": "AI welding robots",
-"reported": false
+"reported": false,
+"website": "https://www.path-robotics.com/"
 },
 {
 "id": "8b99526b",
@@ -7103,7 +7388,8 @@
 ],
 "source": "https://www.36kr.com/p/2993543239314440",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.robotera.com/"
 },
 {
 "id": "3e71f09f",
@@ -7150,7 +7436,8 @@
 ],
 "source": "https://m.rccaijing.com/news-7353716604448470681.html?week_id=4149",
 "note": "Net proceeds; gross ~HK$436M",
-"reported": false
+"reported": false,
+"website": "https://www.ubtrobot.com/"
 },
 {
 "id": "c2534b33",
@@ -7213,7 +7500,8 @@
 ],
 "source": "https://www.ithome.com/0/794/565.htm",
 "note": "Closes the A-series; valuation 'over CNY 7B'",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "98a7645b",
@@ -7236,7 +7524,8 @@
 "hw_names": [],
 "source": "https://news.pedaily.cn/202409/539673.shtml",
 "note": "Flexiv-incubated embodied-AI brain company",
-"reported": false
+"reported": false,
+"website": "https://www.noematrix.ai/"
 },
 {
 "id": "1d977f17",
@@ -7317,7 +7606,8 @@
 ],
 "source": "https://m.rccaijing.com/news-7246049458143294993.html",
 "note": "First part of the C round reported 29 Sep 2024 ('数亿元'); the full C round closed Jun 2025 (separate row)",
-"reported": true
+"reported": true,
+"website": "https://www.unitree.com/"
 },
 {
 "id": "aacca481",
@@ -7344,7 +7634,8 @@
 ],
 "source": "https://www.geekwire.com/2024/amazon-hires-covariant-founders-inks-licensing-deal-with-robotics-ai-startup-in-latest-reverse-acquihire-deal/",
 "note": "Non-exclusive licence and hire of founders; price ~$380M+$20M per 2025 complaint, undisclosed by companies",
-"reported": true
+"reported": true,
+"website": "https://covariant.ai/"
 },
 {
 "id": "0f84c730",
@@ -7379,7 +7670,8 @@
 ],
 "source": "https://www.cls.cn/detail/1783723",
 "note": "'近亿元'",
-"reported": false
+"reported": false,
+"website": "https://www.engineai.com.cn/"
 },
 {
 "id": "3622ce7b",
@@ -7406,7 +7698,8 @@
 ],
 "source": "https://www.stcn.com/article/detail/1284789.html",
 "note": "Seed + angel combined; announced Aug 2024",
-"reported": false
+"reported": false,
+"website": "https://www.spirit-ai.com/"
 },
 {
 "id": "639f061a",
@@ -7433,7 +7726,8 @@
 ],
 "source": "https://sacra.com/c/foundation",
 "note": "Phantom humanoid; later round seeking up to $500M unconfirmed",
-"reported": false
+"reported": false,
+"website": "https://foundation.bot/"
 },
 {
 "id": "dae782b3",
@@ -7460,7 +7754,8 @@
 ],
 "source": "https://www.therobotreport.com/swiss-mile-raises-22m-for-wheeled-quadruped/",
 "note": "ETH Zurich spin-out, wheeled-legged robot; later rebranded RIVR",
-"reported": false
+"reported": false,
+"website": "https://www.rivr.ai/"
 },
 {
 "id": "21ecd09e",
@@ -7489,7 +7784,8 @@
 ],
 "source": "https://www.lanjinger.com/d/1752232042721886885",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.deeprobotics.cn/"
 },
 {
 "id": "88a1a4d6",
@@ -7536,7 +7832,8 @@
 ],
 "source": "https://m.rccaijing.com/news-7353716604448470681.html?week_id=4149",
 "note": "Net proceeds; gross ~HK$131M",
-"reported": false
+"reported": false,
+"website": "https://www.ubtrobot.com/"
 },
 {
 "id": "23600ee2",
@@ -7559,7 +7856,8 @@
 "hw_names": [],
 "source": "https://robotics247.com/article/mytra_founded_by_ex_tesla_and_rivian_robotics_leaders_launches_with_78_million_series_b/tesla",
 "note": "Launch from stealth; $78M total incl. 2023 Series A",
-"reported": false
+"reported": false,
+"website": "https://mytra.ai/"
 },
 {
 "id": "0457527f",
@@ -7592,7 +7890,8 @@
 ],
 "source": "https://www.pymnts.com/?p=1971123",
 "note": "Total raised >$140M",
-"reported": false
+"reported": false,
+"website": "https://sanctuary.ai/"
 },
 {
 "id": "75cdbd4d",
@@ -7623,7 +7922,8 @@
 ],
 "source": "https://siliconangle.com/2024/07/12/standard-bots-reels-63m-ai-powered-robotic-arms/",
 "note": "Bloomberg: $39M Series B within $63M total",
-"reported": false
+"reported": false,
+"website": "https://standardbots.com/"
 },
 {
 "id": "2910d218",
@@ -7646,7 +7946,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2024/07/09/skild-ai-raises-300m-build-general-purpose-ai-powered-brain-robot/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.skild.ai/"
 },
 {
 "id": "01673d63",
@@ -7681,7 +7982,8 @@
 ],
 "source": "https://m.thepaper.cn/newsDetail_forward_30320504",
 "note": "Strategic A round; Alibaba's first humanoid investment",
-"reported": false
+"reported": false,
+"website": "https://www.limxdynamics.com/"
 },
 {
 "id": "6b6169f5",
@@ -7716,7 +8018,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/2878416934134791",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://galaxea-dynamics.com/"
 },
 {
 "id": "3066c8ed",
@@ -7739,7 +8042,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2024/06/25/factory-robotics-startup-bright-machines-reels-126m",
 "note": "$126M incl. $20M J.P. Morgan venture debt; robotic microfactories",
-"reported": false
+"reported": false,
+"website": "https://www.brightmachines.com/"
 },
 {
 "id": "4da92289",
@@ -7762,7 +8066,8 @@
 "hw_names": [],
 "source": "https://businesswire.com/news/home/20240625420772/en/Formic-Raises-27.4-Million-to-Bring-Automation-to-More-Manufacturers/",
 "note": "Series A total >$52M",
-"reported": false
+"reported": false,
+"website": "https://formic.co/"
 },
 {
 "id": "66fec44e",
@@ -7793,7 +8098,8 @@
 ],
 "source": "https://www.huxiu.com/article/3699934.html",
 "note": "Record angel round for embodied AI in China",
-"reported": false
+"reported": false,
+"website": "https://www.galbot.com/"
 },
 {
 "id": "a46caa2d",
@@ -7816,7 +8122,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/the-bot-company-led-by-kyle-vogt-brings-in-another-150m/",
 "note": "Household robots; valuation reported",
-"reported": true
+"reported": true,
+"website": "https://www.bot.co/"
 },
 {
 "id": "b5b2589e",
@@ -7839,7 +8146,8 @@
 "hw_names": [],
 "source": "https://www.36kr.com/p/2796832308768386",
 "note": "Synthetic data / simulation",
-"reported": false
+"reported": false,
+"website": "https://www.lightwheel.ai/"
 },
 {
 "id": "d198e6b9",
@@ -7870,7 +8178,8 @@
 ],
 "source": "https://www.36kr.com/p/2763857275108098",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.booster.tech/"
 },
 {
 "id": "887eb678",
@@ -7893,7 +8202,8 @@
 "hw_names": [],
 "source": "https://investors.serverobotics.com/news-releases/news-release-details/serve-robotics-inc-announces-closing-40-million-public-offering",
 "note": "Public offering (10M shares at $4) with Nasdaq uplisting (SERV); sidewalk delivery robots",
-"reported": false
+"reported": false,
+"website": "https://www.serverobotics.com/"
 },
 {
 "id": "eb9cf506",
@@ -7916,7 +8226,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/collaborative-robotics-raises-100m-series-b-funding/",
 "note": "Valuation >$500M per Reuters",
-"reported": false
+"reported": false,
+"website": "https://www.co.bot/"
 },
 {
 "id": "ff06121c",
@@ -7951,7 +8262,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/1747498447155591",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.paxini.com/"
 },
 {
 "id": "ada00c82",
@@ -7982,7 +8294,8 @@
 ],
 "source": "https://wap.stockstar.com/detail/RB2024050100017560",
 "note": "Per Tianyancha registration data",
-"reported": false
+"reported": false,
+"website": "https://www.gotokepler.com/"
 },
 {
 "id": "cf95725c",
@@ -8011,7 +8324,8 @@
 ],
 "source": "https://eu.36kr.com/zh/p/3020497031226626",
 "note": "Founded Dec 2023; early-Apr 2024 angel + angel+ ('数千万元') per 36Kr's Nov-2024 report; Jiuhe Ventures an early backer",
-"reported": false
+"reported": false,
+"website": "https://x2robot.com/"
 },
 {
 "id": "8f486e46",
@@ -8034,7 +8348,8 @@
 "hw_names": [],
 "source": "https://www.maginative.com/article/physical-intelligence-raises-70m-to-build-ai-powered-robots-for-any-application/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.physicalintelligence.company/"
 },
 {
 "id": "1e9a9028",
@@ -8057,7 +8372,8 @@
 "hw_names": [],
 "source": "https://www.lg.com/global/newsroom/news/corporate/lg-acquires-majority-stake-in-bear-robotics-to-bolster-robotics-capabilities/",
 "note": "21% stake with option for +30%",
-"reported": false
+"reported": false,
+"website": "https://www.bearrobotics.ai/"
 },
 {
 "id": "858a69d9",
@@ -8120,7 +8436,8 @@
 ],
 "source": "https://hao.cnyes.com/post/94478",
 "note": "Pre-money valuation CNY 7B",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "a577fdae",
@@ -8151,7 +8468,8 @@
 ],
 "source": "https://techcrunch.com/?p=2672019",
 "note": "Also signed OpenAI collaboration (ended 2025)",
-"reported": false
+"reported": false,
+"website": "https://www.figure.ai/"
 },
 {
 "id": "3036529a",
@@ -8174,7 +8492,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robco-raises-42-5m-for-automation-for-small-midsize-manufacturers/",
 "note": "Modular robot kits for SMEs",
-"reported": false
+"reported": false,
+"website": "https://www.rob.co/"
 },
 {
 "id": "7390529d",
@@ -8255,7 +8574,8 @@
 ],
 "source": "https://news.pedaily.cn/202402/530406.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.unitree.com/"
 },
 {
 "id": "cf3f7147",
@@ -8290,7 +8610,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/2878416934134791",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://galaxea-dynamics.com/"
 },
 {
 "id": "26047bc6",
@@ -8321,7 +8642,8 @@
 ],
 "source": "https://www.maginative.com/article/android-maker-1x-raises-100m-series-b-to-bring-humanoid-robot-neo-to-market/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.1x.tech/"
 },
 {
 "id": "1c9e5204",
@@ -8360,7 +8682,8 @@
 ],
 "source": "https://news.pedaily.cn/202401/528352.shtml",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.robotera.com/"
 },
 {
 "id": "899005cf",
@@ -8383,7 +8706,8 @@
 "hw_names": [],
 "source": "https://pitchhub.36kr.com/project/1713094090156551",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.mech-mind.com/"
 },
 {
 "id": "d1cff8d1",
@@ -8406,7 +8730,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-companies-raised-578m-in-january-2024/",
 "note": "Collaborative agricultural robots; The Robot Report Jan-2024 tally",
-"reported": false
+"reported": false,
+"website": "https://burro.ai/"
 },
 {
 "id": "7db026fd",
@@ -8429,7 +8754,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-companies-raised-578m-in-january-2024/",
 "note": "Autonomous tractor kits; The Robot Report Jan-2024 tally",
-"reported": false
+"reported": false,
+"website": "https://www.bluewhite.ai/"
 },
 {
 "id": "e3892004",
@@ -8452,7 +8778,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-companies-raised-578m-in-january-2024/",
 "note": "Burger-grilling robot; The Robot Report Jan-2024 tally",
-"reported": false
+"reported": false,
+"website": "https://www.aniai.ai/"
 },
 {
 "id": "08414de5",
@@ -8475,7 +8802,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-companies-raised-578m-in-january-2024/",
 "note": "Thorvald agri robots; The Robot Report Jan-2024 tally",
-"reported": false
+"reported": false,
+"website": "https://www.sagarobotics.com/"
 },
 {
 "id": "e1c6a7b6",
@@ -8502,7 +8830,8 @@
 ],
 "source": "https://www.therobotreport.com/robotics-companies-raised-578m-in-january-2024/",
 "note": "Teleoperated dual-arm service robots; The Robot Report Jan-2024 tally",
-"reported": false
+"reported": false,
+"website": "https://ugo.plus/"
 },
 {
 "id": "e17e64a9",
@@ -8525,7 +8854,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-companies-raised-578m-in-january-2024/",
 "note": "Logistics / inspection AMRs; The Robot Report Jan-2024 tally",
-"reported": false
+"reported": false,
+"website": "https://www.gzrobot.com/"
 },
 {
 "id": "33715460",
@@ -8572,7 +8902,8 @@
 ],
 "source": "https://www.scmp.com/business/article/3246584/ubtech-maker-stormtrooper-robots-gains-hong-kong-trading-debut-after-pricing-final-ipo-2023-lower",
 "note": "Priced HK$90; ~HK$38B market cap at debut",
-"reported": false
+"reported": false,
+"website": "https://www.ubtrobot.com/"
 },
 {
 "id": "0b248443",
@@ -8595,7 +8926,8 @@
 "hw_names": [],
 "source": "https://www.robotics247.com/article/greyorange_closes_on_135m_growth_financing",
 "note": "Warehouse robots + fulfillment orchestration software",
-"reported": false
+"reported": false,
+"website": "https://www.greyorange.com/"
 },
 {
 "id": "9c359171",
@@ -8658,7 +8990,8 @@
 ],
 "source": "https://technode.com/2023/12/15/chinese-robot-startup-agibot-completes-85-million-financing-round-report/",
 "note": "Pre-money >CNY 3.5B",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "0d1eeaec",
@@ -8687,7 +9020,8 @@
 ],
 "source": "https://mujinspire.mujin.co.jp/?p=7990",
 "note": "Series C total JPY 15B",
-"reported": false
+"reported": false,
+"website": "https://mujin-corp.com/"
 },
 {
 "id": "18895d45",
@@ -8710,7 +9044,8 @@
 "hw_names": [],
 "source": "https://siliconrepublic.com/?p=1054770",
 "note": "Autonomous home vacuum/mop robot; $29.6M total disclosed incl. the $24M Series A",
-"reported": false
+"reported": false,
+"website": "https://maticrobots.com/"
 },
 {
 "id": "da9d84ed",
@@ -8733,7 +9068,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-investments-reach-418m-in-november-2023/",
 "note": "AI motion-planning software for robot arms; The Robot Report Nov-2023 tally",
-"reported": false
+"reported": false,
+"website": "https://www.augmentus.tech/"
 },
 {
 "id": "70592517",
@@ -8756,7 +9092,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2023/10/11/formant-is-managing-data-so-robotics-companies-dont-have-to/",
 "note": "Robot fleet data / operations platform; follows $18M Series A",
-"reported": false
+"reported": false,
+"website": "https://www.formant.ai/"
 },
 {
 "id": "01d20c07",
@@ -8789,7 +9126,8 @@
 ],
 "source": "https://www.clearygottlieb.com/news-and-insights/news-listing/doosan-robotics-in-421-billion-ipo",
 "note": "Priced KRW 26,000; shares +127% on debut; Korea's largest IPO of 2023",
-"reported": false
+"reported": false,
+"website": "https://www.doosanrobotics.com/"
 },
 {
 "id": "1faa5ffe",
@@ -8812,7 +9150,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/machina-labs-brings-in-32m-for-robotic-sheet-metal-forming/",
 "note": "Robotic sheet-metal forming",
-"reported": false
+"reported": false,
+"website": "https://machinalabs.ai/"
 },
 {
 "id": "4bb14b0a",
@@ -8835,7 +9174,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/vayu-robotics-emerges-from-stealth-with-12-7m/",
 "note": "Vayu Drive mobility foundation model + delivery robot",
-"reported": false
+"reported": false,
+"website": "https://www.vayurobotics.com/"
 },
 {
 "id": "bc49818d",
@@ -8870,7 +9210,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/1747498447155591",
 "note": "Tactile sensors; 36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.paxini.com/"
 },
 {
 "id": "a0bf02d3",
@@ -8905,7 +9246,8 @@
 ],
 "source": "https://m.thepaper.cn/newsDetail_forward_30320504",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.limxdynamics.com/"
 },
 {
 "id": "a810d942",
@@ -8928,7 +9270,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-investment-for-october-2023-totals-980-million/",
 "note": "Robotic kitchen assistants; The Robot Report Oct-2023 tally",
-"reported": false
+"reported": false,
+"website": "https://www.goodbytz.com/"
 },
 {
 "id": "92ca1916",
@@ -8951,7 +9294,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/robotics-investment-for-october-2023-totals-980-million/",
 "note": "Force/torque sensors and grippers; The Robot Report Oct-2023 tally",
-"reported": false
+"reported": false,
+"website": "https://botasys.com/"
 },
 {
 "id": "5f624d32",
@@ -8974,7 +9318,8 @@
 "hw_names": [],
 "source": "https://www.businesswire.com/news/home/20230918812917/en/Boxbot-Raises-%2412M-Series-A-Led-by-Playground-Global-to-Help-Last-Mile-Carriers-Increase-Productivity-at-Significantly-Lower-Cost",
 "note": "Automated package sorting for last-mile carriers",
-"reported": false
+"reported": false,
+"website": "https://www.boxbot.io/"
 },
 {
 "id": "96f0157e",
@@ -9003,7 +9348,8 @@
 ],
 "source": "https://www.businesswire.com/news/home/20230905922006/en",
 "note": "Robot controller / MujinOS",
-"reported": false
+"reported": false,
+"website": "https://mujin-corp.com/"
 },
 {
 "id": "bb4c57d6",
@@ -9026,7 +9372,8 @@
 "hw_names": [],
 "source": "https://www.iotworldtoday.com/robotics/diligent-robotics-raises-25m-for-hospital-robot-expansion",
 "note": "Moxi hospital robot",
-"reported": false
+"reported": false,
+"website": "https://www.diligentrobots.com/"
 },
 {
 "id": "095ccc25",
@@ -9089,7 +9436,8 @@
 ],
 "source": "https://news.pedaily.cn/202308/520491.shtml",
 "note": "BYD's first humanoid investment",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "1008ed03",
@@ -9112,7 +9460,8 @@
 "hw_names": [],
 "source": "https://retailtechinnovationhub.com/home/2023/8/9/robotics-firm-sereact-raises-5-million-to-overcome-labour-shortages-fix-supply-chains-and-boost-productivity",
 "note": "PickGPT picking software; some trackers list EUR 4.6M",
-"reported": false
+"reported": false,
+"website": "https://sereact.ai/"
 },
 {
 "id": "00a25e60",
@@ -9139,7 +9488,8 @@
 ],
 "source": "https://pitchhub.36kr.com/project/2353549897566085",
 "note": "36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://ai2robotics.com/"
 },
 {
 "id": "6175ad97",
@@ -9162,7 +9512,8 @@
 "hw_names": [],
 "source": "https://pitchhub.36kr.com/project/1713094090156551",
 "note": "3D vision + robot software; 36Kr project record",
-"reported": false
+"reported": false,
+"website": "https://www.mech-mind.com/"
 },
 {
 "id": "707860cc",
@@ -9185,7 +9536,8 @@
 "hw_names": [],
 "source": "https://siliconangle.com/2023/07/26/sequoia-leads-30m-round-robot-developer-collaborative-robotics/",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.co.bot/"
 },
 {
 "id": "ec09920f",
@@ -9220,7 +9572,8 @@
 ],
 "source": "https://siliconangle.com/2023/07/19/neura-robotics-raises-55m-round-build-ai-powered-robots",
 "note": "Often listed as Series A",
-"reported": false
+"reported": false,
+"website": "https://neura-robotics.com/"
 },
 {
 "id": "1dd8c0ae",
@@ -9243,7 +9596,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2023/07/13/simbes-inventory-robots-score-28-million-in-funding/amp/",
 "note": "Tally shelf-scanning robot",
-"reported": false
+"reported": false,
+"website": "https://www.simberobotics.com/"
 },
 {
 "id": "f231bcdc",
@@ -9270,7 +9624,8 @@
 ],
 "source": "https://siliconangle.com/2023/07/06/retail-robotics-startup-telexistence-raises-170m/",
 "note": "Shelf-restocking robots (FamilyMart); some sources give ~$160M",
-"reported": false
+"reported": false,
+"website": "https://tx-inc.com/"
 },
 {
 "id": "1b8ae649",
@@ -9293,7 +9648,8 @@
 "hw_names": [],
 "source": "https://www.therobotreport.com/july-robotics-investments-approach-2-billion-mark/",
 "note": "Vision AMRs / forklift AGVs; The Robot Report Jul-2023 tally",
-"reported": false
+"reported": false,
+"website": "https://www.forwardx.com/"
 },
 {
 "id": "78833835",
@@ -9316,7 +9672,8 @@
 "hw_names": [],
 "source": "https://techcrunch.com/2023/06/27/dexory-nabs-19m-to-bring-visibility-to-warehouses-through-analytics-and-autonomous-robots",
 "note": "Autonomous warehouse-scanning robots; some trackers list ~EUR 17.35M",
-"reported": false
+"reported": false,
+"website": "https://www.dexory.com/"
 },
 {
 "id": "e93e4a4e",
@@ -9347,7 +9704,8 @@
 ],
 "source": "https://prnewswire.com/news-releases/figure-announces-70m-series-a-to-support-commercialization-of-figure-01-humanoid-robot-301832819.html",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.figure.ai/"
 },
 {
 "id": "0647b3f6",
@@ -9370,7 +9728,8 @@
 "hw_names": [],
 "source": "https://www.businesswire.com/news/home/20230516005081/en/ANYbotics-Secures-50M-Series-B-Funding-to-Revolutionize-Industrial-Inspection-with-its-Four-Legged-Robotic-Workforce",
 "note": "Legged inspection robot ANYmal",
-"reported": false
+"reported": false,
+"website": "https://www.anybotics.com/"
 },
 {
 "id": "85969a0b",
@@ -9433,7 +9792,8 @@
 ],
 "source": "https://hao.cnyes.com/post/94478",
 "note": "Late April 2023",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "22d1d4a4",
@@ -9456,7 +9816,8 @@
 "hw_names": [],
 "source": "https://www.businesswire.com/news/home/20230411005018/en/Carbon-Robotics-Raises-30-Million-in-Funding-to-Scale-AI-Powered-LaserWeeder-Platform",
 "note": "LaserWeeder",
-"reported": false
+"reported": false,
+"website": "https://carbonrobotics.com/"
 },
 {
 "id": "c50ee3cc",
@@ -9483,7 +9844,8 @@
 ],
 "source": "https://www.indexventures.com/perspectives/congratulations-to-covariant-on-their-75m-series-c/",
 "note": "Valuation ~$625M per secondary data",
-"reported": false
+"reported": false,
+"website": "https://covariant.ai/"
 },
 {
 "id": "06b04a34",
@@ -9546,7 +9908,8 @@
 ],
 "source": "https://hao.cnyes.com/post/94478",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "86777ead",
@@ -9577,7 +9940,8 @@
 ],
 "source": "https://tech.eu/2023/03/27/norways-1x-raises-235-million-in-openai-led-round",
 "note": "Formerly Halodi Robotics",
-"reported": false
+"reported": false,
+"website": "https://www.1x.tech/"
 },
 {
 "id": "58004b27",
@@ -9640,7 +10004,8 @@
 ],
 "source": "https://hao.cnyes.com/post/94478",
 "note": "",
-"reported": false
+"reported": false,
+"website": "https://www.agibot.com/"
 },
 {
 "id": "104cb7ba",
@@ -9669,7 +10034,8 @@
 ],
 "source": "https://www.therobotreport.com/plus-one-robotics-raises-50-m-series-c-funding-round/",
 "note": "AI vision parcel picking",
-"reported": false
+"reported": false,
+"website": "https://www.plusonerobotics.com/"
 },
 {
 "id": "9276ec1a",
@@ -9692,7 +10058,8 @@
 "hw_names": [],
 "source": "https://multiples.vc/private-comps/nimble-robotics",
 "note": "Per Multiples.vc funding history",
-"reported": false
+"reported": false,
+"website": "https://nimble.ai/"
 },
 {
 "id": "023ecaa8",
@@ -9719,6 +10086,7 @@
 ],
 "source": "https://www.koreajoongangdaily.com/business/samsung-pours-additional-181m-into-rainbow-robotics-with-eye-on-future/11942670",
 "note": "First Samsung stake (~14.7%)",
-"reported": false
+"reported": false,
+"website": "https://rainbow-robotics.com/"
 }
 ]
