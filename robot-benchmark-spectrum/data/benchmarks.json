@@ -1914,6 +1914,43 @@
   "note_zh": "分布式真机评测：多个实验室的评估者做双盲两两对比。"
  },
  {
+  "c": "OT",
+  "code": "",
+  "cty": "未公开",
+  "date": "2026-12",
+  "gpu": "",
+  "hw": [
+   "115e3e0388",
+   "85516d60fd",
+   "3cd018874d"
+  ],
+  "hw_names": [
+   "G1+",
+   "YAM",
+   "HAND 2"
+  ],
+  "id": "currentdojo",
+  "kind": "bench",
+  "latest": "",
+  "license": "—",
+  "metric": "Full success + milestone progress; latency and cost per trial",
+  "name": "CurrentDojo",
+  "note_en": "Real-robot benchmark of frontier LLMs used directly as robot policies on a Unitree G1 humanoid, Wuji dexterous hands, a mobile bimanual and a fixed bimanual YAM setup; gaps between models that look small on tabletop tasks widen on dexterous and humanoid tasks. Trial videos on Hugging Face.",
+  "note_zh": "用前沿大模型直接当机器人策略的真机评测，覆盖 Unitree G1 人形、Wuji 灵巧手、移动双臂和固定双臂 YAM；桌面任务上模型差距不大，到灵巧操作和人形任务时差距明显拉开。试验视频公开在 Hugging Face。",
+  "org": "Current Robotics",
+  "paper": "",
+  "robots": "Unitree G1; Tianji M6S + Wuji hand; HexFellow Trigger-A3 + YAM (mobile); YAM bimanual (fixed)",
+  "site": "https://current-robotics.com/blog/currentdojo",
+  "stars": "",
+  "stars_date": "",
+  "status": "active",
+  "tasks": "18 real-robot tasks on 4 robots (30 atomic skills)",
+  "type": "real",
+  "type_en": "Real-world eval / leaderboard",
+  "type_zh": "真机评测 / 排行榜",
+  "zh": ""
+ },
+ {
   "id": "maniparena",
   "name": "ManipArena",
   "kind": "bench",

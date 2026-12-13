@@ -202,6 +202,14 @@ table{min-width:1180px}
     <p class="anote" id="aNote"></p>
   </section>
 
+  <section class="arena dojo" id="cdojo" aria-labelledby="cTitle">
+    <div class="ahd"><h2 id="cTitle">CurrentDojo 真机排行榜</h2>
+      <div class="ctl"><div class="seg" id="cPlat" role="group"><button type="button" data-v="all" aria-pressed="true"></button><button type="button" data-v="fixed" aria-pressed="false"></button><button type="button" data-v="mobile" aria-pressed="false"></button><button type="button" data-v="humanoid" aria-pressed="false"></button><button type="button" data-v="dexterous" aria-pressed="false"></button></div></div></div>
+    <p class="asub" id="cSub"></p>
+    <div class="scroll"><table class="dt" id="cTable"></table></div>
+    <p class="anote" id="cNote"></p>
+  </section>
+
   <section class="arena dojo" id="dojo" aria-labelledby="dTitle">
     <div class="ahd"><h2 id="dTitle">RoboDojo 仿真排行榜</h2>
       <div class="ctl"><div class="seg" id="dTrack" role="group"><button type="button" data-v="std" aria-pressed="true"></button><button type="button" data-v="all" aria-pressed="false"></button></div>
@@ -270,7 +278,7 @@ const FOOT={zh:`<h2>说明</h2><ul>
 <li>“状态”：活跃 = 近期仍在发布新版本或任务；维护 = 仍可用但更新很少或已被同系列新版本取代；已弃用 = 官方声明停止维护或被替代。</li>
 <li>GitHub 星标为 2026 年 11 月 8 日抓取的数值；多个条目共用同一仓库时只在第一个条目上显示，避免重复计数。</li>
 <li>“硬件”标签链接到硬件图谱中对应型号。仿真中常用的 Franka Panda 链接到其后继型号 Franka Research 3，Unitree G1 链接到 G1+，WidowX 250 链接到 WidowX 250 S，UR5 链接到 UR7e（原 UR5e）。</li>
-<li>2026 年的新条目（Isaac Lab 3.0、Genie 4、Cosmos 3、RoboDojo、RoboLab、SIMPLE、ManipArena、vla-eval 等）来自论文与官方公告，部分数字（如 Genie Sim 的任务数）为公司口径。任务数、许可等未知时留空。</li></ul>
+<li>2026 年的新条目（Isaac Lab 3.0、Genie 4、Cosmos 3、RoboDojo、RoboLab、CurrentDojo、SIMPLE、ManipArena、vla-eval 等）来自论文与官方公告，部分数字（如 Genie Sim 的任务数）为公司口径。任务数、许可等未知时留空。</li></ul>
 <h2>数据来源</h2><ul>
 <li>各项目的论文（arXiv）、GitHub 仓库与官网，每行至少附一个链接</li>
 <li><a href="https://huggingface.co/blog/nvidia/state-of-simulation-for-physical-ai">The State of Simulation for Physical AI</a>（NVIDIA，Hugging Face 博客，2026 年 7 月）</li>
@@ -284,7 +292,7 @@ en:`<h2>Notes</h2><ul>
 <li>Status: Active = still shipping releases or tasks; Maintained = usable but rarely updated, or superseded by a newer version in the same line; Deprecated = officially retired or replaced.</li>
 <li>GitHub stars were fetched on 8 Nov 2026. When several entries share one repository, stars are shown only on the first, to avoid double counting.</li>
 <li>Hardware tags link to the matching model in the Hardware Spectrum. Franka Panda, common in sims, links to its successor Franka Research 3; Unitree G1 to G1+; WidowX 250 to WidowX 250 S; UR5 to UR7e (formerly UR5e).</li>
-<li>New 2026 entries (Isaac Lab 3.0, Genie 4, Cosmos 3, RoboDojo, RoboLab, SIMPLE, ManipArena, vla-eval, …) come from papers and official announcements; some figures (e.g. Genie Sim task counts) are company claims. Unknown task counts or licences are left blank.</li></ul>
+<li>New 2026 entries (Isaac Lab 3.0, Genie 4, Cosmos 3, RoboDojo, RoboLab, CurrentDojo, SIMPLE, ManipArena, vla-eval, …) come from papers and official announcements; some figures (e.g. Genie Sim task counts) are company claims. Unknown task counts or licences are left blank.</li></ul>
 <h2>Sources</h2><ul>
 <li>Each project's paper (arXiv), GitHub repository and website; every row links at least one</li>
 <li><a href="https://huggingface.co/blog/nvidia/state-of-simulation-for-physical-ai">The State of Simulation for Physical AI</a> (NVIDIA on the Hugging Face blog, Jul 2026)</li>
@@ -294,7 +302,7 @@ en:`<h2>Notes</h2><ul>
 <p>Download: <a href="data/benchmarks.json">benchmarks.json</a> · <a href="data/benchmarks.csv">benchmarks.csv</a> · Source: <a href="https://github.com/quantumiracle/physical-instinct">github.com/quantumiracle/physical-instinct</a></p>`};
 const TYPES={sim:["physics","framework","world","asset"],bench:["manip","mobile","humanoid","dex","reason","wmeval","real","harness"]};
 const TYPE_L={};
-const CTY_EN={"英国":"UK","瑞士":"Switzerland","德国":"Germany","法国":"France","韩国":"South Korea","新加坡":"Singapore","澳大利亚":"Australia","中国香港":"Hong Kong","日本":"Japan","加拿大":"Canada"};
+const CTY_EN={"未公开":"HQ undisclosed","英国":"UK","瑞士":"Switzerland","德国":"Germany","法国":"France","韩国":"South Korea","新加坡":"Singapore","澳大利亚":"Australia","中国香港":"Hong Kong","日本":"Japan","加拿大":"Canada"};
 let LANG="zh",D=[];
 
 /* RoboDojo-Sim leaderboard snapshot (data/robodojo_sim.json) */
@@ -331,6 +339,45 @@ ${["gen","prec","long","mem","open"].map(k=>`<td class="hm" ${hm(r[k][0])} title
 document.getElementById("dTrack").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;DJ_TRACK=b.dataset.v;dojo();});
 document.getElementById("dView").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;DJ_VIEW=b.dataset.v;dojo();});
 fetch("data/robodojo_sim.json").then(r=>r.json()).then(j=>{DJ=j;dojo();}).catch(()=>{document.getElementById("dojo").hidden=true;});
+/* CurrentDojo real-robot leaderboard snapshot (data/currentdojo.json); tasks weigh equally, as on the official board */
+const CD_T={
+ zh:{title:"CurrentDojo 真机排行榜",all:"全部平台",fixed:"固定双臂",mobile:"移动双臂",humanoid:"G1 人形",dexterous:"灵巧手",
+  sub:"Current Robotics（2026 年 12 月）让前沿大模型直接当机器人策略：每一步看相机画面、输出下一个动作，不做任何机器人专用微调。4 台真机共 18 个任务：Unitree G1 人形（行走、下蹲、跨障碍）、天机 M6S 加 Wuji 灵巧手（每只手 20 个手指关节）、HexFellow 底盘加 YAM 的移动双臂、YAM 固定双臂。按任务达到的最高里程碑记进度分（满分 100），“完全成功”只算全部完成。他们的结论是：桌面任务上模型差距不大，到灵巧手和人形任务时差距明显拉开。",
+  h:["#","模型","完全成功","进度","延迟 s/次","成本 $/次","试验"],
+  note:(u,f)=>`数据：CurrentDojo 官方排行榜 results.js，发布于 ${u}，${f} 抓取。各任务等权平均；移动平台按目标计次。博客称共测了 9 个模型，公开数据只有这 4 个。`,more:"官方排行榜",blog:"博客",rec:"试验视频"},
+ en:{title:"CurrentDojo real-robot leaderboard",all:"All platforms",fixed:"Fixed bimanual",mobile:"Mobile bimanual",humanoid:"G1 humanoid",dexterous:"Dexterous hands",
+  sub:"Current Robotics (Dec 2026) runs frontier LLMs directly as robot policies: at each step the model sees the camera views and picks the next action, with no robot-specific fine-tuning. 18 tasks on 4 real robots: a Unitree G1 humanoid (walk, crouch, step over obstacles), a Tianji M6S with Wuji hands (20 finger joints each), a HexFellow base with YAM arms (mobile bimanual) and a fixed bimanual YAM. Progress scores the highest milestone reached (out of 100); full success counts completed tasks only. Their finding: gaps between models are small on tabletop tasks and widen on dexterous and humanoid tasks.",
+  h:["#","Model","Full success","Progress","Latency s/call","Cost $/trial","Trials"],
+  note:(u,f)=>`Data: official CurrentDojo leaderboard results.js, published ${u}; fetched ${f}. Tasks weigh equally; the mobile robot is scored per goal. The blog says 9 models were tested overall; the public data covers these 4.`,more:"Official leaderboard",blog:"Blog",rec:"Trial videos"}};
+let CD=null,CD_PLAT="all";
+function cdojo(){
+  const T=CD_T[LANG];
+  document.getElementById("cTitle").textContent=T.title;
+  document.getElementById("cSub").textContent=T.sub;
+  document.querySelectorAll("#cPlat button").forEach(b=>{const n=CD?CD.tasks.filter(t=>b.dataset.v==="all"||t.platform===b.dataset.v).length:0;
+    b.textContent=T[b.dataset.v]+(CD&&b.dataset.v!=="all"?` · ${n}`:"");b.setAttribute("aria-pressed",b.dataset.v===CD_PLAT?"true":"false")});
+  const tb=document.getElementById("cTable");
+  if(!CD){tb.innerHTML="";return}
+  const tasks=CD.tasks.filter(t=>CD_PLAT==="all"||t.platform===CD_PLAT),plats=["fixed","mobile","humanoid","dexterous"];
+  const mean=(L,f)=>{const v=L.map(f).filter(x=>x!=null&&Number.isFinite(x));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null};
+  const agg=(i,L)=>({full:mean(L,t=>100*t.res[i].full/t.res[i].n),prog:mean(L,t=>t.res[i].progress),lat:mean(L,t=>t.res[i].latency),cost:mean(L,t=>t.res[i].cost),n:L.reduce((a,t)=>a+t.res[i].n,0)});
+  const rows=CD.models.map((m,i)=>({m,i,...agg(i,tasks)})).sort((a,b)=>b.full-a.full);
+  rows.forEach((r,k)=>r.rank=k&&Math.abs(r.full-rows[k-1].full)<1e-9?rows[k-1].rank:k+1);
+  const mx=Math.max(...rows.map(r=>r.full),1);
+  const hm=v=>{const p=Math.max(0,Math.min(100,v));return `style="background:color-mix(in oklab,#2a78d6 ${p.toFixed(0)}%,var(--panel));color:${p>55?"#fff":"var(--ink)"}"`};
+  // heat columns: per-platform success in the overall view, per-task progress inside one platform
+  const cols=CD_PLAT==="all"?plats.map(p=>({h:T[p],v:r=>agg(r.i,CD.tasks.filter(t=>t.platform===p)).full,unit:"%"}))
+                            :tasks.map(t=>({h:t.name,v:r=>t.res[r.i].progress,unit:"",tip:t.goal}));
+  const f1=v=>v==null?"—":v.toFixed(1);
+  tb.innerHTML=`<thead><tr>${T.h.map((h,i)=>`<th${i===0||i>=3?' style="text-align:right"':""}>${esc(h)}</th>`).join("")}${cols.map(c=>`<th class="hmh" style="text-align:center"${c.tip?` title="${esc(c.tip)}"`:""}>${esc(c.h)}</th>`).join("")}</tr></thead><tbody>`+
+   rows.map(r=>`<tr><td class="rk">${r.rank}</td><td><span class="mn">${esc(r.m)}</span></td>
+<td class="avg"><div class="ab"><i style="width:${(r.full/mx*100).toFixed(1)}px;max-width:100px"></i><b>${r.full.toFixed(1)}%</b></div></td>
+<td class="sr">${f1(r.prog)}</td><td class="sr">${f1(r.lat)}</td><td class="sr">${r.cost==null?"—":"$"+r.cost.toFixed(2)}</td><td class="sr">${r.n}</td>
+${cols.map(c=>{const v=c.v(r);return `<td class="hm" ${hm(v)} title="${esc(r.m)} · ${esc(c.h)}: ${v.toFixed(1)}${c.unit}">${v.toFixed(0)}</td>`}).join("")}</tr>`).join("")+"</tbody>";
+  document.getElementById("cNote").innerHTML=`${esc(T.note(CD.updated,CD.fetched))} <a href="${esc(CD.source)}" target="_blank" rel="noopener">${T.more} ↗</a> · <a href="${esc(CD.blog)}" target="_blank" rel="noopener">${T.blog} ↗</a> · <a href="${esc(CD.recordings)}" target="_blank" rel="noopener">${T.rec} ↗</a> · <a href="data/currentdojo.json">currentdojo.json</a>`;
+}
+document.getElementById("cPlat").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;CD_PLAT=b.dataset.v;cdojo();});
+fetch("data/currentdojo.json").then(r=>r.json()).then(j=>{CD=j;cdojo();}).catch(()=>{document.getElementById("cdojo").hidden=true;});
 /* RoboLab-120 leaderboard snapshot (data/robolab.json) */
 const RL_T={
  zh:{title:"RoboLab 仿真排行榜",rfm:"机器人基础模型",all:"含 Agentic LM",vague:"模糊指令",default:"默认指令",specific:"具体指令",top:"前 15",full:"全部",
@@ -512,7 +559,7 @@ function setLang(l){
   document.querySelector(".bar").setAttribute("aria-label",LANG==="en"?"Filters":"筛选");
   document.getElementById("q").placeholder=tx("q");
   press("fLang",LANG);
-  typeSeg();kpis();render();arena();dojo();robolab();
+  typeSeg();kpis();render();arena();cdojo();dojo();robolab();
 }
 document.getElementById("fLang").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;try{localStorage.setItem("robot-atlas-lang",b.dataset.v)}catch(x){}
   try{const u=new URL(location.href);u.searchParams.set("lang",b.dataset.v);history.replaceState(null,"",u);}catch(x){}setLang(b.dataset.v);});
