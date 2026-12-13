@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Cerebellum: Whole-Body Control</title>
-<meta name="description" content="The humanoid's fast control loop: how whole-body control turns intent into balanced motion, the four method families, key work since DeepMimic, and the models, data and simulators behind it.">
+<meta name="description" content="The humanoid's fast control loop: how whole-body control turns intent into balanced motion, a map of the learned methods, key work since DeepMimic, and the models, data and simulators behind it.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
@@ -44,6 +44,27 @@
 .dcard li .o{color:var(--muted);font-size:12px;text-align:right}
 .dcard li a{text-decoration:none}
 .dcard .bar{height:6px;border-radius:3px;background:var(--rc);opacity:.8;align-self:center}
+.fam.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
+.fcard .n .zh,.fcard .n .en{letter-spacing:.06em}
+.grid3{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:8px}
+.gh{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 4px 2px;align-self:end}
+.rh{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 4px}
+.rh b{font:700 14px var(--display)}
+.rh small{font-size:11px;color:var(--muted);line-height:1.35}
+.cell{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--rc);border-radius:0 8px 8px 0;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
+.cell b{font:700 14px/1.3 var(--display)}
+.cell p{margin:0;font-size:12.5px;line-height:1.5}
+.cell .w{margin-top:auto;padding-top:4px;font:500 11px/1.45 var(--mono);color:var(--muted)}
+.cell .meter i{width:12px;height:5px}
+.cell.empty{border-left:1px dashed var(--line);border-style:dashed;background:transparent;border-radius:8px;justify-content:center}
+.cell.empty p{color:var(--muted)}
+@media (max-width:760px){
+  .grid3{grid-template-columns:1fr}
+  .grid3 .gh{display:none}
+  .rh{flex-direction:row;justify-content:flex-start;align-items:baseline;gap:8px;margin-top:10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+  .cell::before{content:attr(data-c);font:500 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  html[lang^="zh"] .cell::before{content:attr(data-cz)}
+}
 .status{color:var(--muted);font:500 12px var(--mono)}
 .tl .t a{text-decoration:none}
 </style>
@@ -113,67 +134,72 @@
     <figcaption><span class="en">The cerebellum sits between a slow planner and fast motor loops. What crosses the left arrow (velocity, keypoints, a reference motion, a latent) is the main design choice, see below.</span><span class="zh">小脑夹在慢速规划和快速电机回路之间。左边那根箭头上传什么（速度、关键点、参考动作还是隐变量），是最关键的设计选择，见下文。</span></figcaption>
   </figure>
 
-  <h2><span class="en">Four method families</span><span class="zh">四类方法</span></h2>
-  <p class="sub"><span class="en">Rated on the same maturity scale as the routes: 1 lab / sim only, 2 real-robot demos, 3 pilot deployments, 4 in production.</span><span class="zh">成熟度沿用技术路线的四级：1 实验室 / 仅仿真，2 真机演示，3 小规模试点，4 量产在用。</span></p>
-  <div class="fam">
+  <h2><span class="en">Two routes</span><span class="zh">两条路线</span></h2>
+  <p class="sub"><span class="en">Model-based control solves an optimization online; learned control trains a policy offline. Almost all recent work is on the learned side, which is mapped in the next section. Maturity: 1 lab / sim only, 2 real-robot demos, 3 pilot deployments, 4 in production.</span><span class="zh">基于模型的控制在线解优化，学习型控制离线训练策略。近年几乎所有新工作都在学习型这边，下一节专门展开。成熟度：1 实验室 / 仅仿真，2 真机演示，3 小规模试点，4 量产在用。</span></p>
+  <div class="fam two">
     <article class="fcard">
-      <div class="top"><span class="n">A</span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
-      <h3><span class="en">Model-based WBC &amp; MPC</span><span class="zh">基于模型的 WBC 与 MPC</span></h3>
+      <div class="top"><span class="n"><span class="en">MODEL-BASED</span><span class="zh">基于模型</span></span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">WBC &amp; MPC</span><span class="zh">WBC 与 MPC</span></h3>
       <p><span class="en">Write down the robot's dynamics, then solve an optimization every few milliseconds: MPC plans contact forces over a short horizon on a simplified (centroidal) model, a QP-based whole-body controller maps them to joint torques.</span><span class="zh">写出机器人动力学，每隔几毫秒解一次优化：MPC 在简化的质心模型上规划短时域的接触力，基于 QP 的全身控制器再把它映射成关节力矩。</span></p>
-      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">Accurate model, contact schedule, state estimation</span><span class="zh">精确模型、接触时序、状态估计</span></dd>
-          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Predictable, constraint-aware, no training</span><span class="zh">可预测、能处理约束、无需训练</span></dd>
+      <dl><dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Predictable, constraint-aware, no training</span><span class="zh">可预测、能处理约束、无需训练</span></dd>
           <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Unmodeled contact, rough terrain, tuning effort</span><span class="zh">未建模接触、复杂地形、调参工作量大</span></dd></dl>
       <div class="eg"><span class="en">e.g. Spot, hydraulic Atlas, MIT Cheetah</span><span class="zh">例：Spot、液压版 Atlas、MIT Cheetah</span></div>
     </article>
     <article class="fcard">
-      <div class="top"><span class="n">B</span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
-      <h3><span class="en">RL locomotion via sim2real</span><span class="zh">强化学习运动控制（sim2real）</span></h3>
-      <p><span class="en">Train a policy with RL across thousands of randomized simulated robots, often as a privileged teacher distilled into a student that sees only onboard sensors, then deploy zero-shot.</span><span class="zh">在数千个随机化的仿真机器人上用强化学习训练策略，常见做法是先训练能看到特权信息的教师，再蒸馏给只用机载传感器的学生，然后零样本部署。</span></p>
-      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">GPU simulator, reward design, domain randomization</span><span class="zh">GPU 仿真器、奖励设计、域随机化</span></dd>
-          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Robust gaits, push recovery, terrain</span><span class="zh">稳健步态、抗推恢复、复杂地形</span></dd>
-          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">One reward per skill; little upper-body use</span><span class="zh">一种技能一套奖励，上半身用得少</span></dd></dl>
-      <div class="eg"><span class="en">e.g. ANYmal, Unitree Go2 / G1 walking</span><span class="zh">例：ANYmal、宇树 Go2 / G1 行走</span></div>
-    </article>
-    <article class="fcard">
-      <div class="top"><span class="n">C</span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
-      <h3><span class="en">Whole-body motion tracking</span><span class="zh">全身动作跟踪</span></h3>
-      <p><span class="en">Retarget human motion capture to the robot and train one RL policy to follow any reference motion. The reward is just "match the reference", so a single recipe yields dancing, kicks and getting up.</span><span class="zh">把人体动捕数据重定向到机器人上，训练一个强化学习策略去跟随任意参考动作。奖励就是“贴合参考”，所以一套方法能做出跳舞、踢腿和起身。</span></p>
-      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">Mocap data (AMASS, LAFAN1), retargeting</span><span class="zh">动捕数据（AMASS、LAFAN1）、重定向</span></dd>
-          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Expressive, human-like, one policy for many motions</span><span class="zh">表现力强、像人，一个策略覆盖很多动作</span></dd>
-          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Ignores objects and task goals; needs a reference</span><span class="zh">不考虑物体和任务目标，必须有参考动作</span></dd></dl>
-      <div class="eg">OmniH2O, ExBody2, GMT, BeyondMimic</div>
-    </article>
-    <article class="fcard">
-      <div class="top"><span class="n">D</span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
-      <h3><span class="en">Behavior foundation models</span><span class="zh">行为基础模型</span></h3>
-      <p><span class="en">Scale tracking into one general controller that can be prompted many ways (joint targets, keypoints, text-generated motion, goals) and reused across tasks, the cerebellum as a pretrained model rather than a per-task policy.</span><span class="zh">把动作跟踪扩展成一个通用控制器，可以用多种方式提示（关节目标、关键点、文本生成的动作、目标），在不同任务间复用。小脑成为预训练模型，而不是每个任务一个策略。</span></p>
-      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">Large motion corpora, big simulation budgets</span><span class="zh">大规模动作数据、大量仿真算力</span></dd>
-          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">One controller, many command interfaces</span><span class="zh">一个控制器、多种指令接口</span></dd>
-          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Contact with objects still thin; few real evals</span><span class="zh">与物体的接触仍弱，真机评测少</span></dd></dl>
-      <div class="eg">HOVER, Meta Motivo, SONIC, BFM-Zero</div>
+      <div class="top"><span class="n"><span class="en">LEARNED</span><span class="zh">学习型</span></span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">Sim2real RL: one shared engine</span><span class="zh">Sim2real 强化学习：同一台引擎</span></h3>
+      <p><span class="en">Every learned controller on this page is trained the same way: PPO across thousands of GPU-simulated robots, domain randomization, actuator modeling, a privileged teacher or critic, then zero-shot deployment with joint targets at ~50 Hz. What changes is the objective, not the engine.</span><span class="zh">本页所有学习型控制器的训练方式都一样：在几千个 GPU 仿真机器人上跑 PPO，加域随机化、执行器建模、特权教师或特权 critic，然后零样本部署，约 50 Hz 输出关节目标。变的是训练目标，不是引擎。</span></p>
+      <dl><dt><span class="en">Same as</span><span class="zh">同源</span></dt><dd><span class="en">The <a href="../sim2real/">Sim2Real route</a>, applied to the whole body</span><span class="zh"><a href="../sim2real/">Sim2Real 路线</a>，用在全身上</span></dd>
+          <dt><span class="en">Why it transfers</span><span class="zh">为何好迁移</span></dt><dd><span class="en">These policies are blind (proprioception only), so the sim–real gap is dynamics, not vision; assembly's RGB-student loss does not apply</span><span class="zh">这些策略不用视觉，只看本体感知，仿真与真机的差距只在动力学；装配路线里 RGB 学生蒸馏的损失在这里不存在</span></dd></dl>
+      <div class="eg"><span class="en">Isaac Lab, MuJoCo Playground, mjlab, Genesis</span><span class="zh">Isaac Lab、MuJoCo Playground、mjlab、Genesis</span></div>
     </article>
   </div>
 
+  <h2><span class="en">Map of the learned route</span><span class="zh">学习型路线的地图</span></h2>
+  <p class="sub"><span class="en">Learned controllers differ on two independent choices, so they sit on a grid rather than a ladder. <b>Down</b>: where the behavior comes from: an engineered task reward, human motion data, or both. <b>Right</b>: how much one policy covers: one skill, a library of motions, or a promptable general controller. Walking with task rewards (top left) is not replaced by tracking; it is still what ships.</span><span class="zh">学习型控制器在两个相互独立的选择上不同，所以是一张网格，不是一条阶梯。<b>纵向</b>：行为从哪来，是人工设计的任务奖励、人体动作数据，还是两者结合。<b>横向</b>：一个策略覆盖多少，是单一技能、一个动作库，还是可提示的通用控制器。左上角用任务奖励学走路并没有被动作跟踪取代，量产机器人用的仍是它。</span></p>
+  <div class="grid3">
+    <div class="gh"></div>
+    <div class="gh"><span class="en">One skill</span><span class="zh">单一技能</span></div>
+    <div class="gh"><span class="en">Motion library</span><span class="zh">动作库</span></div>
+    <div class="gh"><span class="en">General controller</span><span class="zh">通用控制器</span></div>
+
+    <div class="rh"><b><span class="en">Task reward</span><span class="zh">任务奖励</span></b><small><span class="en">hand-designed per skill</span><span class="zh">每种技能单独设计</span></small></div>
+    <div class="cell" data-c="One skill" data-cz="单一技能"><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span><b><span class="en">Locomotion RL</span><span class="zh">强化学习运动控制</span></b><p><span class="en">Velocity tracking + regularizers. Walking, stairs, push recovery.</span><span class="zh">速度跟踪加正则项：行走、上楼梯、抗推。</span></p><span class="w">ANYmal · RMA · <span class="en">Unitree walking</span><span class="zh">宇树行走</span></span></div>
+    <div class="cell empty" data-c="Motion library" data-cz="动作库"><p><span class="en">Rare: every new skill needs its own reward, which is exactly what stops this row from scaling.</span><span class="zh">很少：每个新技能都要单独设计奖励，这正是这一行扩展不动的原因。</span></p></div>
+    <div class="cell empty" data-c="General controller" data-cz="通用控制器"><p><span class="en">Open: a general controller from rewards alone has not been shown.</span><span class="zh">空白：仅靠任务奖励得到通用控制器，还没有人做到。</span></p></div>
+
+    <div class="rh"><b><span class="en">Motion data</span><span class="zh">动作数据</span></b><small><span class="en">reward = match a reference</span><span class="zh">奖励 = 贴合参考动作</span></small></div>
+    <div class="cell" data-c="One skill" data-cz="单一技能"><span class="meter" data-s="1"><i></i><i></i><i></i><i></i></span><b><span class="en">Per-clip imitation</span><span class="zh">逐片段模仿</span></b><p><span class="en">One policy per mocap clip, in simulation.</span><span class="zh">每段动捕一个策略，在仿真中。</span></p><span class="w">DeepMimic</span></div>
+    <div class="cell" data-c="Motion library" data-cz="动作库"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Whole-body tracking</span><span class="zh">全身动作跟踪</span></b><p><span class="en">One policy follows any retargeted human motion; needs a reference at run time.</span><span class="zh">一个策略跟随任意重定向后的人体动作；运行时必须给参考。</span></p><span class="w">OmniH2O · ExBody2 · ASAP · GMT · BeyondMimic</span></div>
+    <div class="cell" data-c="General controller" data-cz="通用控制器"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Scaled tracking controllers</span><span class="zh">扩展后的跟踪控制器</span></b><p><span class="en">Tracking pretrained at scale, then commanded through several interfaces.</span><span class="zh">大规模预训练跟踪，再通过多种接口下指令。</span></p><span class="w">HOVER · SONIC</span></div>
+
+    <div class="rh"><b><span class="en">Both</span><span class="zh">两者结合</span></b><small><span class="en">task goals shaped by human motion</span><span class="zh">任务目标 + 人体动作先验</span></small></div>
+    <div class="cell" data-c="One skill" data-cz="单一技能"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Motion priors</span><span class="zh">动作先验</span></b><p><span class="en">Task reward plus a style term learned from mocap (AMP-style), giving natural gaits without reward tuning.</span><span class="zh">任务奖励加从动捕学到的风格项（AMP 类），不用调奖励就能得到自然步态。</span></p><span class="w">AMP</span></div>
+    <div class="cell" data-c="Motion library" data-cz="动作库"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Guided tracking</span><span class="zh">带引导的跟踪</span></b><p><span class="en">A tracking policy steered toward task goals at test time.</span><span class="zh">在测试时把跟踪策略引导向任务目标。</span></p><span class="w"><span class="en">BeyondMimic (diffusion guidance)</span><span class="zh">BeyondMimic（扩散引导）</span></span></div>
+    <div class="cell" data-c="General controller" data-cz="通用控制器"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Behavior foundation models</span><span class="zh">行为基础模型</span></b><p><span class="en">Unsupervised RL regularized by mocap; prompt with a reward, a goal pose or a motion.</span><span class="zh">用动捕约束的无监督强化学习；可以用奖励、目标姿态或一段动作来提示。</span></p><span class="w">Meta Motivo · BFM-Zero</span></div>
+  </div>
+  <p class="sub" style="margin-top:10px;color:var(--muted);font-size:13px;max-width:86ch"><span class="en">Real systems often mix cells: a task-reward policy for the legs with tracking for the upper body, or a general controller distilled from a tracking teacher (HOVER). The bottom-right corner is where a "cerebellum foundation model" would sit.</span><span class="zh">实际系统常常跨格组合：腿用任务奖励策略、上半身用跟踪；或者从跟踪教师蒸馏出通用控制器（HOVER）。右下角就是“小脑基础模型”的位置。</span></p>
+
   <h2><span class="en">Key work</span><span class="zh">关键工作</span></h2>
-  <p class="sub"><span class="en">A short lineage, not a survey. Work since 2024 links to its entry in the Models spectrum.</span><span class="zh">一条简短的脉络，不是综述。2024 年以后的工作链接到模型图谱中的条目。</span></p>
+  <p class="sub"><span class="en">A short lineage, not a survey. Tags give the row of the map above.</span><span class="zh">一条简短的脉络，不是综述。标签对应上面地图的行。</span></p>
   <ol class="tl">
-    <li><span class="y">2018</span><div><div class="t"><b>DeepMimic</b><span class="k">C</span></div><p><span class="en">RL imitation of motion-capture clips in simulation; the template for tracking rewards used today.</span><span class="zh">在仿真中用强化学习模仿动捕片段，今天的跟踪奖励基本沿用这一模板。</span></p></div></li>
-    <li><span class="y">2019</span><div><div class="t"><b><span class="en">ANYmal, learned actuator model</span><span class="zh">ANYmal 与学习的执行器模型</span></b><span class="k">B</span></div><p><span class="en">Sim-trained policy transfers to a real quadruped, helped by a neural network that models the actuators.</span><span class="zh">仿真训练的策略迁移到真实四足，关键之一是用神经网络建模执行器。</span></p></div></li>
-    <li><span class="y">2020–21</span><div><div class="t"><b><span class="en">Teacher–student, RMA, minutes-to-walk</span><span class="zh">教师-学生、RMA、几分钟学会走</span></b><span class="k">B</span></div><p><span class="en">Privileged-teacher distillation for rough terrain, rapid motor adaptation, and GPU-parallel training (Isaac Gym) cut training from days to minutes.</span><span class="zh">特权教师蒸馏应对复杂地形，快速运动适应（RMA），以及 GPU 并行训练（Isaac Gym）把训练时间从几天缩短到几分钟。</span></p></div></li>
-    <li><span class="y">2023</span><div><div class="t"><b><span class="en">Real-world humanoid RL</span><span class="zh">真实人形强化学习</span></b><span class="k">B</span></div><p><span class="en">Transformer policies trained in sim walk full-size humanoids outdoors zero-shot; RL becomes the default for humanoid legs.</span><span class="zh">仿真训练的 Transformer 策略零样本让全尺寸人形在户外行走，强化学习成为人形腿部控制的默认方法。</span></p></div></li>
-    <li><span class="y">2024</span><div><div class="t"><b><a href="../../robot-model-spectrum/">OmniH2O</a> · <a href="../../robot-model-spectrum/">HumanPlus</a> · <a href="../../robot-model-spectrum/">ExBody2</a></b><span class="k">C</span></div><p><span class="en">Whole-body tracking and teleoperation on Unitree H1 / G1: a human drives the full body in real time, and the same data trains autonomous skills.</span><span class="zh">在宇树 H1 / G1 上做全身跟踪和遥操作：人实时驱动整个身体，同样的数据再用来训练自主技能。</span></p></div></li>
-    <li><span class="y">2024</span><div><div class="t"><b>HOVER · Meta Motivo</b><span class="k">D</span></div><p><span class="en">One policy, several command modes (HOVER), and a promptable behavior model from unsupervised RL (Meta Motivo, in simulation).</span><span class="zh">一个策略支持多种指令模式（HOVER），以及用无监督强化学习得到可提示的行为模型（Meta Motivo，仿真中）。</span></p></div></li>
-    <li><span class="y">2025</span><div><div class="t"><b>GMT · BeyondMimic</b><span class="k">C</span></div><p><span class="en">General tracking over large motion sets; BeyondMimic adds diffusion guidance so tracked motions can serve task goals.</span><span class="zh">覆盖大规模动作集的通用跟踪；BeyondMimic 加入扩散引导，让跟踪动作可以服务于任务目标。</span></p></div></li>
-    <li><span class="y">2025</span><div><div class="t"><b>SONIC · BFM-Zero</b><span class="k">D</span></div><p><span class="en">Tracking scaled up as a general humanoid controller (SONIC) and a promptable behavior foundation model on a real G1 (BFM-Zero).</span><span class="zh">把跟踪扩展成通用人形控制器（SONIC），以及在真实 G1 上运行的可提示行为基础模型（BFM-Zero）。</span></p></div></li>
+    <li><span class="y">2018</span><div><div class="t"><b>DeepMimic</b><span class="k"><span class="en">Motion data</span><span class="zh">动作数据</span></span></div><p><span class="en">RL imitation of motion-capture clips in simulation; the template for tracking rewards used today.</span><span class="zh">在仿真中用强化学习模仿动捕片段，今天的跟踪奖励基本沿用这一模板。</span></p></div></li>
+    <li><span class="y">2019</span><div><div class="t"><b><span class="en">ANYmal, learned actuator model</span><span class="zh">ANYmal 与学习的执行器模型</span></b><span class="k"><span class="en">Task reward</span><span class="zh">任务奖励</span></span></div><p><span class="en">Sim-trained policy transfers to a real quadruped, helped by a neural network that models the actuators.</span><span class="zh">仿真训练的策略迁移到真实四足，关键之一是用神经网络建模执行器。</span></p></div></li>
+    <li><span class="y">2020–21</span><div><div class="t"><b><span class="en">Teacher–student, RMA, minutes-to-walk</span><span class="zh">教师-学生、RMA、几分钟学会走</span></b><span class="k"><span class="en">Task reward</span><span class="zh">任务奖励</span></span></div><p><span class="en">Privileged-teacher distillation for rough terrain, rapid motor adaptation, and GPU-parallel training (Isaac Gym) cut training from days to minutes.</span><span class="zh">特权教师蒸馏应对复杂地形，快速运动适应（RMA），以及 GPU 并行训练（Isaac Gym）把训练时间从几天缩短到几分钟。</span></p></div></li>
+    <li><span class="y">2023</span><div><div class="t"><b><span class="en">Real-world humanoid RL</span><span class="zh">真实人形强化学习</span></b><span class="k"><span class="en">Task reward</span><span class="zh">任务奖励</span></span></div><p><span class="en">Transformer policies trained in sim walk full-size humanoids outdoors zero-shot; RL becomes the default for humanoid legs.</span><span class="zh">仿真训练的 Transformer 策略零样本让全尺寸人形在户外行走，强化学习成为人形腿部控制的默认方法。</span></p></div></li>
+    <li><span class="y">2024</span><div><div class="t"><b><a href="../../robot-model-spectrum/">OmniH2O</a> · <a href="../../robot-model-spectrum/">HumanPlus</a> · <a href="../../robot-model-spectrum/">ExBody2</a></b><span class="k"><span class="en">Motion data</span><span class="zh">动作数据</span></span></div><p><span class="en">Whole-body tracking and teleoperation on Unitree H1 / G1: a human drives the full body in real time, and the same data trains autonomous skills.</span><span class="zh">在宇树 H1 / G1 上做全身跟踪和遥操作：人实时驱动整个身体，同样的数据再用来训练自主技能。</span></p></div></li>
+    <li><span class="y">2024</span><div><div class="t"><b>HOVER · Meta Motivo</b><span class="k"><span class="en">General</span><span class="zh">通用控制器</span></span></div><p><span class="en">One policy, several command modes (HOVER), and a promptable behavior model from unsupervised RL (Meta Motivo, in simulation).</span><span class="zh">一个策略支持多种指令模式（HOVER），以及用无监督强化学习得到可提示的行为模型（Meta Motivo，仿真中）。</span></p></div></li>
+    <li><span class="y">2025</span><div><div class="t"><b>ASAP · GMT · BeyondMimic</b><span class="k"><span class="en">Motion data</span><span class="zh">动作数据</span></span></div><p><span class="en">ASAP learns a correction from real-robot data to close the sim–real dynamics gap; GMT tracks large motion sets; BeyondMimic adds diffusion guidance so tracked motions can serve task goals.</span><span class="zh">ASAP 用真机数据学一个动作修正来弥合仿真与真机的动力学差距；GMT 覆盖大规模动作集；BeyondMimic 加入扩散引导，让跟踪动作可以服务于任务目标。</span></p></div></li>
+    <li><span class="y">2025</span><div><div class="t"><b>SONIC · BFM-Zero</b><span class="k"><span class="en">General</span><span class="zh">通用控制器</span></span></div><p><span class="en">Tracking scaled up as a general humanoid controller (SONIC) and a promptable behavior foundation model on a real G1 (BFM-Zero).</span><span class="zh">把跟踪扩展成通用人形控制器（SONIC），以及在真实 G1 上运行的可提示行为基础模型（BFM-Zero）。</span></p></div></li>
   </ol>
 
   <h2><span class="en">The open question: what does the brain send?</span><span class="zh">关键问题：大脑发给小脑什么？</span></h2>
   <p class="sub"><span class="en">Each choice trades how much the brain must know about the body against how much the cerebellum can do on its own.</span><span class="zh">每种选择都是在“大脑要懂多少身体”和“小脑能自己做多少”之间取舍。</span></p>
   <div class="q">
-    <div class="qcard"><b><span class="en">Velocity / gait commands</span><span class="zh">速度 / 步态指令</span></b><p><span class="en">Simple and robust, what shipping robots use. Says nothing about the arms.</span><span class="zh">简单稳健，量产机器人在用；但不管手臂。</span></p><div class="opt"><span class="tag">B</span></div></div>
-    <div class="qcard"><b><span class="en">Sparse targets</span><span class="zh">稀疏目标</span></b><p><span class="en">Root, head and hand poses (e.g. from VR teleop or a VLA). The cerebellum fills in the rest of the body.</span><span class="zh">根节点、头和手的位姿（来自 VR 遥操作或 VLA），其余身体由小脑补全。</span></p><div class="opt"><span class="tag">C</span><span class="tag">D</span></div></div>
-    <div class="qcard"><b><span class="en">Full reference motion</span><span class="zh">完整参考动作</span></b><p><span class="en">A motion generator (text-to-motion, video) writes the whole trajectory; the cerebellum only tracks it.</span><span class="zh">由动作生成模型（文本生成动作、视频）写出整条轨迹，小脑只负责跟踪。</span></p><div class="opt"><span class="tag">C</span></div></div>
-    <div class="qcard"><b><span class="en">Latent / learned interface</span><span class="zh">隐变量 / 学习出的接口</span></b><p><span class="en">Brain and cerebellum share a learned behavior space and are trained together. Most expressive, least interpretable.</span><span class="zh">大脑和小脑共享一个学习出的行为空间并联合训练。表达力最强，可解释性最差。</span></p><div class="opt"><span class="tag">D</span></div></div>
+    <div class="qcard"><b><span class="en">Velocity / gait commands</span><span class="zh">速度 / 步态指令</span></b><p><span class="en">Simple and robust, what shipping robots use. Says nothing about the arms.</span><span class="zh">简单稳健，量产机器人在用；但不管手臂。</span></p><div class="opt"><span class="tag"><span class="en">Task reward</span><span class="zh">任务奖励</span></span></div></div>
+    <div class="qcard"><b><span class="en">Sparse targets</span><span class="zh">稀疏目标</span></b><p><span class="en">Root, head and hand poses (e.g. from VR teleop or a VLA). The cerebellum fills in the rest of the body.</span><span class="zh">根节点、头和手的位姿（来自 VR 遥操作或 VLA），其余身体由小脑补全。</span></p><div class="opt"><span class="tag"><span class="en">Motion data</span><span class="zh">动作数据</span></span><span class="tag"><span class="en">General</span><span class="zh">通用控制器</span></span></div></div>
+    <div class="qcard"><b><span class="en">Full reference motion</span><span class="zh">完整参考动作</span></b><p><span class="en">A motion generator (text-to-motion, video) writes the whole trajectory; the cerebellum only tracks it.</span><span class="zh">由动作生成模型（文本生成动作、视频）写出整条轨迹，小脑只负责跟踪。</span></p><div class="opt"><span class="tag"><span class="en">Motion data</span><span class="zh">动作数据</span></span></div></div>
+    <div class="qcard"><b><span class="en">Latent / learned interface</span><span class="zh">隐变量 / 学习出的接口</span></b><p><span class="en">Brain and cerebellum share a learned behavior space and are trained together. Most expressive, least interpretable.</span><span class="zh">大脑和小脑共享一个学习出的行为空间并联合训练。表达力最强，可解释性最差。</span></p><div class="opt"><span class="tag"><span class="en">General</span><span class="zh">通用控制器</span></span></div></div>
   </div>
 
   <h2><span class="en">Bottlenecks</span><span class="zh">瓶颈</span></h2>
@@ -190,7 +216,7 @@
 
   <h2><span class="en">Related</span><span class="zh">相关页面</span></h2>
   <div class="xlinks">
-    <a href="../sim2real/"><span class="en">Sim2Real route</span><span class="zh">Sim2Real 路线</span> <small>B</small></a>
+    <a href="../sim2real/"><span class="en">Sim2Real route</span><span class="zh">Sim2Real 路线</span> <small><span class="en">same engine</span><span class="zh">同一引擎</span></small></a>
     <a href="../../#bp"><span class="en">Body map</span><span class="zh">本体结构图</span> <small>02</small></a>
     <a href="../../robot-sim-spectrum/"><span class="en">Simulation</span><span class="zh">仿真</span></a>
     <a href="../../robot-benchmark-spectrum/"><span class="en">Benchmarks</span><span class="zh">评测</span></a>
