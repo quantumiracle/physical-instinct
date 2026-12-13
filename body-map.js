@@ -21,7 +21,7 @@ const MODULES=[
              {en:"Human motion tracking & retargeting",zh:"人体动作跟踪与重定向"}],
     train:{en:"Massively parallel RL in simulation with domain randomization, teacher→student distillation, and imitation of human mocap.",
            zh:"GPU 并行仿真中的强化学习加域随机化，教师→学生蒸馏，以及模仿人体动捕数据。"},
-    links:[{en:"Sim2Real route",zh:"Sim2Real 路线",href:"robot-tech-routes/sim2real/"},{en:"Simulation",zh:"仿真",href:"robot-sim-spectrum/"},{en:"Benchmarks",zh:"评测",href:"robot-benchmark-spectrum/"}]},
+    links:[{en:"Cerebellum module page",zh:"小脑模块页",href:"robot-tech-routes/cerebellum/"},{en:"Sim2Real route",zh:"Sim2Real 路线",href:"robot-tech-routes/sim2real/"},{en:"Simulation",zh:"仿真",href:"robot-sim-spectrum/"},{en:"Benchmarks",zh:"评测",href:"robot-benchmark-spectrum/"}]},
   {id:"sense",n:"03",en:"Head sensors",zh:"头部感知",layer:"body",hz:"cams 30–90 fps",a:[.018,1.266,.06],inset:1,side:"R",
     role:{en:"Eyes and inner ear: RGB, stereo or depth cameras, sometimes LiDAR, plus an IMU. Proprioception comes from joint encoders across the body.",
           zh:"眼睛与前庭：RGB、双目或深度相机，部分加 LiDAR，再加 IMU。本体感觉来自全身关节编码器。"},

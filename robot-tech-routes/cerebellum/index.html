@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en" data-title-en="Cerebellum: Whole-Body Control" data-title-zh="小脑：全身运动控制">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cerebellum: Whole-Body Control</title>
+<meta name="description" content="The humanoid's fast control loop: how whole-body control turns intent into balanced motion, the four method families, key work since DeepMimic, and the models, data and simulators behind it.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/routes.css?v=2">
+<style>
+/* Module page: one body-map module. Cerebellum keeps the body map's cyan as its identity colour. */
+:root{--rc:#0b7f91;--brain:#b03aa8;--joint:#2f8a4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rc:#3df2ff;--brain:#ff3df2;--joint:#39ff88}}
+:root[data-theme="dark"]{--rc:#3df2ff;--brain:#ff3df2;--joint:#39ff88}
+.kick{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:500 12px var(--mono);color:var(--rc);margin:0 0 8px}
+.kick .ex{color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:1px 6px}
+.stackfig{margin:20px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
+.stackfig .sc{overflow-x:auto}
+.stackfig svg{display:block;width:100%;min-width:680px;height:auto}
+.stackfig figcaption{font-size:12px;color:var(--muted);margin-top:6px}
+.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.fcard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--rc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
+.fcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.fcard .n{font:500 11px var(--mono);color:var(--rc);letter-spacing:.06em}
+.fcard h3{font-size:17px}
+.fcard p{margin:0;font-size:13px}
+.fcard dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12px}
+.fcard dt{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:1px}
+.fcard dd{margin:0}
+.fcard .eg{font:500 12px var(--mono);color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
+.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.qcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
+.qcard b{font:700 15px var(--display)}
+.qcard p{margin:4px 0 0;font-size:13px}
+.qcard .opt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
+.dcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.dcard h3{display:flex;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.dcard h3 a{font:500 12px var(--mono);text-decoration:none}
+.dcard ul{list-style:none;margin:0;padding:4px 0}
+.dcard li{padding:6px 14px;font-size:13px;display:flex;justify-content:space-between;gap:10px}
+.dcard li .o{color:var(--muted);font-size:12px;text-align:right}
+.dcard li a{text-decoration:none}
+.dcard .bar{height:6px;border-radius:3px;background:var(--rc);opacity:.8;align-self:center}
+.status{color:var(--muted);font:500 12px var(--mono)}
+.tl .t a{text-decoration:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sitebar"><a href="../../">← Physical Instinct</a>
+    <div class="seg" id="fLang" role="group" aria-label="Language / 语言"><button type="button" data-v="zh" aria-pressed="false">中文</button><button type="button" data-v="en" aria-pressed="true">EN</button></div></div>
+  <nav class="secnav" aria-label="Sections">
+    <a href="../../robot-hardware-spectrum/" data-zh="硬件" data-en="Hardware">Hardware</a>
+    <a href="../../robot-model-spectrum/" data-zh="模型" data-en="Models">Models</a>
+    <a href="../../robot-dataset-spectrum/" data-zh="数据集" data-en="Datasets">Datasets</a>
+    <a href="../../robot-funding-tracker/" data-zh="融资" data-en="Funding">Funding</a>
+    <a href="../../robot-sim-spectrum/" data-zh="仿真" data-en="Simulation">Simulation</a>
+    <a href="../../robot-benchmark-spectrum/" data-zh="评测" data-en="Benchmarks">Benchmarks</a>
+    <a href="../" aria-current="page" data-zh="技术路线" data-en="Tech Routes">Tech Routes</a>
+    <a href="../../blog/" data-zh="博客" data-en="Blog">Blog</a>
+  </nav>
+
+  <p class="crumb"><a href="../"><span class="en">Tech Routes</span><span class="zh">技术路线</span></a> / <a href="../../#bp"><span class="en">Body map</span><span class="zh">本体结构图</span></a> / 02</p>
+  <p class="kick"><span>02 · CEREBELLUM · ~10–100 Hz</span><span class="ex"><span class="en">Example module page · draft</span><span class="zh">模块页示例 · 草稿</span></span></p>
+  <h1><span class="en">Cerebellum: whole-body control</span><span class="zh">小脑：全身运动控制</span></h1>
+  <p class="lede"><span class="en">The fast loop between "what to do" and the motors. It takes a command from the brain (walk there, reach that, copy this motion) and turns it into joint targets dozens of times a second, keeping the robot balanced while its feet and hands make and break contact.</span><span class="zh">介于“做什么”和电机之间的快回路。它接收大脑的指令（走到那里、伸手拿那个、模仿这段动作），每秒几十次地把它变成各关节的目标，同时在手脚不断接触、离开物体和地面的过程中保持平衡。</span></p>
+
+  <div class="hero">
+    <p><b class="en">Where it stands (Dec 2026).</b><b class="zh">现状（2026 年 12 月）。</b> <span class="en">Walking is solved well enough to ship: RL policies trained in simulation run on most commercial legged robots. Since 2024 the frontier moved to <em>whole-body motion tracking</em>: one policy that can replay almost any human motion on a humanoid, now scaled into general-purpose controllers (SONIC, BFM-Zero). The open problem is the interface upward: tracking a dance is not the same as carrying a box, and how the brain should command the cerebellum is still unsettled.</span><span class="zh">行走已经成熟到可以量产：在仿真里训练的强化学习策略跑在大多数商用足式机器人上。2024 年起前沿转向<em>全身动作跟踪</em>：一个策略几乎能在人形上复现任意人体动作，现在已扩展成通用控制器（SONIC、BFM-Zero）。悬而未决的是向上的接口：能跟着跳舞不等于能搬箱子，大脑该如何给小脑下指令，还没有定论。</span></p>
+  </div>
+
+  <figure class="stackfig"><div class="sc">
+    <svg viewBox="0 0 900 190" role="img" aria-labelledby="sfT">
+      <title id="sfT">Control stack: brain, cerebellum, joints, with feedback</title>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+      <g font-family="var(--mono)" font-size="12">
+        <rect x="10" y="40" width="230" height="84" rx="8" fill="var(--panel)" stroke="var(--brain)" stroke-width="1.5"/>
+        <text x="26" y="66" fill="var(--brain)" font-weight="500">01 BRAIN · 0.1–10 Hz</text>
+        <text x="26" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="en">VLM / VLA: what to do</text>
+        <text x="26" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="zh">VLM / VLA：做什么</text>
+        <text x="26" y="108" fill="var(--muted)" font-size="11" class="en">camera + instruction</text>
+        <text x="26" y="108" fill="var(--muted)" font-size="11" class="zh">相机 + 指令</text>
+
+        <rect x="335" y="30" width="250" height="104" rx="8" fill="var(--panel)" stroke="var(--rc)" stroke-width="2.5"/>
+        <text x="351" y="56" fill="var(--rc)" font-weight="500">02 CEREBELLUM · 10–100 Hz</text>
+        <text x="351" y="80" fill="var(--ink)" font-family="var(--body)" font-size="13" class="en">Whole-body controller: how to move</text>
+        <text x="351" y="80" fill="var(--ink)" font-family="var(--body)" font-size="13" class="zh">全身控制器：怎么动</text>
+        <text x="351" y="100" fill="var(--muted)" font-size="11" class="en">IMU + joint states → joint targets</text>
+        <text x="351" y="100" fill="var(--muted)" font-size="11" class="zh">IMU + 关节状态 → 关节目标</text>
+        <text x="351" y="118" fill="var(--muted)" font-size="11" class="en">this page</text>
+        <text x="351" y="118" fill="var(--muted)" font-size="11" class="zh">本页</text>
+
+        <rect x="680" y="40" width="210" height="84" rx="8" fill="var(--panel)" stroke="var(--joint)" stroke-width="1.5"/>
+        <text x="696" y="66" fill="var(--joint)" font-weight="500">07 JOINTS · 0.1–1 kHz</text>
+        <text x="696" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="en">PD / torque loop</text>
+        <text x="696" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="zh">PD / 力矩回路</text>
+        <text x="696" y="108" fill="var(--muted)" font-size="11" class="en">motor current</text>
+        <text x="696" y="108" fill="var(--muted)" font-size="11" class="zh">电机电流</text>
+
+        <line x1="242" y1="72" x2="331" y2="72" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="250" y="62" fill="var(--muted)" font-size="11" class="en">command</text><text x="250" y="62" fill="var(--muted)" font-size="11" class="zh">指令</text>
+        <line x1="587" y1="72" x2="676" y2="72" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="596" y="62" fill="var(--muted)" font-size="11" class="en">q targets</text><text x="596" y="62" fill="var(--muted)" font-size="11" class="zh">关节目标</text>
+        <path d="M785,126 V166 H460 V138" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+        <path d="M460,166 H125 V128" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+        <text x="560" y="182" fill="var(--muted)" font-size="11" class="en">proprioception / state feedback</text>
+        <text x="560" y="182" fill="var(--muted)" font-size="11" class="zh">本体感知 / 状态反馈</text>
+      </g>
+    </svg></div>
+    <figcaption><span class="en">The cerebellum sits between a slow planner and fast motor loops. What crosses the left arrow (velocity, keypoints, a reference motion, a latent) is the main design choice, see below.</span><span class="zh">小脑夹在慢速规划和快速电机回路之间。左边那根箭头上传什么（速度、关键点、参考动作还是隐变量），是最关键的设计选择，见下文。</span></figcaption>
+  </figure>
+
+  <h2><span class="en">Four method families</span><span class="zh">四类方法</span></h2>
+  <p class="sub"><span class="en">Rated on the same maturity scale as the routes: 1 lab / sim only, 2 real-robot demos, 3 pilot deployments, 4 in production.</span><span class="zh">成熟度沿用技术路线的四级：1 实验室 / 仅仿真，2 真机演示，3 小规模试点，4 量产在用。</span></p>
+  <div class="fam">
+    <article class="fcard">
+      <div class="top"><span class="n">A</span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">Model-based WBC &amp; MPC</span><span class="zh">基于模型的 WBC 与 MPC</span></h3>
+      <p><span class="en">Write down the robot's dynamics, then solve an optimization every few milliseconds: MPC plans contact forces over a short horizon on a simplified (centroidal) model, a QP-based whole-body controller maps them to joint torques.</span><span class="zh">写出机器人动力学，每隔几毫秒解一次优化：MPC 在简化的质心模型上规划短时域的接触力，基于 QP 的全身控制器再把它映射成关节力矩。</span></p>
+      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">Accurate model, contact schedule, state estimation</span><span class="zh">精确模型、接触时序、状态估计</span></dd>
+          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Predictable, constraint-aware, no training</span><span class="zh">可预测、能处理约束、无需训练</span></dd>
+          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Unmodeled contact, rough terrain, tuning effort</span><span class="zh">未建模接触、复杂地形、调参工作量大</span></dd></dl>
+      <div class="eg"><span class="en">e.g. Spot, hydraulic Atlas, MIT Cheetah</span><span class="zh">例：Spot、液压版 Atlas、MIT Cheetah</span></div>
+    </article>
+    <article class="fcard">
+      <div class="top"><span class="n">B</span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">RL locomotion via sim2real</span><span class="zh">强化学习运动控制（sim2real）</span></h3>
+      <p><span class="en">Train a policy with RL across thousands of randomized simulated robots, often as a privileged teacher distilled into a student that sees only onboard sensors, then deploy zero-shot.</span><span class="zh">在数千个随机化的仿真机器人上用强化学习训练策略，常见做法是先训练能看到特权信息的教师，再蒸馏给只用机载传感器的学生，然后零样本部署。</span></p>
+      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">GPU simulator, reward design, domain randomization</span><span class="zh">GPU 仿真器、奖励设计、域随机化</span></dd>
+          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Robust gaits, push recovery, terrain</span><span class="zh">稳健步态、抗推恢复、复杂地形</span></dd>
+          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">One reward per skill; little upper-body use</span><span class="zh">一种技能一套奖励，上半身用得少</span></dd></dl>
+      <div class="eg"><span class="en">e.g. ANYmal, Unitree Go2 / G1 walking</span><span class="zh">例：ANYmal、宇树 Go2 / G1 行走</span></div>
+    </article>
+    <article class="fcard">
+      <div class="top"><span class="n">C</span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">Whole-body motion tracking</span><span class="zh">全身动作跟踪</span></h3>
+      <p><span class="en">Retarget human motion capture to the robot and train one RL policy to follow any reference motion. The reward is just "match the reference", so a single recipe yields dancing, kicks and getting up.</span><span class="zh">把人体动捕数据重定向到机器人上，训练一个强化学习策略去跟随任意参考动作。奖励就是“贴合参考”，所以一套方法能做出跳舞、踢腿和起身。</span></p>
+      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">Mocap data (AMASS, LAFAN1), retargeting</span><span class="zh">动捕数据（AMASS、LAFAN1）、重定向</span></dd>
+          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Expressive, human-like, one policy for many motions</span><span class="zh">表现力强、像人，一个策略覆盖很多动作</span></dd>
+          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Ignores objects and task goals; needs a reference</span><span class="zh">不考虑物体和任务目标，必须有参考动作</span></dd></dl>
+      <div class="eg">OmniH2O, ExBody2, GMT, BeyondMimic</div>
+    </article>
+    <article class="fcard">
+      <div class="top"><span class="n">D</span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">Behavior foundation models</span><span class="zh">行为基础模型</span></h3>
+      <p><span class="en">Scale tracking into one general controller that can be prompted many ways (joint targets, keypoints, text-generated motion, goals) and reused across tasks, the cerebellum as a pretrained model rather than a per-task policy.</span><span class="zh">把动作跟踪扩展成一个通用控制器，可以用多种方式提示（关节目标、关键点、文本生成的动作、目标），在不同任务间复用。小脑成为预训练模型，而不是每个任务一个策略。</span></p>
+      <dl><dt><span class="en">Needs</span><span class="zh">需要</span></dt><dd><span class="en">Large motion corpora, big simulation budgets</span><span class="zh">大规模动作数据、大量仿真算力</span></dd>
+          <dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">One controller, many command interfaces</span><span class="zh">一个控制器、多种指令接口</span></dd>
+          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Contact with objects still thin; few real evals</span><span class="zh">与物体的接触仍弱，真机评测少</span></dd></dl>
+      <div class="eg">HOVER, Meta Motivo, SONIC, BFM-Zero</div>
+    </article>
+  </div>
+
+  <h2><span class="en">Key work</span><span class="zh">关键工作</span></h2>
+  <p class="sub"><span class="en">A short lineage, not a survey. Work since 2024 links to its entry in the Models spectrum.</span><span class="zh">一条简短的脉络，不是综述。2024 年以后的工作链接到模型图谱中的条目。</span></p>
+  <ol class="tl">
+    <li><span class="y">2018</span><div><div class="t"><b>DeepMimic</b><span class="k">C</span></div><p><span class="en">RL imitation of motion-capture clips in simulation; the template for tracking rewards used today.</span><span class="zh">在仿真中用强化学习模仿动捕片段，今天的跟踪奖励基本沿用这一模板。</span></p></div></li>
+    <li><span class="y">2019</span><div><div class="t"><b><span class="en">ANYmal, learned actuator model</span><span class="zh">ANYmal 与学习的执行器模型</span></b><span class="k">B</span></div><p><span class="en">Sim-trained policy transfers to a real quadruped, helped by a neural network that models the actuators.</span><span class="zh">仿真训练的策略迁移到真实四足，关键之一是用神经网络建模执行器。</span></p></div></li>
+    <li><span class="y">2020–21</span><div><div class="t"><b><span class="en">Teacher–student, RMA, minutes-to-walk</span><span class="zh">教师-学生、RMA、几分钟学会走</span></b><span class="k">B</span></div><p><span class="en">Privileged-teacher distillation for rough terrain, rapid motor adaptation, and GPU-parallel training (Isaac Gym) cut training from days to minutes.</span><span class="zh">特权教师蒸馏应对复杂地形，快速运动适应（RMA），以及 GPU 并行训练（Isaac Gym）把训练时间从几天缩短到几分钟。</span></p></div></li>
+    <li><span class="y">2023</span><div><div class="t"><b><span class="en">Real-world humanoid RL</span><span class="zh">真实人形强化学习</span></b><span class="k">B</span></div><p><span class="en">Transformer policies trained in sim walk full-size humanoids outdoors zero-shot; RL becomes the default for humanoid legs.</span><span class="zh">仿真训练的 Transformer 策略零样本让全尺寸人形在户外行走，强化学习成为人形腿部控制的默认方法。</span></p></div></li>
+    <li><span class="y">2024</span><div><div class="t"><b><a href="../../robot-model-spectrum/">OmniH2O</a> · <a href="../../robot-model-spectrum/">HumanPlus</a> · <a href="../../robot-model-spectrum/">ExBody2</a></b><span class="k">C</span></div><p><span class="en">Whole-body tracking and teleoperation on Unitree H1 / G1: a human drives the full body in real time, and the same data trains autonomous skills.</span><span class="zh">在宇树 H1 / G1 上做全身跟踪和遥操作：人实时驱动整个身体，同样的数据再用来训练自主技能。</span></p></div></li>
+    <li><span class="y">2024</span><div><div class="t"><b>HOVER · Meta Motivo</b><span class="k">D</span></div><p><span class="en">One policy, several command modes (HOVER), and a promptable behavior model from unsupervised RL (Meta Motivo, in simulation).</span><span class="zh">一个策略支持多种指令模式（HOVER），以及用无监督强化学习得到可提示的行为模型（Meta Motivo，仿真中）。</span></p></div></li>
+    <li><span class="y">2025</span><div><div class="t"><b>GMT · BeyondMimic</b><span class="k">C</span></div><p><span class="en">General tracking over large motion sets; BeyondMimic adds diffusion guidance so tracked motions can serve task goals.</span><span class="zh">覆盖大规模动作集的通用跟踪；BeyondMimic 加入扩散引导，让跟踪动作可以服务于任务目标。</span></p></div></li>
+    <li><span class="y">2025</span><div><div class="t"><b>SONIC · BFM-Zero</b><span class="k">D</span></div><p><span class="en">Tracking scaled up as a general humanoid controller (SONIC) and a promptable behavior foundation model on a real G1 (BFM-Zero).</span><span class="zh">把跟踪扩展成通用人形控制器（SONIC），以及在真实 G1 上运行的可提示行为基础模型（BFM-Zero）。</span></p></div></li>
+  </ol>
+
+  <h2><span class="en">The open question: what does the brain send?</span><span class="zh">关键问题：大脑发给小脑什么？</span></h2>
+  <p class="sub"><span class="en">Each choice trades how much the brain must know about the body against how much the cerebellum can do on its own.</span><span class="zh">每种选择都是在“大脑要懂多少身体”和“小脑能自己做多少”之间取舍。</span></p>
+  <div class="q">
+    <div class="qcard"><b><span class="en">Velocity / gait commands</span><span class="zh">速度 / 步态指令</span></b><p><span class="en">Simple and robust, what shipping robots use. Says nothing about the arms.</span><span class="zh">简单稳健，量产机器人在用；但不管手臂。</span></p><div class="opt"><span class="tag">B</span></div></div>
+    <div class="qcard"><b><span class="en">Sparse targets</span><span class="zh">稀疏目标</span></b><p><span class="en">Root, head and hand poses (e.g. from VR teleop or a VLA). The cerebellum fills in the rest of the body.</span><span class="zh">根节点、头和手的位姿（来自 VR 遥操作或 VLA），其余身体由小脑补全。</span></p><div class="opt"><span class="tag">C</span><span class="tag">D</span></div></div>
+    <div class="qcard"><b><span class="en">Full reference motion</span><span class="zh">完整参考动作</span></b><p><span class="en">A motion generator (text-to-motion, video) writes the whole trajectory; the cerebellum only tracks it.</span><span class="zh">由动作生成模型（文本生成动作、视频）写出整条轨迹，小脑只负责跟踪。</span></p><div class="opt"><span class="tag">C</span></div></div>
+    <div class="qcard"><b><span class="en">Latent / learned interface</span><span class="zh">隐变量 / 学习出的接口</span></b><p><span class="en">Brain and cerebellum share a learned behavior space and are trained together. Most expressive, least interpretable.</span><span class="zh">大脑和小脑共享一个学习出的行为空间并联合训练。表达力最强，可解释性最差。</span></p><div class="opt"><span class="tag">D</span></div></div>
+  </div>
+
+  <h2><span class="en">Bottlenecks</span><span class="zh">瓶颈</span></h2>
+  <ul class="watch">
+    <li><span class="en"><b>Contact with objects.</b> Tracking and BFMs are trained on human motion without objects; carrying, pushing and whole-body manipulation remain demos.</span><span class="zh"><b>与物体接触。</b>跟踪和行为基础模型用的是不含物体的人体动作，搬运、推、全身操作仍停留在演示阶段。</span></li>
+    <li><span class="en"><b>Retargeting quality.</b> Human and robot proportions and joint limits differ; physically infeasible references (foot sliding, penetration) cap tracking quality. PHUMA and similar datasets clean this up.</span><span class="zh"><b>重定向质量。</b>人和机器人的比例、关节限位不同，物理上不可行的参考（脚滑、穿模）限制了跟踪质量。PHUMA 等数据集在专门解决这个问题。</span></li>
+    <li><span class="en"><b>No shared benchmark on real robots.</b> Sim benchmarks (HumanoidBench, LocoMuJoCo) exist, but real-robot results are each lab's own videos and metrics.</span><span class="zh"><b>缺少真机统一评测。</b>仿真评测（HumanoidBench、LocoMuJoCo）有了，但真机结果都是各实验室自己的视频和指标。</span></li>
+    <li><span class="en"><b>Safety and falls.</b> Learned controllers give few guarantees; falling safely and recovering is still largely hand-engineered.</span><span class="zh"><b>安全与摔倒。</b>学习型控制器几乎没有安全保证，安全摔倒和起身恢复仍大量依赖人工设计。</span></li>
+  </ul>
+
+  <h2><span class="en">On this site</span><span class="zh">站内相关数据</span></h2>
+  <p class="sub"><span class="en">Pulled live from the other sections, so this list grows as they do.</span><span class="zh">从站内其他板块实时读取，会随它们一起更新。</span></p>
+  <div class="data" id="data"><p class="status">Loading…</p></div>
+
+  <h2><span class="en">Related</span><span class="zh">相关页面</span></h2>
+  <div class="xlinks">
+    <a href="../sim2real/"><span class="en">Sim2Real route</span><span class="zh">Sim2Real 路线</span> <small>B</small></a>
+    <a href="../../#bp"><span class="en">Body map</span><span class="zh">本体结构图</span> <small>02</small></a>
+    <a href="../../robot-sim-spectrum/"><span class="en">Simulation</span><span class="zh">仿真</span></a>
+    <a href="../../robot-benchmark-spectrum/"><span class="en">Benchmarks</span><span class="zh">评测</span></a>
+  </div>
+
+  <footer class="page">
+    <p><span class="en">Example module page, drafted from the site's data and the cited lines of work; figures and ratings are editorial and open to revision. The same layout is meant for the other body-map modules: brain, sensors, hands, joint actuators.</span><span class="zh">模块页示例，根据站内数据和所列工作整理；成熟度评级属于编辑判断，欢迎修改。同一版式计划用于本体结构图的其他模块：大脑、感知、灵巧手、关节执行器。</span></p>
+  </footer>
+</div>
+<script src="../assets/routes.js?v=2"></script>
+<script>
+// Live lists from the other sections: whole-body-control models, motion datasets, humanoid benchmarks,
+// locomotion simulators, and the robots these works run on.
+(()=>{
+const P="../../",box=document.getElementById("data");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9一-鿿]+/g,"-").replace(/^-+|-+$/g,"");
+const bi=(en,zh)=>`<span class="en">${esc(en)}</span><span class="zh">${esc(zh)}</span>`;
+const SIMS=["isaacgym","isaaclab","leggedgym","humanoidgym","unitreerl","playground","mjlab","mjx","mjwarp","newton","genesis","raisim"];
+const get=p=>fetch(P+p).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+Promise.all(["robot-model-spectrum/data/models.json","robot-dataset-spectrum/data/datasets.json","robot-benchmark-spectrum/data/benchmarks.json","robot-sim-spectrum/data/sims.json","robot-hardware-spectrum/data/robots.json"].map(get))
+.then(([M,D,B,S,R])=>{
+  const wbc=M.filter(m=>m.type==="wbc").sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  const mocap=D.filter(d=>d.type==="mocap").sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  const bench=B.filter(b=>b.type==="humanoid");
+  const sims=SIMS.map(id=>S.find(s=>s.id===id)).filter(Boolean);
+  const hw=Object.fromEntries(R.map(r=>[r.id,r]));
+  const cnt={};[...wbc,...mocap].forEach(x=>(x.hw||[]).forEach(id=>{if(hw[id])cnt[id]=(cnt[id]||0)+1}));
+  const plat=Object.entries(cnt).sort((a,b)=>b[1]-a[1]).slice(0,6),mx=plat.length?plat[0][1]:1;
+  const link=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+  const card=(title,href,n,items)=>`<div class="dcard"><h3>${title} <a href="${P}${href}">${n} →</a></h3><ul>${items}</ul></div>`;
+  box.innerHTML=
+    card(bi("Whole-body control models","全身控制模型"),"robot-model-spectrum/",wbc.length,wbc.map(m=>`<li><span>${link(m.paper||m.code||m.site,m.name)}</span><span class="o"><a href="${P}company/?id=${encodeURIComponent(slug(m.org))}">${esc(m.org)}</a> · ${esc(m.date)}</span></li>`).join(""))+
+    card(bi("Motion datasets","动作数据集"),"robot-dataset-spectrum/",mocap.length,mocap.map(d=>`<li><span>${link(d.site||d.paper,d.n)}</span><span class="o">${esc(d.org)} · ${esc(String(d.d).slice(0,4))}</span></li>`).join(""))+
+    card(bi("Robots these works run on","这些工作所用的机器人"),"robot-hardware-spectrum/",plat.length,plat.map(([id,n])=>`<li><a href="${P}robot-hardware-spectrum/?q=${encodeURIComponent(hw[id].n)}">${esc(hw[id].co.split(" ")[0])} ${esc(hw[id].n)}</a><span class="o" style="display:flex;gap:8px;align-items:center;min-width:110px"><span class="bar" style="width:${Math.round(70*n/mx)}px"></span>${n}</span></li>`).join(""))+
+    card(bi("Training simulators","训练用仿真器"),"robot-sim-spectrum/",sims.length,sims.map(s=>`<li><span>${link(s.site||s.code,s.name)}</span><span class="o">${esc(s.org.split(" (")[0])}</span></li>`).join(""))+
+    card(bi("Humanoid benchmarks","人形评测"),"robot-benchmark-spectrum/",bench.length,bench.map(b=>`<li><span>${link(b.site||b.paper||b.code,b.name)}</span><span class="o">${esc(b.org.split(" (")[0])} · ${esc(String(b.date).slice(0,4))}</span></li>`).join(""));
+}).catch(e=>{box.innerHTML=`<p class="status">Could not load data (${esc(e.message)}).</p>`});
+})();
+</script>
+</body>
+</html>
