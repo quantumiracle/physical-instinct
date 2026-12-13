@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="One page per robotics company: its hardware, models, datasets, funding rounds, leaderboard standings and the work built on its robots.">
+<title>Company Profile</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Entity page: one company, every dataset joined on its name and its hardware ids. */
+:root{
+  --bg:#f3f5f6; --panel:#ffffff; --ink:#15212b; --muted:#5b6973; --line:#d9e0e4;
+  --accent:#0b6e8a; --accent-ink:#ffffff; --new:#b45309; --new-bg:#fdf1e3;
+  --us:#2f5fb3; --us-bg:#e8eefb; --cn:#b8322a; --cn-bg:#fbeceb; --thumb:#e7ecef;
+  --display:"Archivo","Noto Sans SC",system-ui,sans-serif;
+  --body:"Noto Sans SC",system-ui,-apple-system,"PingFang SC",sans-serif;
+  --mono:"JetBrains Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0f1519; --panel:#161e24; --ink:#e6ecef; --muted:#93a1aa; --line:#27333b;
+  --accent:#4fb3cf; --accent-ink:#0b1418; --new:#f0a957; --new-bg:#33240f;
+  --us:#8fb0f0; --us-bg:#1b2740; --cn:#f0918a; --cn-bg:#3a1c1a; --thumb:#1f2930; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --panel:#161e24; --ink:#e6ecef; --muted:#93a1aa; --line:#27333b;
+  --accent:#4fb3cf; --accent-ink:#0b1418; --new:#f0a957; --new-bg:#33240f;
+  --us:#8fb0f0; --us-bg:#1b2740; --cn:#f0918a; --cn-bg:#3a1c1a; --thumb:#1f2930; color-scheme:dark}
+*{box-sizing:border-box}
+html{background:var(--bg)}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));overflow-x:clip}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 56px}
+a{color:var(--accent);text-decoration:none}a:hover{text-decoration:underline}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px;font:500 12px var(--mono)}
+.top a{color:var(--muted)}.top a:hover{color:var(--accent);text-decoration:none}
+.secnav{display:flex;flex-wrap:wrap;gap:4px 16px;margin:-6px 0 18px;font:500 12px var(--mono)}
+.secnav a{color:var(--muted);padding:2px 0;border-bottom:1px solid transparent}
+.secnav a:hover{color:var(--accent);text-decoration:none}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:6px;overflow:hidden;background:var(--panel)}
+.seg button{border:0;background:none;color:var(--ink);font:500 12px var(--mono);padding:4px 10px;cursor:pointer;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.picker{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:500 12px var(--mono);color:var(--muted);margin-bottom:22px}
+.picker a{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink);background:var(--panel)}
+.picker a[aria-current=page]{border-color:var(--accent);color:var(--accent)}
+.picker a:hover{text-decoration:none;border-color:var(--accent)}
+.preview{font:500 11px var(--mono);color:var(--new);background:var(--new-bg);border-radius:4px;padding:2px 7px}
+
+.hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:start;padding-bottom:22px;border-bottom:1px solid var(--line)}
+h1{font:700 clamp(28px,4.4vw,42px)/1.1 var(--display);letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1 .zh{font-size:.55em;font-weight:500;color:var(--muted);margin-left:10px;letter-spacing:0}
+.facts{display:flex;flex-wrap:wrap;gap:4px 14px;margin:10px 0 12px;font:500 12px var(--mono);color:var(--muted)}
+.blurb{margin:0;max-width:72ch;font-size:15px}
+.chip{display:inline-block;font:500 11px/1 var(--body);padding:4px 6px;border-radius:4px;white-space:nowrap;background:var(--thumb);color:var(--muted)}
+.chip.us{background:var(--us-bg);color:var(--us)} .chip.cn{background:var(--cn-bg);color:var(--cn)} .chip.warn{background:var(--new-bg);color:var(--new)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(96px,auto));gap:14px 26px;font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpis b{display:block;font:500 24px/1.15 var(--mono);color:var(--ink);font-variant-numeric:tabular-nums;text-transform:none;letter-spacing:0}
+.kpis a{color:inherit}
+
+section{margin-top:34px}
+h2{font:700 19px/1.3 var(--display);margin:0 0 4px;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+h2 .n{font:500 12px var(--mono);color:var(--muted)}
+h2 .more{margin-left:auto;font:500 12px var(--mono)}
+.sub{color:var(--muted);margin:0 0 14px;max-width:80ch;font-size:13px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.empty{color:var(--muted);font-size:13px;padding:14px 16px}
+
+/* funding chart */
+.fchart{position:relative;padding:14px 14px 6px}
+.fchart svg{display:block;width:100%;height:auto;overflow:visible}
+.fchart .tip{position:absolute;pointer-events:none;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font:12px/1.45 var(--body);box-shadow:0 4px 14px rgba(0,0,0,.12);max-width:260px;opacity:0;transition:opacity .1s}
+.fchart .tip b{font-family:var(--mono);font-weight:500}
+table{width:100%;border-collapse:collapse}
+th{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top;font-size:13px}
+tr:last-child td{border-bottom:0}
+.num{font-family:var(--mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+.r{text-align:right}
+.dim{color:var(--muted)}
+.tw{overflow-x:auto}
+
+/* hardware grid */
+.hwgroup{margin-bottom:16px}
+.hwgroup h3{font:500 12px var(--mono);color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.06em}
+.hwgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(168px,1fr));gap:10px}
+.hw{display:flex;flex-direction:column;background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden;color:inherit}
+.hw:hover{border-color:var(--accent);text-decoration:none}
+.hw .im{height:112px;background:#fff;display:flex;align-items:center;justify-content:center;border-bottom:1px solid var(--line)}
+.hw .im img{max-width:100%;max-height:100%;object-fit:contain;padding:6px}
+.hw .im.no{background:var(--thumb);color:var(--muted);font:500 11px var(--mono)}
+.hw .bd{padding:8px 10px 10px}
+.hw .nm{font:700 14px/1.25 var(--display)}
+.hw .mt{font:500 11px/1.45 var(--mono);color:var(--muted);margin-top:3px}
+.hw .sp{font-size:12px;color:var(--muted);margin-top:4px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* model / dataset rows */
+.rows{display:grid;gap:0}
+.row{display:grid;grid-template-columns:76px minmax(0,1fr) auto;gap:4px 14px;padding:11px 14px;border-bottom:1px solid var(--line);align-items:baseline}
+.row:last-child{border-bottom:0}
+.row .d{font:500 12px var(--mono);color:var(--muted)}
+.row .t{font:700 14px/1.3 var(--display)}
+.row .t .chip{margin-left:6px;vertical-align:1px}
+.row .x{font-size:13px;color:var(--muted);margin-top:2px}
+.row .l{display:flex;gap:10px;font:500 12px var(--mono);white-space:nowrap}
+
+/* leaderboard matrix */
+.lb td.cell{min-width:120px}
+.rk{font:500 15px var(--mono);font-variant-numeric:tabular-nums}
+.rk small{font-size:11px;color:var(--muted);margin-left:2px}
+.sc{display:block;font:500 11px var(--mono);color:var(--muted);margin-top:1px}
+.bar{height:4px;border-radius:2px;background:var(--thumb);margin-top:5px;overflow:hidden;max-width:110px}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+
+/* ecosystem */
+.eco{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.eco .panel h3{font:700 14px var(--display);margin:0;padding:11px 14px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px}
+.eco .panel h3 span{font:500 12px var(--mono);color:var(--muted)}
+.eco ul{list-style:none;margin:0;padding:4px 0}
+.eco li{padding:6px 14px;font-size:13px}
+.eco li .o{color:var(--muted)}
+.eco li .h{display:block;font:500 11px var(--mono);color:var(--muted)}
+
+footer{margin-top:40px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;max-width:92ch}
+footer p{margin:0 0 6px}
+.status{padding:40px 0;color:var(--muted);font:500 13px var(--mono)}
+
+@media (max-width:760px){
+  .hero{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 14px}
+  .kpis b{font-size:20px}
+  .row{grid-template-columns:1fr auto}
+  .row .d{grid-column:1/-1}
+  .hwgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .hw .im{height:96px}
+  .ftab .opt{display:none}
+  .lb thead{display:none}
+  .lb,.lb tbody,.lb tr{display:block}
+  .lb tr{border-bottom:1px solid var(--line);padding:6px 0}
+  .lb tr:last-child{border-bottom:0}
+  .lb td{display:block;border:0;padding:4px 14px}
+  .lb td.cell{display:grid;grid-template-columns:96px 1fr;gap:0 10px;align-items:center}
+  .lb td.cell::before{content:attr(data-b);font:500 11px var(--mono);color:var(--muted);grid-row:span 3}
+  .lb td.dim::before{grid-row:auto}
+}
+@media (prefers-reduced-motion:reduce){.fchart .tip{transition:none}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a href="../">← Physical Instinct</a>
+    <div class="seg" id="fLang" role="group" aria-label="Language / 语言"><button type="button" data-v="zh" aria-pressed="false">中文</button><button type="button" data-v="en" aria-pressed="true">EN</button></div></div>
+  <nav class="secnav" aria-label="Sections">
+    <a href="../robot-hardware-spectrum/" data-zh="硬件" data-en="Hardware">Hardware</a>
+    <a href="../robot-model-spectrum/" data-zh="模型" data-en="Models">Models</a>
+    <a href="../robot-dataset-spectrum/" data-zh="数据集" data-en="Datasets">Datasets</a>
+    <a href="../robot-funding-tracker/" data-zh="融资" data-en="Funding">Funding</a>
+    <a href="../robot-sim-spectrum/" data-zh="仿真" data-en="Simulation">Simulation</a>
+    <a href="../robot-benchmark-spectrum/" data-zh="评测" data-en="Benchmarks">Benchmarks</a>
+    <a href="../robot-tech-routes/" data-zh="技术路线" data-en="Tech Routes">Tech Routes</a>
+    <a href="../blog/" data-zh="博客" data-en="Blog">Blog</a>
+  </nav>
+  <div class="picker" id="picker"></div>
+  <main id="main"><div class="status">Loading…</div></main>
+  <footer id="foot"></footer>
+</div>
+<script>
+const P="../";
+const SRC={
+  co:"company/data/companies.json",
+  hw:"robot-hardware-spectrum/data/robots.json",
+  md:"robot-model-spectrum/data/models.json",
+  ds:"robot-dataset-spectrum/data/datasets.json",
+  fu:"robot-funding-tracker/data/funding.json",
+  bm:"robot-benchmark-spectrum/data/benchmarks.json",
+  sm:"robot-sim-spectrum/data/sims.json",
+  arena:"robot-benchmark-spectrum/data/roboarena.json",
+  dojo:"robot-benchmark-spectrum/data/robodojo_sim.json",
+  lab:"robot-benchmark-spectrum/data/robolab.json"
+};
+const T={
+  zh:{preview:"实体页预览",others:"公司：",hq:"总部",founded:"成立",site:"官网",raised:"已披露融资",val:"最新估值",hwN:"硬件",mdN:"模型",dsN:"数据集",ecoN:"基于其硬件的工作",
+    fund:"融资",fundSub:"按日期排列的已披露轮次。柱高为金额（美元，按披露日汇率折算）；虚线框表示媒体报道、未经公司确认的轮次。",date:"日期",round:"轮次",amt:"金额",valu:"估值",lead:"领投 / 投资方",src:"来源",
+    hw:"硬件",hwSub:"硬件图谱中收录的该公司产品。点击进入硬件图谱查看完整参数。",
+    md:"模型",mdSub:"该公司发布的机器人模型。",ds:"数据集",dsSub:"该公司发布的数据集。",
+    lb:"排行榜成绩",lbSub:"同一个模型在各排行榜上的排名。各榜的机器人、任务和评分方式都不同，名次只在同一列内可比。",
+    lbArena:"RoboArena",lbArenaS:"真机 DROID · Elo 式分数 · 评测 ≥100 次才计入官方排名",lbDojo:"RoboDojo-Sim",lbDojoS:"仿真 42 任务 · 综合分",lbLab:"RoboLab-120",lbLabS:"仿真 120 任务 · 成功率",
+    under:"评测不足",nevals:"次评测",byTeam:"由榜单团队跑的基线",notOn:"未上榜",
+    eco:"基于其硬件的工作",ecoSub:"其他机构在该公司机器人上训练的模型、采集的数据集、做的评测和仿真支持。按硬件 ID 自动关联。",
+    ecoM:"模型",ecoD:"数据集",ecoB:"评测",ecoS:"仿真",on:"使用",
+    open:{weights:"开源权重",code:"开源代码",paper:"仅论文",api:"API",closed:"闭源"},
+    type:{vla:"VLA",policy:"策略",world:"世界模型",er:"具身推理",wbc:"全身控制"},
+    est:"估算",rep:"报道",noFund:"暂无已披露融资记录。",noHw:"该公司不造硬件。",
+    seeAll:"在图谱中查看 →",paper:"论文",code:"代码",page:"主页",
+    foot1:"本页由站内各图谱的数据自动拼出：公司名在各表中对应的名称和模型在各排行榜上的名字记录在 company/data/companies.json，其余全部按名称和硬件 ID 关联。",
+    foot2:"融资金额按披露时汇率折算为美元，估值为投后估值；排行榜数据为各图谱中的快照，日期见评测页。",
+    missing:"没有找到这家公司。"},
+  en:{preview:"Entity page preview",others:"Companies:",hq:"HQ",founded:"Founded",site:"Website",raised:"Disclosed funding",val:"Latest valuation",hwN:"Hardware",mdN:"Models",dsN:"Datasets",ecoN:"Built on its hardware",
+    fund:"Funding",fundSub:"Disclosed rounds by date. Bar height is the amount in USD, converted at the rate on the announcement date; dashed outlines are rounds reported by the press but not confirmed by the company.",date:"Date",round:"Round",amt:"Amount",valu:"Valuation",lead:"Lead / investors",src:"Source",
+    hw:"Hardware",hwSub:"This company's products in the hardware spectrum. Click through for full specs.",
+    md:"Models",mdSub:"Robot models released by this company.",ds:"Datasets",dsSub:"Datasets released by this company.",
+    lb:"Leaderboard standings",lbSub:"Where the same model ranks on each leaderboard. The boards differ in robot, tasks and scoring, so ranks compare only within a column.",
+    lbArena:"RoboArena",lbArenaS:"Real DROID robots · Elo-style score · ≥100 evals to be ranked",lbDojo:"RoboDojo-Sim",lbDojoS:"Sim, 42 tasks · overall score",lbLab:"RoboLab-120",lbLabS:"Sim, 120 tasks · success rate",
+    under:"Too few evals",nevals:"evals",byTeam:"Baseline run by the board team",notOn:"Not listed",
+    eco:"Built on its hardware",ecoSub:"Models trained, datasets collected, benchmarks run and simulators that ship support for this company's robots, by other groups. Linked automatically by hardware id.",
+    ecoM:"Models",ecoD:"Datasets",ecoB:"Benchmarks",ecoS:"Simulators",on:"on",
+    open:{weights:"Open weights",code:"Open code",paper:"Paper only",api:"API",closed:"Closed"},
+    type:{vla:"VLA",policy:"Policy",world:"World model",er:"Embodied reasoning",wbc:"Whole-body control"},
+    est:"est.",rep:"reported",noFund:"No disclosed funding on record.",noHw:"This company builds no hardware of its own.",
+    seeAll:"Open in spectrum →",paper:"Paper",code:"Code",page:"Site",
+    foot1:"This page is assembled from the site's other spectrums. The names a company goes by in each table, and the names its models go by on each leaderboard, live in company/data/companies.json; everything else is joined on names and hardware ids.",
+    foot2:"Funding is converted to USD at the rate on the announcement date; valuations are post-money. Leaderboard numbers are the snapshots shown on the Benchmarks page.",
+    missing:"Company not found."}
+};
+const CAT_EN={"人形":"Humanoid","轮式/移动操作":"Wheeled / mobile","机械臂":"Arm","灵巧手":"Hand","数据采集":"Data collection"};
+const ST_EN={"量产/在售":"In production","原型":"Prototype","科研":"Research","小批量":"Low volume","预订":"Pre-order","试点/小批量":"Pilot / low volume","已部署":"Deployed","已停产":"Discontinued","在售":"On sale","不单独销售":"Not sold separately","开源":"Open source"};
+const PH_EN=[["（收录）"," (listed)"],["（开源）"," (open source)"],["，全身 ",", body "],["，手 ",", hands "],[" 美元"," USD"],["触觉/力传感","tactile/force sensing"],["（","("],["）",")"],[" 指，"," fingers, "],[" 主动"," active"],["力传感","force sensing"],["，",", "],["触觉","tactile"],[" 指"," fingers"]];
+const CATO=["人形","轮式/移动操作","机械臂","灵巧手","数据采集"];
+const SEG={humanoid:["人形机器人","Humanoid"],foundation_model:["机器人大模型","Robot foundation model"],arms_mobile:["机械臂与移动操作","Arms & mobile manipulation"],hands_components:["灵巧手与零部件","Hands & components"],data_sim_teleop:["数据 / 仿真 / 遥操作","Data / sim / teleop"],applied:["垂直应用","Applied robotics"],quadruped_other:["四足及其他","Quadruped / other"]};
+const CTRY={CN:["中国","China"],US:["美国","USA"]};
+
+let LANG="en",DB=null,ENT=null;
+const tx=k=>T[LANG][k];
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const tr=s=>{s=String(s??"");if(LANG==="zh"||!s)return s;for(const[a,b]of PH_EN)s=s.split(a).join(b);return s};
+const money=m=>m==null?"—":m>=1000?`$${(m/1000).toFixed(m>=10000?0:1)}B`:`$${m>=100?Math.round(m):+m.toFixed(1)}M`;
+const link=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:"";
+
+function joinEntity(e){
+  const m=e.match||{},has=(list,v)=>(list||[]).includes(v);
+  const hw=DB.hw.filter(r=>has(m.co,r.co));
+  const ids=new Set(hw.map(r=>r.id)),hwName=Object.fromEntries(DB.hw.map(r=>[r.id,r.n]));
+  const mine=x=>has(m.org,x.org);
+  const md=DB.md.filter(mine).sort((a,b)=>b.date.localeCompare(a.date));
+  const ds=DB.ds.filter(mine).sort((a,b)=>String(b.d).localeCompare(String(a.d)));
+  const fu=DB.fu.filter(r=>has(m.company,r.company)).sort((a,b)=>a.date.localeCompare(b.date));
+  const uses=x=>(x.hw||[]).filter(i=>ids.has(i));
+  const eco=(list,kind)=>list.filter(x=>!mine(x)&&uses(x).length).map(x=>({kind,name:x.name||x.n,org:x.org,date:x.date||x.d||"",url:x.paper||x.code||x.site||"",hw:uses(x).map(i=>hwName[i])}))
+    .sort((a,b)=>String(b.date).localeCompare(String(a.date)));
+  return {hw,md,ds,fu,eco:{m:eco(DB.md,"m"),d:eco(DB.ds,"d"),b:eco(DB.bm,"b"),s:eco(DB.sm,"s")}};
+}
+
+/* Leaderboard rank of one entry: official rules per board. */
+function standing(board,name){
+  if(board==="arena"){
+    const A=DB.arena;if(!A)return null;const min=A.official_min_evals||0;
+    const r=A.board.find(x=>x.policy===name);if(!r)return null;
+    const ranked=A.board.filter(x=>x.num_evals>=min).sort((a,b)=>b.score-a.score);
+    const i=ranked.indexOf(r),top=ranked[0].score;
+    return i<0?{under:true,score:r.score,n:r.num_evals}:{rank:i+1,of:ranked.length,score:r.score,unit:"",frac:r.score/top,n:r.num_evals};
+  }
+  if(board==="dojo"){
+    const D=DB.dojo;if(!D)return null;const r=D.rows.find(x=>x.model===name);if(!r)return null;
+    const ranked=D.rows.filter(x=>x.rank!=null),top=Math.max(...ranked.map(x=>x.avg[0]));
+    return {rank:r.rank,of:ranked.length,score:r.avg[0],unit:"",frac:r.avg[0]/top,team:r.contributor==="RoboDojo Team"};
+  }
+  if(board==="lab"){
+    const L=DB.lab;if(!L)return null;const r=L.rows.find(x=>x.model===name);if(!r)return null;
+    const sr=x=>x.res&&x.res.default?x.res.default.sr:-1;
+    const ranked=L.rows.slice().sort((a,b)=>sr(b)-sr(a)),top=sr(ranked[0]);
+    return {rank:ranked.indexOf(r)+1,of:ranked.length,score:sr(r),unit:"%",frac:sr(r)/top};
+  }
+  return null;
+}
+
+function kpi(label,val,href){return `<div>${esc(label)}<b>${href?`<a href="${href}">${val}</a>`:val}</b></div>`}
+
+function fundChart(fu){
+  const rows=fu.filter(r=>r.amount_usd_m!=null);
+  if(!rows.length)return "";
+  const W=Math.max(300,Math.min(1000,(document.getElementById("main").clientWidth||1000)-30)),H=W<600?200:230,pl=46,pr=12,pt=26,pb=28;
+  const t=d=>{const[y,m="06",dd="15"]=d.split("-");return Date.UTC(+y,+m-1,+dd)};
+  const t0=t(fu[0].date.slice(0,4)+"-01-01"),now=Date.now(),t1=Math.max(now,t(fu[fu.length-1].date));
+  const X=d=>pl+(t(d)-t0)/(t1-t0)*(W-pl-pr);
+  const mx=Math.max(...rows.map(r=>r.amount_usd_m));
+  const step=[50,100,200,250,500,1000,2000].find(s=>mx/s<=4)||5000,top=Math.ceil(mx/step)*step;
+  const Y=v=>H-pb-v/top*(H-pt-pb);
+  let g="";
+  for(let v=0;v<=top;v+=step)g+=`<line x1="${pl}" x2="${W-pr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/><text x="${pl-8}" y="${Y(v)+4}" text-anchor="end" font-size="11" fill="var(--muted)" font-family="var(--mono)">${v?money(v):"0"}</text>`;
+  for(let y=+fu[0].date.slice(0,4);Date.UTC(y,0,1)<=t1;y++){const x=X(y+"-01-01");g+=`<text x="${x}" y="${H-8}" font-size="11" fill="var(--muted)" font-family="var(--mono)" text-anchor="${x<pl+20?"start":"middle"}">${y}</text>`}
+  const bw=Math.max(12,Math.min(30,(W-pl-pr)/rows.length/3));
+  rows.forEach((r,i)=>{
+    const x=X(r.date)-bw/2,y=Y(r.amount_usd_m),h=H-pb-y;
+    const fill=r.reported?`fill="none" stroke="var(--accent)" stroke-width="1.5" stroke-dasharray="4 3"`:`fill="var(--accent)"`;
+    g+=`<path d="M${x},${H-pb}V${y+4}q0,-4 4,-4h${bw-8}q4,0 4,4V${H-pb}Z" ${fill}/>`;
+    g+=`<text x="${x+bw/2}" y="${y-7}" text-anchor="middle" font-size="11" fill="var(--ink)" font-family="var(--mono)">${esc(r.round.replace(/ \(.*\)/,""))}</text>`;
+    g+=`<rect class="hit" data-i="${fu.indexOf(r)}" x="${x-8}" y="${pt-20}" width="${bw+16}" height="${H-pb-pt+20}" fill="transparent"/>`;
+  });
+  return `<div class="panel fchart"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(tx("fund"))}">${g}</svg><div class="tip" id="ftip"></div></div>`;
+}
+
+function fundTable(fu){
+  return `<div class="panel tw" style="margin-top:10px"><table class="ftab"><thead><tr><th>${tx("date")}</th><th>${tx("round")}</th><th class="r">${tx("amt")}</th><th class="r">${tx("valu")}</th><th class="opt">${tx("lead")}</th><th>${tx("src")}</th></tr></thead><tbody>${
+    fu.slice().reverse().map(r=>`<tr><td class="num">${esc(r.date)}</td><td>${esc(r.round)}${r.reported?` <span class="chip warn">${tx("rep")}</span>`:""}</td><td class="num r">${r.amount_usd_m!=null?money(r.amount_usd_m)+(r.amount_est?`<span class="dim"> ${tx("est")}</span>`:""):`<span class="dim">${esc(r.amount_raw||"—")}</span>`}</td><td class="num r">${money(r.valuation_usd_m)}</td><td class="opt">${esc([r.lead,r.investors].filter(Boolean).join(" · "))}</td><td>${link(r.source,"↗")}</td></tr>`).join("")
+  }</tbody></table></div>`;
+}
+
+function hwGrid(hw){
+  return CATO.filter(c=>hw.some(r=>r.cat===c)).map(c=>{
+    const L=hw.filter(r=>r.cat===c).sort((a,b)=>String(b.y).localeCompare(String(a.y)));
+    return `<div class="hwgroup"><h3>${esc(LANG==="en"?CAT_EN[c]:c)} · ${L.length}</h3><div class="hwgrid">${L.map(r=>`<a class="hw" href="${P}robot-hardware-spectrum/?q=${encodeURIComponent(r.n)}"><div class="im${r.im?"":" no"}">${r.im?`<img src="${P}robot-hardware-spectrum/img/${r.id}.jpg" alt="" loading="lazy">`:esc(r.n)}</div><div class="bd"><div class="nm">${esc(r.n)}</div><div class="mt">${esc(tr(r.y))} · ${esc(LANG==="en"?ST_EN[r.st]||r.st:r.st)}${r.p?" · "+esc(tr(r.p)):""}</div>${r.s?`<div class="sp">${esc(tr(r.s))}</div>`:""}</div></a>`).join("")}</div></div>`;
+  }).join("");
+}
+
+function modelRows(md){
+  return `<div class="panel rows">${md.map(m=>`<div class="row"><div class="d">${esc(m.date)}</div><div><div class="t">${esc(m.name)}<span class="chip">${esc(tx("type")[m.type]||m.type)}</span><span class="chip${m.open==="weights"||m.open==="code"?" us":""}">${esc(tx("open")[m.open]||m.open)}</span>${m.params?`<span class="chip">${esc(m.params)}</span>`:""}</div><div class="x">${esc(LANG==="zh"?m.note_zh||m.arch:m.note_en||m.arch)}</div></div><div class="l">${link(m.paper,tx("paper"))}${link(m.code,tx("code"))}${!m.paper&&!m.code?link(m.site,tx("page")):""}</div></div>`).join("")}</div>`;
+}
+
+function dataRows(ds){
+  return `<div class="panel rows">${ds.map(d=>`<div class="row"><div class="d">${esc(d.d)}</div><div><div class="t">${esc(d.n)}${d.open?`<span class="chip us">open</span>`:""}</div><div class="x">${esc(LANG==="zh"?d.note_zh||d.sc_zh:d.note||d.sc)}</div></div><div class="l">${link(d.paper,tx("paper"))}${link(d.site||d.dl,tx("page"))}</div></div>`).join("")}</div>`;
+}
+
+function lbMatrix(e,md){
+  const ids=Object.keys(e.lb||{});if(!ids.length)return "";
+  const boards=[["arena","lbArena","lbArenaS"],["dojo","lbDojo","lbDojoS"],["lab","lbLab","lbLabS"]];
+  const BL={arena:"lbArena",dojo:"lbDojo",lab:"lbLab"};
+  const name=id=>(md.find(m=>m.id===id)||{}).name||id;
+  const cell=(b,n)=>{
+    if(!n)return `<td class="cell dim" data-b="${esc(tx(BL[b]))}">—</td>`;
+    const s=standing(b,n);if(!s)return `<td class="cell dim" data-b="${esc(tx(BL[b]))}">${tx("notOn")}</td>`;
+    if(s.under)return `<td class="cell" data-b="${esc(tx(BL[b]))}"><span class="dim">${tx("under")}</span><span class="sc">${s.score} · ${s.n} ${tx("nevals")}</span></td>`;
+    return `<td class="cell" data-b="${esc(tx(BL[b]))}"><span class="rk">#${s.rank}<small>/ ${s.of}</small></span><span class="sc">${s.score}${s.unit}${s.n?` · ${s.n} ${tx("nevals")}`:""}${s.team?" · †":""}</span><div class="bar"><i style="width:${Math.max(2,Math.min(100,s.frac*100)).toFixed(1)}%"></i></div></td>`;
+  };
+  return `<section><h2>${tx("lb")}<a class="more" href="${P}robot-benchmark-spectrum/">${tx("seeAll")}</a></h2><p class="sub">${tx("lbSub")}</p>
+  <div class="panel tw"><table class="lb"><thead><tr><th></th>${boards.map(([,a,s])=>`<th title="${esc(tx(s))}">${tx(a)}<div style="text-transform:none;letter-spacing:0;font-size:10px;margin-top:2px">${esc(tx(s))}</div></th>`).join("")}</tr></thead><tbody>${
+    ids.map(id=>`<tr><td><b style="font-family:var(--display)">${esc(name(id))}</b></td>${boards.map(([b])=>cell(b,e.lb[id][b])).join("")}</tr>`).join("")
+  }</tbody></table></div><p class="sub" style="margin-top:8px">† ${tx("byTeam")}</p></section>`;
+}
+
+function ecoPanels(eco){
+  const g=[["m","ecoM"],["d","ecoD"],["b","ecoB"],["s","ecoS"]].filter(([k])=>eco[k].length);
+  if(!g.length)return "";
+  const tot=g.reduce((s,[k])=>s+eco[k].length,0);
+  return `<section><h2>${tx("eco")}<span class="n">${tot}</span></h2><p class="sub">${tx("ecoSub")}</p><div class="eco">${g.map(([k,l])=>`<div class="panel"><h3>${tx(l)}<span>${eco[k].length}</span></h3><ul>${eco[k].map(x=>`<li>${x.url?link(x.url,x.name):esc(x.name)} <span class="o">· ${esc(x.org)}</span><span class="h">${esc(String(x.date).slice(0,7))} · ${tx("on")} ${esc(x.hw.join(", "))}</span></li>`).join("")}</ul></div>`).join("")}</div></section>`;
+}
+
+function render(){
+  document.documentElement.lang=LANG==="zh"?"zh-CN":"en";
+  document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[LANG]);
+  document.querySelectorAll("#fLang button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===LANG?"true":"false"));
+  const main=document.getElementById("main");
+  if(!DB){return}
+  const id=new URLSearchParams(location.search).get("id")||DB.co[0].id;
+  const q=s=>`?id=${s}${new URLSearchParams(location.search).has("lang")?"&lang="+LANG:""}`;
+  document.getElementById("picker").innerHTML=`<span class="preview">${tx("preview")}</span><span>${tx("others")}</span>`+DB.co.map(c=>`<a href="${q(c.id)}"${c.id===id?' aria-current="page"':""}>${esc(LANG==="zh"&&c.zh?c.zh:c.name)}</a>`).join("");
+  ENT=DB.co.find(c=>c.id===id);
+  if(!ENT){main.innerHTML=`<div class="status">${tx("missing")}</div>`;return}
+  const e=ENT,J=joinEntity(e);
+  document.title=`${e.name} · Physical Instinct`;
+  const raised=J.fu.reduce((s,r)=>s+(r.amount_usd_m||0),0);
+  const lastVal=J.fu.filter(r=>r.valuation_usd_m!=null).pop();
+  const seg=J.fu.length?SEG[J.fu[J.fu.length-1].segment]:null;
+  const ecoN=Object.values(J.eco).reduce((s,a)=>s+a.length,0);
+  const ct=CTRY[e.c];
+  main.innerHTML=`
+  <div class="hero"><div>
+    <h1>${esc(e.name)}${e.zh?`<span class="zh">${esc(e.zh)}</span>`:""}</h1>
+    <div class="facts">${ct?`<span class="chip ${e.c.toLowerCase()}">${ct[LANG==="zh"?0:1]}</span>`:""}${seg?`<span class="chip">${seg[LANG==="zh"?0:1]}</span>`:""}<span>${tx("hq")} ${esc(LANG==="zh"?e.hq_zh:e.hq_en)}</span><span>${tx("founded")} ${esc(e.founded)}</span>${link(e.site,tx("site")+" ↗")}</div>
+    <p class="blurb">${esc(LANG==="zh"?e.blurb_zh:e.blurb_en)}</p>
+  </div>
+  <div class="kpis">
+    ${kpi(tx("raised"),raised?money(raised):"—","#fund")}${kpi(tx("val"),lastVal?money(lastVal.valuation_usd_m):"—")}${kpi(tx("hwN"),J.hw.length,J.hw.length?"#hw":"")}
+    ${kpi(tx("mdN"),J.md.length,J.md.length?"#md":"")}${kpi(tx("dsN"),J.ds.length,J.ds.length?"#ds":"")}${J.hw.length?kpi(tx("ecoN"),ecoN,ecoN?"#eco":""):""}
+  </div></div>
+  <section id="fund"><h2>${tx("fund")}<span class="n">${J.fu.length}</span><a class="more" href="${P}robot-funding-tracker/?q=${encodeURIComponent(e.match.company[0]||e.name)}">${tx("seeAll")}</a></h2>
+    ${J.fu.length?`<p class="sub">${tx("fundSub")}</p>${fundChart(J.fu)}${fundTable(J.fu)}`:`<div class="panel empty">${tx("noFund")}</div>`}</section>
+  ${lbMatrix(e,J.md)}
+  ${J.md.length?`<section id="md"><h2>${tx("md")}<span class="n">${J.md.length}</span><a class="more" href="${P}robot-model-spectrum/">${tx("seeAll")}</a></h2><p class="sub">${tx("mdSub")}</p>${modelRows(J.md)}</section>`:""}
+  <section id="hw"><h2>${tx("hw")}<span class="n">${J.hw.length}</span>${J.hw.length?`<a class="more" href="${P}robot-hardware-spectrum/?q=${encodeURIComponent(e.match.co[0])}">${tx("seeAll")}</a>`:""}</h2>
+    ${J.hw.length?`<p class="sub">${tx("hwSub")}</p>${hwGrid(J.hw)}`:`<div class="panel empty">${tx("noHw")}</div>`}</section>
+  ${J.ds.length?`<section id="ds"><h2>${tx("ds")}<span class="n">${J.ds.length}</span><a class="more" href="${P}robot-dataset-spectrum/">${tx("seeAll")}</a></h2><p class="sub">${tx("dsSub")}</p>${dataRows(J.ds)}</section>`:""}
+  <div id="eco">${ecoPanels(J.eco)}</div>`;
+  document.getElementById("foot").innerHTML=`<p>${tx("foot1")}</p><p>${tx("foot2")}</p>`;
+  wireTip(J.fu);
+}
+
+function wireTip(fu){
+  const box=document.querySelector(".fchart");if(!box)return;
+  const tip=box.querySelector(".tip");
+  const show=(el)=>{
+    const r=fu[+el.dataset.i],bb=el.getBoundingClientRect(),pb=box.getBoundingClientRect();
+    tip.innerHTML=`<b>${esc(r.date)} · ${esc(r.round)}</b><br>${money(r.amount_usd_m)} <span class="dim">(${esc(r.amount_raw)})</span>${r.valuation_usd_m!=null?`<br>${tx("valu")} ${money(r.valuation_usd_m)}`:""}${r.lead?`<br><span class="dim">${esc(r.lead)}</span>`:""}`;
+    tip.style.opacity=1;
+    const x=Math.min(Math.max(8,bb.left-pb.left+bb.width/2-tip.offsetWidth/2),pb.width-tip.offsetWidth-8);
+    tip.style.left=x+"px";tip.style.top=Math.max(4,bb.top-pb.top+10)+"px";
+  };
+  box.querySelectorAll(".hit").forEach(el=>{el.addEventListener("mouseenter",()=>show(el));el.addEventListener("click",()=>show(el))});
+  box.addEventListener("mouseleave",()=>tip.style.opacity=0);
+}
+
+let RW=0;addEventListener("resize",()=>{const w=document.getElementById("main").clientWidth;if(DB&&Math.abs(w-RW)>40){RW=w;render()}});
+function setLang(l){LANG=l;try{localStorage.setItem("robot-atlas-lang",l)}catch(x){}render()}
+document.querySelectorAll("#fLang button").forEach(b=>b.addEventListener("click",()=>setLang(b.dataset.v)));
+let L0=new URLSearchParams(location.search).get("lang");
+if(L0!=="zh"&&L0!=="en"){L0=null;try{L0=localStorage.getItem("robot-atlas-lang")}catch(x){}}
+LANG=L0==="zh"?"zh":"en";render();
+
+const get=k=>fetch(P+SRC[k]).then(r=>{if(!r.ok)throw new Error(k+" "+r.status);return r.json()});
+const opt=k=>get(k).catch(()=>null);
+Promise.all([get("co"),get("hw"),get("md"),get("ds"),get("fu"),get("bm"),get("sm"),opt("arena"),opt("dojo"),opt("lab")]).then(([co,hw,md,ds,fu,bm,sm,arena,dojo,lab])=>{
+  DB={co:co.companies,hw,md:md.map(m=>Object.assign({},m,{date:String(m.date||"")})),ds,fu,bm,sm,arena,dojo,lab};
+  render();
+}).catch(err=>{document.getElementById("main").innerHTML=`<div class="status">Could not load data (${esc(err.message)}).</div>`});
+</script>
+</body>
+</html>

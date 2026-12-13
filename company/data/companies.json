@@ -1,0 +1,29 @@
+{
+"note": "Entity registry. `match` lists the exact names this company appears under in each dataset (robots.co, models.org, datasets.org, funding.company, benchmarks/sims.org). `lb` maps a models.json id to its entry name on each leaderboard snapshot.",
+"companies": [
+{
+ "id": "unitree",
+ "name": "Unitree Robotics", "zh": "宇树科技",
+ "c": "CN", "hq_en": "Hangzhou, China", "hq_zh": "中国杭州", "founded": "2016",
+ "site": "https://www.unitree.com/",
+ "blurb_en": "Hangzhou maker of quadruped and humanoid robots. The G1 and H1 are among the most common research humanoids, so much of the field's locomotion and whole-body-control work runs on Unitree hardware. Listed on Shanghai's STAR Market in August 2026.",
+ "blurb_zh": "杭州的四足与人形机器人厂商。G1、H1 是科研中最常见的人形平台之一，大量运动控制和全身控制工作都跑在宇树的硬件上。2026 年 8 月在上交所科创板上市。",
+ "match": {"co": ["Unitree Robotics"], "org": ["Unitree Robotics"], "company": ["Unitree Robotics"]},
+ "lb": {}
+},
+{
+ "id": "physical-intelligence",
+ "name": "Physical Intelligence", "zh": "",
+ "c": "US", "hq_en": "San Francisco, USA", "hq_zh": "美国旧金山", "founded": "2024",
+ "site": "https://www.physicalintelligence.company/",
+ "blurb_en": "San Francisco lab building general-purpose robot foundation models, the π series. It builds no robots of its own; π0, π0-FAST and π0.5 weights are open through openpi and serve as the standard VLA baselines on most leaderboards.",
+ "blurb_zh": "旧金山的机器人基础模型公司，做 π 系列通用策略。自己不造机器人；π0、π0-FAST、π0.5 的权重通过 openpi 开源，是多数排行榜上的标准 VLA 基线。",
+ "match": {"co": [], "org": ["Physical Intelligence"], "company": ["Physical Intelligence"]},
+ "lb": {
+  "pi05": {"arena": "pi05_droid", "dojo": "Pi-05", "lab": "π0.5"},
+  "pi0-fast": {"arena": "pi0_fast_droid", "lab": "π0-FAST"},
+  "pi0": {"arena": "pi0_droid", "dojo": "Pi-0", "lab": "π0"}
+ }
+}
+]
+}
