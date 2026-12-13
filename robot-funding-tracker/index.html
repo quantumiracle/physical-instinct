@@ -53,6 +53,15 @@ select{border:1px solid var(--line);background:var(--panel);color:var(--ink);bor
 .count{font-family:var(--mono);font-size:12px;color:var(--muted);margin-left:auto}
 .tablewrap{overflow-x:auto;margin-top:12px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
 table{width:100%;border-collapse:collapse;min-width:1120px}
+.sh{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:4px;border-radius:3px}
+.sh:hover{color:var(--ink)}
+.sh:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sh i{display:inline-block;width:8px;font-style:normal;opacity:.35}
+.sh i::after{content:"↕"}
+th[aria-sort=descending] .sh,th[aria-sort=ascending] .sh{color:var(--ink)}
+th[aria-sort=descending] .sh i,th[aria-sort=ascending] .sh i{opacity:1;color:var(--accent)}
+th[aria-sort=descending] .sh i::after{content:"↓"}
+th[aria-sort=ascending] .sh i::after{content:"↑"}
 th{font:500 11px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);white-space:nowrap}
 td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:top}
 tr:last-child td{border-bottom:0}
@@ -183,14 +192,14 @@ td.amt{white-space:nowrap}
 
   <div class="tablewrap" id="wRounds">
     <table id="tRounds">
-      <thead><tr><th data-i="h_date">日期</th><th data-i="h_co">公司</th><th data-i="h_round">轮次</th><th data-i="h_amt">金额</th><th data-i="h_val">投后估值</th><th data-i="h_inv">投资方</th><th data-i="h_hw">相关硬件</th><th data-i="h_src">来源</th></tr></thead>
+      <thead><tr><th aria-sort="none"><button type="button" class="sh" data-k="date"><span data-i="h_date">日期</span><i aria-hidden="true"></i></button></th><th data-i="h_co">公司</th><th data-i="h_round">轮次</th><th aria-sort="none"><button type="button" class="sh" data-k="amt"><span data-i="h_amt">金额</span><i aria-hidden="true"></i></button></th><th aria-sort="none"><button type="button" class="sh" data-k="val"><span data-i="h_val">投后估值</span><i aria-hidden="true"></i></button></th><th data-i="h_inv">投资方</th><th data-i="h_hw">相关硬件</th><th data-i="h_src">来源</th></tr></thead>
       <tbody id="rows"><tr><td colspan="8" class="state" data-i="loading">正在加载数据…</td></tr></tbody>
     </table>
     <div class="empty" id="empty" data-i="empty" hidden>没有符合条件的记录，换个筛选试试。</div>
   </div>
   <div class="tablewrap" id="wCos" hidden>
     <table id="tCos" class="co">
-      <thead><tr><th data-i="h_co">公司</th><th data-i="hc_total">累计融资（区间内）</th><th data-i="hc_val">最近估值</th><th data-i="hc_n">轮次数</th><th data-i="hc_last">最近一轮</th><th data-i="h_hw">相关硬件</th></tr></thead>
+      <thead><tr><th data-i="h_co">公司</th><th aria-sort="none"><button type="button" class="sh" data-k="total"><span data-i="hc_total">累计融资（区间内）</span><i aria-hidden="true"></i></button></th><th aria-sort="none"><button type="button" class="sh" data-k="cval"><span data-i="hc_val">最近估值</span><i aria-hidden="true"></i></button></th><th aria-sort="none"><button type="button" class="sh" data-k="n"><span data-i="hc_n">轮次数</span><i aria-hidden="true"></i></button></th><th aria-sort="none"><button type="button" class="sh" data-k="last"><span data-i="hc_last">最近一轮</span><i aria-hidden="true"></i></button></th><th data-i="h_hw">相关硬件</th></tr></thead>
       <tbody id="crows"></tbody>
     </table>
     <div class="empty" id="cempty" data-i="empty" hidden>没有符合条件的记录，换个筛选试试。</div>
@@ -224,7 +233,7 @@ td.amt{white-space:nowrap}
 const T={
 zh:{n_hw:"硬件",n_md:"模型",n_ds:"数据集",n_fd:"融资",n_in:"洞察",n_sim:"仿真",n_bm:"评测",n_rt:"技术路线",title:"机器人融资追踪",doc:"机器人融资追踪",bar:"筛选",
  v_rounds:"按轮次",v_cos:"按公司汇总",c_all:"全部",c_US:"美国",c_CN:"中国",c_OT:"其他国家",seg_all:"全部赛道",yr_all:"全部年份",rt_all:"全部轮次",
- s_new:"日期（新→旧）",s_old:"日期（旧→新）",s_amt:"金额（大→小）",q:"搜索公司（中英文）、投资方或备注",
+ s_new:"日期（新→旧）",s_old:"日期（旧→新）",s_amt:"金额（大→小）",s_amt_asc:"金额（小→大）",s_val:"估值（高→低）",s_val_asc:"估值（低→高）",q:"搜索公司（中英文）、投资方或备注",
  h_date:"日期",h_co:"公司",h_round:"轮次",h_amt:"金额",h_val:"投后估值",h_inv:"投资方",h_hw:"相关硬件",h_src:"来源",
  hc_total:"累计融资（区间内）",hc_val:"最近估值",hc_n:"轮次数",hc_last:"最近一轮",
  loading:"正在加载数据…",err:"数据加载失败，请刷新页面重试。",empty:"没有符合条件的记录，换个筛选试试。",
@@ -235,7 +244,7 @@ zh:{n_hw:"硬件",n_md:"模型",n_ds:"数据集",n_fd:"融资",n_in:"洞察",n_s
  l_date:"日期",l_round:"轮次",l_amt:"金额",l_val:"估值",l_inv:"投资方",l_hw:"硬件",l_src:"来源",l_total:"累计",l_n:"轮次",l_last:"最近"},
 en:{n_hw:"Hardware",n_md:"Models",n_ds:"Datasets",n_fd:"Funding",n_in:"Insights",n_sim:"Simulation",n_bm:"Benchmarks",n_rt:"Tech Routes",title:"Robotics Funding Tracker",doc:"Robotics Funding Tracker",bar:"Filters",
  v_rounds:"Rounds",v_cos:"By company",c_all:"All",c_US:"US",c_CN:"China",c_OT:"Other",seg_all:"All segments",yr_all:"All years",rt_all:"All round types",
- s_new:"Date (newest first)",s_old:"Date (oldest first)",s_amt:"Amount (largest first)",q:"Search company (EN/中文), investor or note",
+ s_new:"Date (newest first)",s_old:"Date (oldest first)",s_amt:"Amount (largest first)",s_amt_asc:"Amount (smallest first)",s_val:"Valuation (highest first)",s_val_asc:"Valuation (lowest first)",q:"Search company (EN/中文), investor or note",
  h_date:"Date",h_co:"Company",h_round:"Round",h_amt:"Amount",h_val:"Post-money",h_inv:"Investors",h_hw:"Hardware",h_src:"Source",
  hc_total:"Raised (in range)",hc_val:"Latest valuation",hc_n:"Rounds",hc_last:"Latest round",
  loading:"Loading data…",err:"Could not load the data. Please reload the page.",empty:"No records match these filters.",
@@ -269,7 +278,7 @@ const segL=s=>(SEG[s]||[s,s])[I()], rtL=s=>(RT[s]||[s,s])[I()];
 const ctyL=s=>LANG==="en"?(CTY[s]||s):s;
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const fm=v=>v==null?"":v>=1000?`$${(v/1000).toFixed(v>=10000?1:2).replace(/\.?0+$/,"")}B`:`$${v>=100?Math.round(v):(+v).toFixed(1).replace(/\.0$/,"")}M`;
-const st={view:"rounds",country:"all",seg:"all",year:"all",rt:"all",sort:"new",q:""};
+const st={view:"rounds",country:"all",seg:"all",year:"all",rt:"all",sort:"new",csort:"total",q:""};
 const counted=d=>d.round_type!=="ma"&&d.amount_usd_m!=null;
 function flag(d){
   if(d.country==="US"&&!d.cty)return `<span class="chip us">${tx("c_US")}</span>`;
@@ -289,9 +298,10 @@ function match(d){
 }
 function list(){
   let L=D.filter(match);
-  if(st.sort==="old")L=L.slice().sort((a,b)=>a.date.localeCompare(b.date));
-  else if(st.sort==="amt")L=L.slice().sort((a,b)=>(b.amount_usd_m??-1)-(a.amount_usd_m??-1)||b.date.localeCompare(a.date));
-  else L=L.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  /* Undisclosed amounts / valuations always sink to the bottom, whichever direction. */
+  const num=(k,dir)=>(a,b)=>(a[k]==null)-(b[k]==null)||dir*((a[k]??0)-(b[k]??0))||b.date.localeCompare(a.date);
+  const by={old:(a,b)=>a.date.localeCompare(b.date),amt:num("amount_usd_m",-1),amt_asc:num("amount_usd_m",1),val:num("valuation_usd_m",-1),val_asc:num("valuation_usd_m",1)}[st.sort]||((a,b)=>b.date.localeCompare(a.date));
+  L=L.slice().sort(by);
   return L;
 }
 function amtCell(d){
@@ -330,7 +340,9 @@ function companies(L){
     if(!c.zh&&d.zh)c.zh=d.zh;
     if(!c.website&&d.website)c.website=d.website;
   }
-  return [...m.values()].sort((a,b)=>b.total-a.total||b.n-a.n||a.company.localeCompare(b.company));
+  const [k,asc]=st.csort.split("_"),dir=asc?1:-1,tie=(a,b)=>b.total-a.total||a.company.localeCompare(b.company);
+  const key={total:c=>c.total>0?c.total:null,cval:c=>c.val,n:c=>c.n,last:c=>c.last.date}[k];
+  return [...m.values()].sort((a,b)=>{const x=key(a),y=key(b);return (x==null)-(y==null)||(x<y?-dir:x>y?dir:0)||tie(a,b)});
 }
 function crow(c){
   return `<tr>
@@ -389,8 +401,13 @@ function chart(L){
   el.querySelectorAll(".hit").forEach(h=>{h.addEventListener("mouseenter",()=>show(h));h.addEventListener("focus",()=>show(h));h.addEventListener("click",()=>show(h));h.addEventListener("mouseleave",hide);h.addEventListener("blur",hide);});
   document.getElementById("chS").textContent=tx("ch_s");
 }
+/* Clickable headers: first click sorts largest / newest first, a second click flips it. */
+const HDR={date:["sort","new","old"],amt:["sort","amt","amt_asc"],val:["sort","val","val_asc"],total:["csort","total","total_asc"],cval:["csort","cval","cval_asc"],n:["csort","n","n_asc"],last:["csort","last","last_asc"]};
+document.querySelectorAll(".sh").forEach(b=>b.addEventListener("click",()=>{const [key,d,a]=HDR[b.dataset.k];st[key]=st[key]===d?a:d;if(key==="sort")document.getElementById("fSort").value=st.sort;limit=100;render();}));
+function sortMarks(){document.querySelectorAll(".sh").forEach(b=>{const [key,d,a]=HDR[b.dataset.k];b.parentElement.setAttribute("aria-sort",st[key]===d?"descending":st[key]===a?"ascending":"none")});}
 function render(){
   if(!D.length)return;
+  sortMarks();
   const L=list();kpis(L);chart(L);
   const isR=st.view==="rounds";
   document.getElementById("wRounds").hidden=!isR;document.getElementById("wCos").hidden=isR;
@@ -413,7 +430,7 @@ function opts(){
   set("fSeg","seg_all",Object.keys(SEG).map(k=>[k,segL(k)+" ("+D.filter(d=>d.segment===k).length+")"]),"seg");
   set("fYear","yr_all",years.map(y=>[y,y]),"year");
   set("fRound","rt_all",Object.keys(RT).map(k=>[k,rtL(k)]),"rt");
-  const so=document.getElementById("fSort");so.innerHTML=["new","old","amt"].map(v=>`<option value="${v}">${esc(tx("s_"+v))}</option>`).join("");so.value=st.sort;
+  const so=document.getElementById("fSort");so.innerHTML=["new","old","amt","amt_asc","val","val_asc"].map(v=>`<option value="${v}">${esc(tx("s_"+v))}</option>`).join("");so.value=st.sort;
 }
 function seg(id,key){
   const el=document.getElementById(id);
