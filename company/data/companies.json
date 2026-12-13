@@ -1,29 +1,2086 @@
 {
-"note": "Entity registry. `match` lists the exact names this company appears under in each dataset (robots.co, models.org, datasets.org, funding.company, benchmarks/sims.org). `lb` maps a models.json id to its entry name on each leaderboard snapshot.",
-"companies": [
-{
- "id": "unitree",
- "name": "Unitree Robotics", "zh": "宇树科技",
- "c": "CN", "hq_en": "Hangzhou, China", "hq_zh": "中国杭州", "founded": "2016",
- "site": "https://www.unitree.com/",
- "blurb_en": "Hangzhou maker of quadruped and humanoid robots. The G1 and H1 are among the most common research humanoids, so much of the field's locomotion and whole-body-control work runs on Unitree hardware. Listed on Shanghai's STAR Market in August 2026.",
- "blurb_zh": "杭州的四足与人形机器人厂商。G1、H1 是科研中最常见的人形平台之一，大量运动控制和全身控制工作都跑在宇树的硬件上。2026 年 8 月在上交所科创板上市。",
- "match": {"co": ["Unitree Robotics"], "org": ["Unitree Robotics"], "company": ["Unitree Robotics"]},
- "lb": {}
-},
-{
- "id": "physical-intelligence",
- "name": "Physical Intelligence", "zh": "",
- "c": "US", "hq_en": "San Francisco, USA", "hq_zh": "美国旧金山", "founded": "2024",
- "site": "https://www.physicalintelligence.company/",
- "blurb_en": "San Francisco lab building general-purpose robot foundation models, the π series. It builds no robots of its own; π0, π0-FAST and π0.5 weights are open through openpi and serve as the standard VLA baselines on most leaderboards.",
- "blurb_zh": "旧金山的机器人基础模型公司，做 π 系列通用策略。自己不造机器人；π0、π0-FAST、π0.5 的权重通过 openpi 开源，是多数排行榜上的标准 VLA 基线。",
- "match": {"co": [], "org": ["Physical Intelligence"], "company": ["Physical Intelligence"]},
- "lb": {
-  "pi05": {"arena": "pi05_droid", "dojo": "Pi-05", "lab": "π0.5"},
-  "pi0-fast": {"arena": "pi0_fast_droid", "lab": "π0-FAST"},
-  "pi0": {"arena": "pi0_droid", "dojo": "Pi-0", "lab": "π0"}
- }
-}
-]
+ "note": "Company registry, built by build_companies.py from blurbs_*.py. Entries with `match` list exact table names; the rest are joined on a normalized name plus `also`. `lb` maps a models.json id (or a label) to its entry name on each leaderboard snapshot.",
+ "companies": [
+  {
+   "id": "unitree",
+   "name": "Unitree Robotics",
+   "zh": "宇树科技",
+   "c": "CN",
+   "hq_en": "Hangzhou, China",
+   "hq_zh": "中国杭州",
+   "founded": "2016",
+   "site": "https://www.unitree.com/",
+   "blurb_en": "Hangzhou maker of quadruped and humanoid robots. The G1 and H1 are among the most common research humanoids, so much of the field's locomotion and whole-body-control work runs on Unitree hardware. Listed on Shanghai's STAR Market in August 2026.",
+   "blurb_zh": "杭州的四足与人形机器人厂商。G1、H1 是科研中最常见的人形平台之一，大量运动控制和全身控制工作都跑在宇树的硬件上。2026 年 8 月在上交所科创板上市。",
+   "match": {
+    "co": [
+     "Unitree Robotics"
+    ],
+    "org": [
+     "Unitree Robotics"
+    ],
+    "company": [
+     "Unitree Robotics"
+    ]
+   },
+   "lb": {}
+  },
+  {
+   "id": "physical-intelligence",
+   "name": "Physical Intelligence",
+   "zh": "",
+   "c": "US",
+   "hq_en": "San Francisco, USA",
+   "hq_zh": "美国旧金山",
+   "founded": "2024",
+   "site": "https://www.physicalintelligence.company/",
+   "blurb_en": "San Francisco lab building general-purpose robot foundation models, the π series. It builds no robots of its own; π0, π0-FAST and π0.5 weights are open through openpi and serve as the standard VLA baselines on most leaderboards.",
+   "blurb_zh": "旧金山的机器人基础模型公司，做 π 系列通用策略。自己不造机器人；π0、π0-FAST、π0.5 的权重通过 openpi 开源，是多数排行榜上的标准 VLA 基线。",
+   "match": {
+    "co": [],
+    "org": [
+     "Physical Intelligence"
+    ],
+    "company": [
+     "Physical Intelligence"
+    ]
+   },
+   "lb": {
+    "pi05": {
+     "arena": "pi05_droid",
+     "dojo": "Pi-05",
+     "lab": "π0.5"
+    },
+    "pi0-fast": {
+     "arena": "pi0_fast_droid",
+     "lab": "π0-FAST"
+    },
+    "pi0": {
+     "arena": "pi0_droid",
+     "dojo": "Pi-0",
+     "lab": "π0"
+    }
+   }
+  },
+  {
+   "id": "agibot",
+   "name": "AgiBot",
+   "also": [
+    "AGIBOT"
+   ],
+   "blurb_en": "Shanghai humanoid maker founded by ex-Huawei engineer Peng Zhihui (Zhihuijun). Ships the full-size A-series, wheeled G-series and compact X-series humanoids, OmniHand dexterous hands, and the GO / Genie Envisioner models; took control of STAR-listed Swancor in 2025.",
+   "blurb_zh": "上海人形机器人公司，由前华为工程师彭志辉（稚晖君）创立。产品覆盖全尺寸 A 系列、轮式 G 系列和小型 X 系列人形，OmniHand 灵巧手，以及 GO 和 Genie Envisioner 模型；2025 年控股科创板上市公司上纬新材。",
+   "lb": {
+    "GO-3 Nano Preview": {
+     "dojo": "GO-3 Nano Preview"
+    },
+    "agibot-go1": {
+     "dojo": "GO-1"
+    }
+   }
+  },
+  {
+   "id": "x-square-robot",
+   "name": "X Square Robot",
+   "also": [],
+   "blurb_en": "Shenzhen embodied-AI company founded in late 2023 that builds its own end-to-end robot foundation models (the open-source WALL-OSS series) and wheeled dual-arm robots. One of China's most heavily funded model companies.",
+   "blurb_zh": "深圳的具身智能公司，2023 年底成立，自研端到端机器人基础模型（开源 WALL-OSS 系列）和轮式双臂机器人，是国内融资最多的模型公司之一。",
+   "lb": {
+    "wall-oss-10-lite": {
+     "dojo": "WALL-OSS-1.0-lite"
+    }
+   }
+  },
+  {
+   "id": "ubtech-robotics",
+   "name": "UBTech Robotics",
+   "also": [
+    "UBTECH Robotics"
+   ],
+   "blurb_en": "Shenzhen robot maker listed in Hong Kong (9880.HK) since 2023. Its Walker S humanoids work in car and electronics factories, and it has funded itself through a long run of share placements.",
+   "blurb_zh": "深圳机器人公司，2023 年在港交所上市（9880.HK）。Walker S 系列人形在汽车和电子工厂做实训，上市后靠多轮配股持续融资。",
+   "lb": {}
+  },
+  {
+   "id": "galaxea",
+   "name": "Galaxea",
+   "also": [
+    "Galaxea Dynamics"
+   ],
+   "blurb_en": "Beijing company building wheeled dual-arm mobile manipulators (R1 series) together with its own G0 / G0.5 VLA models, which appear on the RoboDojo leaderboard.",
+   "blurb_zh": "北京的具身智能公司，做轮式双臂移动操作机器人（R1 系列）和自研 G0 / G0.5 VLA 模型，后者参与了 RoboDojo 排行榜。",
+   "lb": {
+    "galaxea-g05": {
+     "arena": "G0.5-Droid-AR",
+     "dojo": "GalaxeaVLA (G0.5)"
+    },
+    "galaxea-g0": {
+     "dojo": "GalaxeaVLA (G0)"
+    }
+   }
+  },
+  {
+   "id": "limx-dynamics",
+   "name": "LimX Dynamics",
+   "also": [
+    "Limx Dynamics"
+   ],
+   "blurb_en": "Shenzhen legged-robot company known for strong locomotion control. Makes the TRON biped and wheeled-legged platforms and the Oli full-size humanoid.",
+   "blurb_zh": "深圳的足式机器人公司，以运动控制见长。产品有 TRON 双足 / 轮足平台和 Oli 全尺寸人形。",
+   "lb": {}
+  },
+  {
+   "id": "linkerbot",
+   "name": "Linkerbot",
+   "also": [
+    "LINKERBOT"
+   ],
+   "blurb_en": "Dexterous-hand specialist with one of the widest hand lines in the market, from low-cost L-series to high-DoF tactile models, plus its own arms.",
+   "blurb_zh": "灵巧手专业厂商，产品线覆盖低成本 L 系列到高自由度带触觉的型号，也自研机械臂。",
+   "lb": {}
+  },
+  {
+   "id": "robot-era",
+   "name": "Robot Era",
+   "also": [
+    "Robotera"
+   ],
+   "blurb_en": "Tsinghua-incubated humanoid company in Beijing. Builds the STAR / L7 humanoids and XHAND dexterous hands, and the VPP2 video-prediction policy on the RoboDojo leaderboard.",
+   "blurb_zh": "清华孵化的北京人形机器人公司，产品有 STAR 和 L7 人形、XHAND 灵巧手，以及参与 RoboDojo 排行榜的 VPP2 视频预测策略。",
+   "lb": {
+    "VPP2": {
+     "dojo": "VPP2"
+    },
+    "VPP2-Preview": {
+     "dojo": "VPP2-Preview"
+    }
+   }
+  },
+  {
+   "id": "spirit-ai",
+   "name": "Spirit AI",
+   "also": [],
+   "blurb_en": "Embodied-AI company building the Moz humanoid and the Spirit VLA models; raised about CNY 5B within months in 2026.",
+   "blurb_zh": "具身智能公司，做 Moz 人形和 Spirit VLA 模型，2026 年数月内融资约 50 亿元。",
+   "lb": {
+    "spirit-v15": {
+     "dojo": "Spirit v1.5"
+    }
+   }
+  },
+  {
+   "id": "ai-robotics",
+   "name": "AI² Robotics",
+   "also": [],
+   "blurb_en": "Shenzhen company building the AlphaBot wheeled humanoids and its own VLA models, deployed in car, semiconductor and logistics plants.",
+   "blurb_zh": "深圳的具身智能公司，做 AlphaBot 轮式人形和自研 VLA 模型，在汽车、半导体和物流场景落地。",
+   "lb": {}
+  },
+  {
+   "id": "galbot",
+   "name": "Galbot",
+   "also": [
+    "Beijing Galbot AI Co., Ltd."
+   ],
+   "blurb_en": "Beijing company linked to Peking University, building wheeled dual-arm humanoids trained largely in simulation with synthetic data (GraspVLA). Its 2024 angel round was a record for Chinese embodied AI.",
+   "blurb_zh": "与北京大学关系密切的北京具身智能公司，做轮式双臂人形，训练大量依赖仿真合成数据（GraspVLA）。2024 年的天使轮创下国内具身智能纪录。",
+   "lb": {}
+  },
+  {
+   "id": "kepler-exploration-robotics",
+   "name": "Kepler Exploration Robotics",
+   "also": [
+    "Kepler Exploration Robot Co."
+   ],
+   "blurb_en": "Shanghai humanoid maker of the K2 Bumblebee general-purpose humanoid; Kelin (Ke Li sensors) moved to take majority control in 2026.",
+   "blurb_zh": "上海人形机器人公司，产品为 K2 大黄蜂通用人形。2026 年柯力传感收购其控股权。",
+   "lb": {}
+  },
+  {
+   "id": "paxini",
+   "name": "PaXini",
+   "also": [
+    "PaXini (PaXini Tech)"
+   ],
+   "blurb_en": "Tactile-sensing company that grew into dexterous hands (DexH series) and its own humanoid, Tora; also runs large tactile data-collection operations.",
+   "blurb_zh": "触觉传感器公司，扩展到 DexH 系列灵巧手和自研人形 Tora，也在做大规模触觉数据采集。",
+   "lb": {}
+  },
+  {
+   "id": "astribot",
+   "name": "Astribot",
+   "also": [],
+   "blurb_en": "Shenzhen company making the Astribot S1, a cable-driven wheeled humanoid designed for fast, compliant household and service manipulation.",
+   "blurb_zh": "深圳的人形机器人公司，产品 Astribot S1 是绳驱的轮式人形，主打快速、柔顺的家庭和服务操作。",
+   "lb": {}
+  },
+  {
+   "id": "booster-robotics",
+   "name": "Booster Robotics",
+   "also": [],
+   "blurb_en": "Beijing maker of small and mid-size humanoids (T1, K1) popular for RoboCup soccer, education and research.",
+   "blurb_zh": "北京人形机器人公司，做小型和中型人形（T1、K1），在 RoboCup 足球、教育和科研中很常见。",
+   "lb": {}
+  },
+  {
+   "id": "deep-robotics",
+   "name": "Deep Robotics",
+   "also": [],
+   "blurb_en": "Hangzhou legged-robot company best known for industrial quadrupeds (Jueying / X30) used in power and tunnel inspection; filed for a STAR Market IPO in 2026.",
+   "blurb_zh": "杭州的足式机器人公司，以绝影 / X30 工业四足闻名，用于电力和隧道巡检。2026 年申报科创板上市。",
+   "lb": {}
+  },
+  {
+   "id": "engineai",
+   "name": "EngineAI",
+   "also": [
+    "EngineAI Robotics"
+   ],
+   "blurb_en": "Shenzhen humanoid maker of the SE01, PM01 and T800 humanoids, known for agile walking and running demos.",
+   "blurb_zh": "深圳的人形机器人公司，产品有 SE01、PM01 和 T800，以灵活的步行和跑步演示著称。",
+   "lb": {}
+  },
+  {
+   "id": "mech-mind",
+   "name": "Mech-Mind",
+   "also": [],
+   "blurb_en": "Beijing industrial 3D-vision company whose cameras and software guide robot arms in picking, depalletizing and assembly.",
+   "blurb_zh": "北京的工业 3D 视觉公司，相机和软件用来引导机械臂做抓取、拆垛和装配。",
+   "lb": {}
+  },
+  {
+   "id": "noematrix",
+   "name": "Noematrix",
+   "also": [],
+   "blurb_en": "Shanghai embodied-AI 'brain' company incubated by Flexiv, focused on force-aware manipulation models.",
+   "blurb_zh": "上海的具身智能“大脑”公司，由非夕科技孵化，专注力控操作模型。",
+   "lb": {}
+  },
+  {
+   "id": "casbot",
+   "name": "CASBOT",
+   "also": [
+    "CASBOT / Beijing Zhongke Huiling Robotics Technology Co., Ltd."
+   ],
+   "blurb_en": "Beijing humanoid company (Zhongke Huiling) with roots at the Chinese Academy of Sciences, making the CASBOT humanoids and hands.",
+   "blurb_zh": "北京的人形机器人公司（中科慧灵），源自中科院体系，做 CASBOT 系列人形和灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "d-robotics",
+   "name": "D-Robotics",
+   "also": [],
+   "blurb_en": "Horizon Robotics spin-off that makes the RDK compute boards and Sunrise chips used in consumer and research robots.",
+   "blurb_zh": "地平线分拆出的机器人计算公司，做 RDK 开发板和旭日芯片，用于消费级和科研机器人。",
+   "lb": {}
+  },
+  {
+   "id": "daimon-robotics",
+   "name": "Daimon Robotics",
+   "also": [],
+   "blurb_en": "HKUST spin-out building visuotactile sensors and tactile dexterous hands.",
+   "blurb_zh": "港科大分拆的公司，做视触觉传感器和带触觉的灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "dexmal",
+   "name": "Dexmal",
+   "also": [],
+   "blurb_en": "Beijing robot-model company founded by former Megvii researchers; its DM0 / DM0.5 VLAs appear on the RoboDojo leaderboard.",
+   "blurb_zh": "由前旷视研究员创立的北京机器人模型公司，DM0 / DM0.5 VLA 参与了 RoboDojo 排行榜。",
+   "lb": {
+    "DM0.5": {
+     "dojo": "DM0.5"
+    },
+    "DM0": {
+     "dojo": "DM0"
+    }
+   }
+  },
+  {
+   "id": "flexiv",
+   "name": "Flexiv",
+   "also": [],
+   "blurb_en": "Shanghai and Silicon Valley maker of adaptive, force-controlled robot arms (Rizon); also incubated Noematrix.",
+   "blurb_zh": "上海与硅谷两地的力控机械臂公司，产品为 Rizon 自适应机械臂，并孵化了穹彻智能。",
+   "lb": {}
+  },
+  {
+   "id": "leju-robotics",
+   "name": "Leju Robotics",
+   "also": [],
+   "blurb_en": "Shenzhen maker of the Kuavo humanoids, an early Chinese humanoid supplier that filed for a ChiNext IPO in 2026.",
+   "blurb_zh": "深圳的人形机器人公司，产品为夸父 Kuavo 系列，是国内较早的人形供应商，2026 年申报创业板上市。",
+   "lb": {}
+  },
+  {
+   "id": "lightwheel",
+   "name": "Lightwheel",
+   "also": [],
+   "blurb_en": "Simulation and synthetic-data company that builds physics assets and evaluation environments for robot learning, including NVIDIA's Isaac Lab-Arena.",
+   "blurb_zh": "仿真与合成数据公司，为机器人学习做物理资产和评测环境，参与了 NVIDIA 的 Isaac Lab-Arena。",
+   "lb": {}
+  },
+  {
+   "id": "magiclab",
+   "name": "MagicLab",
+   "also": [],
+   "blurb_en": "Suzhou humanoid company making the MagicBot humanoids and MagicHand dexterous hands, plus the Magic-W0 world model.",
+   "blurb_zh": "苏州的人形机器人公司，做 MagicBot 系列人形和 MagicHand 灵巧手，以及 Magic-W0 世界模型。",
+   "lb": {}
+  },
+  {
+   "id": "noetix-robotics",
+   "name": "Noetix Robotics",
+   "also": [],
+   "blurb_en": "Beijing maker of low-cost small humanoids (N2, Bumi) aimed at education and consumers.",
+   "blurb_zh": "北京的人形机器人公司，做面向教育和消费者的低价小型人形（N2、Bumi）。",
+   "lb": {}
+  },
+  {
+   "id": "psibot",
+   "name": "PsiBot",
+   "also": [],
+   "blurb_en": "Embodied-AI company focused on dexterous manipulation, with its own hands, data-collection gear and the Psi models.",
+   "blurb_zh": "具身智能公司，专注灵巧操作，自研灵巧手、数据采集设备和 Psi 系列模型。",
+   "lb": {}
+  },
+  {
+   "id": "tars-robotics",
+   "name": "TARS Robotics",
+   "also": [],
+   "blurb_en": "Embodied-AI company founded by former autonomous-driving executives, building robot foundation models trained from human-centric data; raised record angel rounds in 2025.",
+   "blurb_zh": "由前自动驾驶高管创立的具身智能公司，用以人为中心的数据训练机器人基础模型，2025 年天使轮金额创纪录。",
+   "lb": {}
+  },
+  {
+   "id": "unix-ai",
+   "name": "UniX AI",
+   "also": [
+    "Unix Group"
+   ],
+   "blurb_en": "Humanoid company building wheeled household and service humanoids (Wanda series).",
+   "blurb_zh": "人形机器人公司，做面向家庭和服务场景的轮式人形（Wanda 系列）。",
+   "lb": {}
+  },
+  {
+   "id": "dobot",
+   "name": "Dobot",
+   "also": [],
+   "blurb_en": "Shenzhen cobot maker listed in Hong Kong in 2024, with a broad line of collaborative and educational arms and the Atom humanoid.",
+   "blurb_zh": "深圳的协作机械臂公司，2024 年港股上市，产品覆盖协作臂、教育臂和 Atom 人形。",
+   "lb": {}
+  },
+  {
+   "id": "fairino",
+   "name": "FAIRINO",
+   "also": [],
+   "blurb_en": "Cobot-arm maker known for low-priced FR-series collaborative arms, expanding into force-controlled humanoid arms.",
+   "blurb_zh": "协作机械臂厂商，以低价 FR 系列协作臂著称，正扩展到人形机器人用的力控手臂。",
+   "lb": {}
+  },
+  {
+   "id": "forwardx-robotics",
+   "name": "ForwardX Robotics",
+   "also": [],
+   "blurb_en": "Beijing maker of vision-guided warehouse AMRs and autonomous forklifts.",
+   "blurb_zh": "北京的仓储机器人公司，做视觉导航 AMR 和无人叉车。",
+   "lb": {}
+  },
+  {
+   "id": "fourier",
+   "name": "Fourier",
+   "also": [
+    "Fourier Intelligence"
+   ],
+   "blurb_en": "Shanghai company that started in rehabilitation robotics and now makes the GR-series humanoids and its own dexterous hands.",
+   "blurb_zh": "上海公司，起家于康复机器人，现做 GR 系列人形和自研灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "genisom-ai",
+   "name": "GENISOM AI",
+   "also": [],
+   "blurb_en": "Chinese humanoid company reporting over 15,000 units sold by its 2026 Series B.",
+   "blurb_zh": "国内人形机器人公司，2026 年 B 轮时称销量已超 1.5 万台。",
+   "lb": {}
+  },
+  {
+   "id": "guozi",
+   "name": "GUOZI",
+   "also": [],
+   "blurb_en": "Hangzhou maker of logistics and inspection AMRs.",
+   "blurb_zh": "杭州的物流与巡检移动机器人公司。",
+   "lb": {}
+  },
+  {
+   "id": "geek",
+   "name": "Geek+",
+   "also": [],
+   "blurb_en": "Beijing warehouse-robot company listed in Hong Kong in 2025; one of the largest suppliers of goods-to-person AMRs, now also showing a humanoid.",
+   "blurb_zh": "北京的仓储机器人公司，2025 年港股上市，是货到人 AMR 的主要供应商之一，也推出了人形机器人。",
+   "lb": {}
+  },
+  {
+   "id": "gewu-tongzhi",
+   "name": "Gewu Tongzhi",
+   "also": [],
+   "blurb_en": "Early-stage company building physics-based world models for dexterous manipulation.",
+   "blurb_zh": "早期公司，做面向灵巧操作的物理世界模型。",
+   "lb": {}
+  },
+  {
+   "id": "gigaai",
+   "name": "GigaAI",
+   "also": [],
+   "blurb_en": "World-model company serving both autonomous driving and embodied AI, with the GigaWorld models and its own mobile manipulator.",
+   "blurb_zh": "世界模型公司，同时服务自动驾驶和具身智能，有 GigaWorld 系列模型和自研移动操作机器人。",
+   "lb": {}
+  },
+  {
+   "id": "horizon-robotics",
+   "name": "Horizon Robotics",
+   "also": [],
+   "blurb_en": "Beijing maker of edge-AI chips for driver assistance and robots, listed in Hong Kong in 2024; parent of D-Robotics, also active in robot world models (HWM).",
+   "blurb_zh": "北京的端侧 AI 芯片公司，用于辅助驾驶和机器人，2024 年港股上市；地瓜机器人的母公司，也在做机器人世界模型（HWM）。",
+   "lb": {
+    "HWM-0 Preview": {
+     "dojo": "HWM-0 Preview"
+    },
+    "HWM-CogWAM": {
+     "dojo": "HWM-CogWAM"
+    }
+   }
+  },
+  {
+   "id": "huixi-intelligence",
+   "name": "Huixi Intelligence",
+   "also": [],
+   "blurb_en": "Chip company designing high-compute processors for embodied AI.",
+   "blurb_zh": "为具身智能设计高算力芯片的公司。",
+   "lb": {}
+  },
+  {
+   "id": "liqing-intelligence",
+   "name": "Liqing Intelligence",
+   "also": [],
+   "blurb_en": "Early-stage company providing physical-AI data collection, simulation and evaluation.",
+   "blurb_zh": "早期公司，提供物理 AI 的数据采集、仿真和评测服务。",
+   "lb": {}
+  },
+  {
+   "id": "mosi-intelligence",
+   "name": "MOSI Intelligence",
+   "also": [],
+   "blurb_en": "Company building real-time multimodal (speech and vision) foundation models for robots and devices.",
+   "blurb_zh": "做实时多模态（语音和视觉）基础模型的公司，面向机器人和终端设备。",
+   "lb": {}
+  },
+  {
+   "id": "mogan-technology",
+   "name": "Mogan Technology",
+   "also": [],
+   "blurb_en": "Maker of whole-body tactile skin for humanoids.",
+   "blurb_zh": "做人形机器人全身触觉皮肤的公司。",
+   "lb": {}
+  },
+  {
+   "id": "moxian-technology",
+   "name": "Moxian Technology",
+   "also": [],
+   "blurb_en": "Maker of data-collection gloves and tactile sensors.",
+   "blurb_zh": "做数据采集手套和触觉传感器的公司。",
+   "lb": {}
+  },
+  {
+   "id": "noitom-robotics",
+   "name": "Noitom Robotics",
+   "also": [
+    "Noitom"
+   ],
+   "blurb_en": "Robotics arm of motion-capture company Noitom (Perception Neuron), providing multimodal training-data capture.",
+   "blurb_zh": "动捕公司诺亦腾（Perception Neuron）的机器人业务，提供多模态训练数据采集。",
+   "lb": {}
+  },
+  {
+   "id": "ola-wanxiang",
+   "name": "Ola Wanxiang",
+   "also": [],
+   "blurb_en": "Early-stage home-robot company building a dual-arm mobile base.",
+   "blurb_zh": "早期家庭机器人公司，做双臂移动底盘。",
+   "lb": {}
+  },
+  {
+   "id": "ruoyu-technology",
+   "name": "Ruoyu Technology",
+   "also": [],
+   "blurb_en": "Company building a multimodal robot 'brain' model.",
+   "blurb_zh": "做多模态机器人“大脑”模型的公司。",
+   "lb": {}
+  },
+  {
+   "id": "sankai-electromechanical",
+   "name": "Sankai Electromechanical",
+   "also": [],
+   "blurb_en": "Supplier of reducers and actuators for humanoid joints.",
+   "blurb_zh": "人形机器人关节减速器和执行器供应商。",
+   "lb": {}
+  },
+  {
+   "id": "vita-dynamics",
+   "name": "Vita Dynamics",
+   "also": [],
+   "blurb_en": "Consumer robot-dog company seeded by Horizon Robotics and Hillhouse.",
+   "blurb_zh": "消费级机器狗公司，种子轮由地平线和高瓴领投。",
+   "lb": {}
+  },
+  {
+   "id": "x-humanoid",
+   "name": "X-Humanoid",
+   "also": [
+    "Beijing Humanoid Robot Innovation Center (X-Humanoid)"
+   ],
+   "blurb_en": "Beijing Humanoid Robot Innovation Center, a state-backed lab behind the Tiangong humanoids and the open Pelican-VL / XR-1 models; Tiangong won the 2025 humanoid half-marathon.",
+   "blurb_zh": "北京人形机器人创新中心，国家级平台，做天工系列人形和开源的 Pelican-VL、XR-1 模型；天工赢得 2025 年人形机器人半程马拉松。",
+   "lb": {}
+  },
+  {
+   "id": "xpeng-robotics",
+   "name": "XPeng Robotics",
+   "also": [
+    "Xpeng",
+    "XPeng"
+   ],
+   "blurb_en": "Humanoid unit of carmaker XPeng, building the IRON humanoid on XPeng's in-house chips and VLA stack; raised its first external round in 2026.",
+   "blurb_zh": "小鹏汽车的人形机器人业务，基于小鹏自研芯片和 VLA 体系做 IRON 人形，2026 年完成首轮外部融资。",
+   "lb": {}
+  },
+  {
+   "id": "xianyin-weilai",
+   "name": "Xianyin Weilai",
+   "also": [],
+   "blurb_en": "Maker of cable-driven flexible robot arms.",
+   "blurb_zh": "做绳驱柔性机械臂的公司。",
+   "lb": {}
+  },
+  {
+   "id": "xingyi-intelligence",
+   "name": "Xingyi Intelligence",
+   "also": [],
+   "blurb_en": "Early-stage egocentric (first-person) data-collection company.",
+   "blurb_zh": "早期公司，做第一人称视角的数据采集。",
+   "lb": {}
+  },
+  {
+   "id": "xynova",
+   "name": "Xynova",
+   "also": [],
+   "blurb_en": "Hangzhou dexterous-hand maker (Prima, Flex series) that raised nearly CNY 1B within six months.",
+   "blurb_zh": "杭州的灵巧手公司（Prima、Flex 系列），半年内融资近 10 亿元。",
+   "lb": {}
+  },
+  {
+   "id": "yita-dynamics",
+   "name": "Yita Dynamics",
+   "also": [],
+   "blurb_en": "Maker of compliant force-controlled arms and joint modules.",
+   "blurb_zh": "做柔顺力控机械臂和关节模组的公司。",
+   "lb": {}
+  },
+  {
+   "id": "yuanli-wuxian",
+   "name": "Yuanli Wuxian",
+   "also": [],
+   "blurb_en": "Company building an embodied 'brain' around a causal world model.",
+   "blurb_zh": "围绕因果世界模型做具身“大脑”的公司。",
+   "lb": {}
+  },
+  {
+   "id": "yundie-technology",
+   "name": "Yundie Technology",
+   "also": [],
+   "blurb_en": "Company building the RoboForge embodied-brain platform.",
+   "blurb_zh": "做 RoboForge 具身大脑平台的公司。",
+   "lb": {}
+  },
+  {
+   "id": "bensu-intelligence",
+   "name": "Bensu Intelligence",
+   "also": [],
+   "blurb_en": "Early-stage company building an action-native embodied foundation model.",
+   "blurb_zh": "早期公司，做以动作为核心的具身基础模型。",
+   "lb": {}
+  },
+  {
+   "id": "1x-technologies",
+   "name": "1X Technologies",
+   "also": [],
+   "blurb_en": "Norwegian-American humanoid company (formerly Halodi Robotics) building the NEO home humanoid and its own world model and Redwood VLA; backed early by OpenAI.",
+   "blurb_zh": "挪威与美国两地的人形机器人公司（前身 Halodi Robotics），做家用人形 NEO，以及自研世界模型和 Redwood VLA；OpenAI 是早期投资方。",
+   "lb": {}
+  },
+  {
+   "id": "agility-robotics",
+   "name": "Agility Robotics",
+   "also": [],
+   "blurb_en": "Oregon maker of Digit, a bipedal humanoid built for warehouse tote handling and one of the first deployed commercially. Went public via SPAC on Nasdaq in late 2026.",
+   "blurb_zh": "俄勒冈州的人形机器人公司，产品 Digit 是为仓库搬箱设计的双足人形，也是最早商用部署的人形之一。2026 年底通过 SPAC 在纳斯达克上市。",
+   "lb": {}
+  },
+  {
+   "id": "apptronik",
+   "name": "Apptronik",
+   "also": [],
+   "blurb_en": "Austin humanoid company spun out of UT Austin's Human Centered Robotics Lab, building the Apollo humanoid; partners with Google DeepMind on Gemini Robotics.",
+   "blurb_zh": "奥斯汀的人形机器人公司，源自德州大学奥斯汀分校人本机器人实验室，产品为 Apollo 人形，与 Google DeepMind 合作 Gemini Robotics。",
+   "lb": {}
+  },
+  {
+   "id": "bedrock-robotics",
+   "name": "Bedrock Robotics",
+   "also": [],
+   "blurb_en": "Autonomy kits that retrofit excavators and other construction machines, founded by former Waymo engineers.",
+   "blurb_zh": "为挖掘机等工程机械加装自动驾驶套件的公司，由前 Waymo 工程师创立。",
+   "lb": {}
+  },
+  {
+   "id": "figure-ai",
+   "name": "Figure AI",
+   "also": [],
+   "blurb_en": "California humanoid company building the Figure 01–03 robots and the in-house Helix VLA; one of the most highly valued robotics startups.",
+   "blurb_zh": "加州人形机器人公司，做 Figure 01 至 03 和自研 Helix VLA，是估值最高的机器人初创公司之一。",
+   "lb": {}
+  },
+  {
+   "id": "mujin",
+   "name": "Mujin",
+   "also": [],
+   "blurb_en": "Tokyo company whose MujinOS controller makes industrial arms autonomous for picking, depalletizing and truck unloading.",
+   "blurb_zh": "东京公司，用 MujinOS 控制器让工业机械臂自主完成拣选、拆垛和卸货。",
+   "lb": {}
+  },
+  {
+   "id": "neura-robotics",
+   "name": "NEURA Robotics",
+   "also": [],
+   "blurb_en": "German maker of cognitive cobots (MAiRA, LARA) and the 4NE-1 humanoid.",
+   "blurb_zh": "德国的认知型协作机器人公司，产品有 MAiRA、LARA 协作臂和 4NE-1 人形。",
+   "lb": {}
+  },
+  {
+   "id": "sereact",
+   "name": "Sereact",
+   "also": [],
+   "blurb_en": "Stuttgart company building VLA-based picking software (PickGPT, Cortex) for warehouse robots.",
+   "blurb_zh": "斯图加特公司，做基于 VLA 的仓库拣选软件（PickGPT、Cortex）。",
+   "lb": {}
+  },
+  {
+   "id": "serve-robotics",
+   "name": "Serve Robotics",
+   "also": [],
+   "blurb_en": "Nasdaq-listed sidewalk delivery-robot company spun out of Uber Postmates.",
+   "blurb_zh": "纳斯达克上市的人行道配送机器人公司，从 Uber 旗下 Postmates 分拆。",
+   "lb": {}
+  },
+  {
+   "id": "skild-ai",
+   "name": "Skild AI",
+   "also": [],
+   "blurb_en": "Pittsburgh company founded by CMU professors Deepak Pathak and Abhinav Gupta, building the Skild Brain, a general-purpose model meant to run across many robot bodies.",
+   "blurb_zh": "匹兹堡公司，由 CMU 教授 Deepak Pathak 和 Abhinav Gupta 创立，做通用机器人大脑 Skild Brain，目标是跨多种机器人本体运行。",
+   "lb": {}
+  },
+  {
+   "id": "the-bot-company",
+   "name": "The Bot Company",
+   "also": [],
+   "blurb_en": "Household-robot startup founded by Kyle Vogt, the former Cruise CEO.",
+   "blurb_zh": "家庭机器人初创公司，由前 Cruise CEO Kyle Vogt 创立。",
+   "lb": {}
+  },
+  {
+   "id": "anybotics",
+   "name": "ANYbotics",
+   "also": [],
+   "blurb_en": "ETH Zurich spin-out making ANYmal, a legged robot for industrial inspection.",
+   "blurb_zh": "苏黎世联邦理工分拆的公司，做工业巡检四足机器人 ANYmal。",
+   "lb": {}
+  },
+  {
+   "id": "antioch",
+   "name": "Antioch",
+   "also": [],
+   "blurb_en": "Simulation and digital-twin testing platform for robots.",
+   "blurb_zh": "面向机器人的仿真与数字孪生测试平台。",
+   "lb": {}
+  },
+  {
+   "id": "bear-robotics",
+   "name": "Bear Robotics",
+   "also": [],
+   "blurb_en": "Restaurant service-robot company (Servi); LG Electronics took majority control in 2025.",
+   "blurb_zh": "餐厅服务机器人公司（Servi），2025 年被 LG 电子控股。",
+   "lb": {}
+  },
+  {
+   "id": "carbon-robotics",
+   "name": "Carbon Robotics",
+   "also": [],
+   "blurb_en": "Seattle maker of the LaserWeeder, which kills weeds with lasers guided by computer vision.",
+   "blurb_zh": "西雅图公司，产品 LaserWeeder 用视觉引导激光除草。",
+   "lb": {}
+  },
+  {
+   "id": "collaborative-robotics",
+   "name": "Collaborative Robotics",
+   "also": [],
+   "blurb_en": "Company building Proxie, a mobile manipulator for moving totes and carts in hospitals and warehouses.",
+   "blurb_zh": "做 Proxie 移动操作机器人的公司，在医院和仓库搬运周转箱和推车。",
+   "lb": {}
+  },
+  {
+   "id": "covariant",
+   "name": "Covariant",
+   "also": [],
+   "blurb_en": "Bay Area robot-AI company (RFM-1); Amazon licensed its models and hired its founders in 2024.",
+   "blurb_zh": "湾区的机器人 AI 公司（RFM-1），2024 年 Amazon 授权其模型并吸纳创始团队。",
+   "lb": {}
+  },
+  {
+   "id": "dexory",
+   "name": "Dexory",
+   "also": [],
+   "blurb_en": "UK maker of autonomous warehouse-scanning robots that build digital twins of inventory.",
+   "blurb_zh": "英国公司，做自主扫描仓库库存、生成数字孪生的机器人。",
+   "lb": {}
+  },
+  {
+   "id": "diligent-robotics",
+   "name": "Diligent Robotics",
+   "also": [],
+   "blurb_en": "Austin maker of Moxi, a hospital service robot that delivers supplies; agreed to be acquired in 2026.",
+   "blurb_zh": "奥斯汀公司，产品 Moxi 是在医院递送物资的服务机器人，2026 年达成被收购协议。",
+   "lb": {}
+  },
+  {
+   "id": "dyna-robotics",
+   "name": "Dyna Robotics",
+   "also": [
+    "DYNA Robotics"
+   ],
+   "blurb_en": "Company building commercial manipulation robots on its own DYNA foundation models, with a focus on reliability in production tasks.",
+   "blurb_zh": "基于自研 DYNA 基础模型做商用操作机器人的公司，强调生产任务中的可靠性。",
+   "lb": {}
+  },
+  {
+   "id": "fieldai",
+   "name": "FieldAI",
+   "also": [],
+   "blurb_en": "Company building risk-aware field-robot foundation models for autonomous navigation in construction, energy and outdoor sites.",
+   "blurb_zh": "做野外机器人基础模型的公司，主打风险感知的自主导航，用于建筑、能源和户外场景。",
+   "lb": {}
+  },
+  {
+   "id": "formic",
+   "name": "Formic",
+   "also": [],
+   "blurb_en": "Chicago robots-as-a-service company that leases automation to small and mid-size manufacturers.",
+   "blurb_zh": "芝加哥公司，以机器人即服务的方式向中小制造商出租自动化设备。",
+   "lb": {}
+  },
+  {
+   "id": "generalist-ai",
+   "name": "Generalist AI",
+   "also": [],
+   "blurb_en": "Company training general-purpose manipulation models (GEN-0, GEN-1) on very large amounts of real-world robot data.",
+   "blurb_zh": "用大规模真实机器人数据训练通用操作模型（GEN-0、GEN-1）的公司。",
+   "lb": {}
+  },
+  {
+   "id": "mecka-ai",
+   "name": "Mecka AI",
+   "also": [],
+   "blurb_en": "Collects egocentric human-motion data for training robot models.",
+   "blurb_zh": "为训练机器人模型采集第一人称人体动作数据的公司。",
+   "lb": {}
+  },
+  {
+   "id": "mind-robotics",
+   "name": "Mind Robotics",
+   "also": [],
+   "blurb_en": "Industrial-robotics company spun out of carmaker Rivian.",
+   "blurb_zh": "从电动车公司 Rivian 分拆的工业机器人公司。",
+   "lb": {}
+  },
+  {
+   "id": "mytra",
+   "name": "Mytra",
+   "also": [],
+   "blurb_en": "Maker of modular automated storage and retrieval systems for pallets.",
+   "blurb_zh": "做模块化托盘自动存取系统的公司。",
+   "lb": {}
+  },
+  {
+   "id": "nimble-robotics",
+   "name": "Nimble Robotics",
+   "also": [],
+   "blurb_en": "Builds autonomous fulfillment centers run by its own picking robots.",
+   "blurb_zh": "用自研拣选机器人运营自主履约中心的公司。",
+   "lb": {}
+  },
+  {
+   "id": "rlwrld",
+   "name": "RLWRLD",
+   "also": [],
+   "blurb_en": "Seoul company building robot foundation models for industrial dexterous manipulation.",
+   "blurb_zh": "首尔公司，做面向工业灵巧操作的机器人基础模型。",
+   "lb": {}
+  },
+  {
+   "id": "rainbow-robotics",
+   "name": "Rainbow Robotics",
+   "also": [],
+   "blurb_en": "KAIST spin-out behind the HUBO humanoid and the RB-Y1 wheeled humanoid; became a Samsung subsidiary in 2025.",
+   "blurb_zh": "KAIST 分拆的公司，做过 HUBO 人形，现有 RB-Y1 轮式人形，2025 年成为三星子公司。",
+   "lb": {}
+  },
+  {
+   "id": "robco",
+   "name": "RobCo",
+   "also": [],
+   "blurb_en": "Munich maker of modular robot-arm kits for small and mid-size factories.",
+   "blurb_zh": "慕尼黑公司，为中小工厂提供模块化机械臂套件。",
+   "lb": {}
+  },
+  {
+   "id": "standard-bots",
+   "name": "Standard Bots",
+   "also": [],
+   "blurb_en": "New York maker of low-cost industrial arms (RO1, Thor) with no-code programming and its own AI training.",
+   "blurb_zh": "纽约的工业机械臂公司，产品 RO1、Thor 价格较低，支持无代码编程和自研 AI 训练。",
+   "lb": {}
+  },
+  {
+   "id": "sunday-robotics",
+   "name": "Sunday Robotics",
+   "also": [],
+   "blurb_en": "Home-robot company building Memo, trained from data gathered with its Skill Capture Glove rather than teleoperation.",
+   "blurb_zh": "家庭机器人公司，产品 Memo 的训练数据来自自研的技能采集手套，而非遥操作。",
+   "lb": {}
+  },
+  {
+   "id": "theker",
+   "name": "THEKER",
+   "also": [],
+   "blurb_en": "Barcelona company building AI-native robots for factories.",
+   "blurb_zh": "巴塞罗那公司，做面向工厂的 AI 原生机器人。",
+   "lb": {}
+  },
+  {
+   "id": "tutor-intelligence",
+   "name": "Tutor Intelligence",
+   "also": [],
+   "blurb_en": "Boston company offering warehouse robot workers as a service, trained with remote human guidance.",
+   "blurb_zh": "波士顿公司，以服务形式提供仓库机器人工人，靠远程人工指导训练。",
+   "lb": {}
+  },
+  {
+   "id": "ugo",
+   "name": "ugo",
+   "also": [],
+   "blurb_en": "Tokyo maker of ugo, a teleoperated dual-arm semi-humanoid used for security and building management.",
+   "blurb_zh": "东京公司，做可遥控的双臂半人形机器人 ugo，用于安保和楼宇管理。",
+   "lb": {}
+  },
+  {
+   "id": "abb-robotics",
+   "name": "ABB Robotics",
+   "also": [
+    "ABB"
+   ],
+   "blurb_en": "Robotics division of Swiss industrial group ABB, one of the world's largest industrial-robot makers; SoftBank agreed to buy it in 2025.",
+   "blurb_zh": "瑞士工业集团 ABB 的机器人部门，全球最大的工业机器人厂商之一，2025 年软银同意收购。",
+   "lb": {}
+  },
+  {
+   "id": "acumino",
+   "name": "Acumino",
+   "also": [],
+   "blurb_en": "Greek startup building hardware-agnostic physical AI for industrial tasks.",
+   "blurb_zh": "希腊初创公司，做与硬件无关的工业物理 AI。",
+   "lb": {}
+  },
+  {
+   "id": "aniai",
+   "name": "Aniai",
+   "also": [],
+   "blurb_en": "Maker of an automated burger-grilling robot for restaurants.",
+   "blurb_zh": "做餐厅自动煎汉堡机器人的公司。",
+   "lb": {}
+  },
+  {
+   "id": "augmentus",
+   "name": "Augmentus",
+   "also": [],
+   "blurb_en": "Singapore company making no-code AI motion-planning software for robot arms.",
+   "blurb_zh": "新加坡公司，做机械臂的无代码 AI 运动规划软件。",
+   "lb": {}
+  },
+  {
+   "id": "avatar-robotics",
+   "name": "Avatar Robotics",
+   "also": [],
+   "blurb_en": "Builds a teleoperated industrial robot workforce.",
+   "blurb_zh": "做远程遥操作工业机器人劳动力的公司。",
+   "lb": {}
+  },
+  {
+   "id": "axis-robotics",
+   "name": "Axis Robotics",
+   "also": [],
+   "blurb_en": "Building a data engine for physical AI.",
+   "blurb_zh": "做物理 AI 数据引擎的公司。",
+   "lb": {}
+  },
+  {
+   "id": "bleu-robotics",
+   "name": "Bleu Robotics",
+   "also": [],
+   "blurb_en": "French startup building learning software for humanoids.",
+   "blurb_zh": "法国初创公司，做人形机器人的学习软件。",
+   "lb": {}
+  },
+  {
+   "id": "bluewhite",
+   "name": "Bluewhite",
+   "also": [],
+   "blurb_en": "Israeli company making autonomy kits for tractors.",
+   "blurb_zh": "以色列公司，做拖拉机自动驾驶套件。",
+   "lb": {}
+  },
+  {
+   "id": "bota-systems",
+   "name": "Bota Systems",
+   "also": [],
+   "blurb_en": "Swiss maker of force/torque sensors for robot arms.",
+   "blurb_zh": "瑞士公司，做机械臂用的力 / 力矩传感器。",
+   "lb": {}
+  },
+  {
+   "id": "boxbot",
+   "name": "Boxbot",
+   "also": [],
+   "blurb_en": "Automated package sorting for last-mile carriers.",
+   "blurb_zh": "为末端配送做自动包裹分拣的公司。",
+   "lb": {}
+  },
+  {
+   "id": "bright-machines",
+   "name": "Bright Machines",
+   "also": [],
+   "blurb_en": "Builds software-defined robotic microfactories for electronics assembly.",
+   "blurb_zh": "做软件定义的机器人微型工厂，用于电子装配。",
+   "lb": {}
+  },
+  {
+   "id": "burro",
+   "name": "Burro",
+   "also": [],
+   "blurb_en": "Maker of collaborative robots that follow and carry for farm workers.",
+   "blurb_zh": "做跟随农场工人搬运的协作机器人公司。",
+   "lb": {}
+  },
+  {
+   "id": "chef-robotics",
+   "name": "Chef Robotics",
+   "also": [],
+   "blurb_en": "San Francisco company whose AI-driven arms assemble meals on food-production lines.",
+   "blurb_zh": "旧金山公司，用 AI 驱动的机械臂在食品产线上组装餐食。",
+   "lb": {}
+  },
+  {
+   "id": "config",
+   "name": "Config",
+   "also": [],
+   "blurb_en": "Korean-American company providing bimanual robot data and training as a service.",
+   "blurb_zh": "韩美两地的公司，以服务形式提供双臂机器人数据和训练。",
+   "lb": {}
+  },
+  {
+   "id": "destro-ai",
+   "name": "Destro AI",
+   "also": [],
+   "blurb_en": "Brooklyn company building orchestration software for mixed-vendor warehouse robot fleets.",
+   "blurb_zh": "布鲁克林公司，做多品牌仓库机器人车队的调度软件。",
+   "lb": {}
+  },
+  {
+   "id": "dexterity",
+   "name": "Dexterity",
+   "also": [],
+   "blurb_en": "Silicon Valley company whose Mech robot loads and unloads trucks.",
+   "blurb_zh": "硅谷公司，产品 Mech 机器人负责装卸货车。",
+   "lb": {}
+  },
+  {
+   "id": "doosan-robotics",
+   "name": "Doosan Robotics",
+   "also": [],
+   "blurb_en": "Korean cobot maker, part of Doosan Group, listed in Seoul in 2023.",
+   "blurb_zh": "韩国协作机械臂厂商，斗山集团旗下，2023 年在首尔上市。",
+   "lb": {}
+  },
+  {
+   "id": "dream-labs",
+   "name": "Dream Labs",
+   "also": [],
+   "blurb_en": "Offers robot foundation models through an API.",
+   "blurb_zh": "通过 API 提供机器人基础模型的公司。",
+   "lb": {}
+  },
+  {
+   "id": "eka-robotics",
+   "name": "Eka Robotics",
+   "also": [],
+   "blurb_en": "Company building dexterous manipulation systems.",
+   "blurb_zh": "做灵巧操作系统的公司。",
+   "lb": {}
+  },
+  {
+   "id": "enact-intelligence",
+   "name": "Enact Intelligence",
+   "also": [],
+   "blurb_en": "Zurich company building force- and touch-based robot intelligence.",
+   "blurb_zh": "苏黎世公司，做基于力觉和触觉的机器人智能。",
+   "lb": {}
+  },
+  {
+   "id": "encord",
+   "name": "Encord",
+   "also": [],
+   "blurb_en": "London data-infrastructure company for AI, expanding into physical-AI data.",
+   "blurb_zh": "伦敦的 AI 数据基础设施公司，正拓展到物理 AI 数据。",
+   "lb": {}
+  },
+  {
+   "id": "enigma",
+   "name": "Enigma",
+   "also": [],
+   "blurb_en": "Startup building foundation models for robots.",
+   "blurb_zh": "做机器人基础模型的初创公司。",
+   "lb": {}
+  },
+  {
+   "id": "flexion-robotics",
+   "name": "Flexion Robotics",
+   "also": [],
+   "blurb_en": "Swiss company building an autonomy stack for humanoids.",
+   "blurb_zh": "瑞士公司，做人形机器人的自主控制软件栈。",
+   "lb": {}
+  },
+  {
+   "id": "formant",
+   "name": "Formant",
+   "also": [],
+   "blurb_en": "Cloud platform for operating robot fleets and managing their data.",
+   "blurb_zh": "用于运营机器人车队和管理数据的云平台。",
+   "lb": {}
+  },
+  {
+   "id": "foundation",
+   "name": "Foundation",
+   "also": [],
+   "blurb_en": "San Francisco company building the Phantom humanoid, aimed at defense and industrial work.",
+   "blurb_zh": "旧金山公司，做 Phantom 人形机器人，面向国防和工业场景。",
+   "lb": {}
+  },
+  {
+   "id": "foundry-robotics",
+   "name": "Foundry Robotics",
+   "also": [],
+   "blurb_en": "Building autonomous assembly factories.",
+   "blurb_zh": "做自主装配工厂的公司。",
+   "lb": {}
+  },
+  {
+   "id": "gecko-robotics",
+   "name": "Gecko Robotics",
+   "also": [],
+   "blurb_en": "Pittsburgh maker of wall-climbing robots that inspect boilers, tanks and pipelines.",
+   "blurb_zh": "匹兹堡公司，用爬壁机器人检测锅炉、储罐和管道。",
+   "lb": {}
+  },
+  {
+   "id": "genesis-ai",
+   "name": "Genesis AI",
+   "also": [],
+   "blurb_en": "Palo Alto and Paris company behind the Genesis physics simulator, building robot foundation models trained largely in simulation.",
+   "blurb_zh": "帕洛阿尔托和巴黎两地的公司，Genesis 物理仿真器的团队，做主要在仿真中训练的机器人基础模型。",
+   "lb": {}
+  },
+  {
+   "id": "goodbytz",
+   "name": "Goodbytz",
+   "also": [],
+   "blurb_en": "German maker of robotic kitchen assistants.",
+   "blurb_zh": "德国的机器人厨房助手公司。",
+   "lb": {}
+  },
+  {
+   "id": "greyorange",
+   "name": "GreyOrange",
+   "also": [],
+   "blurb_en": "Warehouse robots plus fulfillment orchestration software.",
+   "blurb_zh": "做仓储机器人和履约调度软件的公司。",
+   "lb": {}
+  },
+  {
+   "id": "gritt",
+   "name": "Gritt",
+   "also": [],
+   "blurb_en": "Physical AI for infrastructure construction.",
+   "blurb_zh": "面向基础设施建设的物理 AI 公司。",
+   "lb": {}
+  },
+  {
+   "id": "humanoid",
+   "name": "Humanoid",
+   "also": [
+    "Humanoid.ai"
+   ],
+   "blurb_en": "London humanoid company (SKL Robotics) building the HMND 01 in wheeled and bipedal versions.",
+   "blurb_zh": "伦敦的人形机器人公司（SKL Robotics），做 HMND 01 轮式和双足两个版本。",
+   "lb": {}
+  },
+  {
+   "id": "hurotics",
+   "name": "Hurotics",
+   "also": [],
+   "blurb_en": "Korean maker of wearable exoskeletons.",
+   "blurb_zh": "韩国的可穿戴外骨骼公司。",
+   "lb": {}
+  },
+  {
+   "id": "inbolt",
+   "name": "Inbolt",
+   "also": [],
+   "blurb_en": "Paris company providing real-time 3D vision guidance for industrial arms.",
+   "blurb_zh": "巴黎公司，为工业机械臂提供实时 3D 视觉引导。",
+   "lb": {}
+  },
+  {
+   "id": "kind-humanoid",
+   "name": "Kind Humanoid",
+   "also": [],
+   "blurb_en": "Maker of the Mona home humanoid; acquired by 1X in 2025.",
+   "blurb_zh": "做家用人形 Mona 的公司，2025 年被 1X 收购。",
+   "lb": {}
+  },
+  {
+   "id": "kodama",
+   "name": "Kodama",
+   "also": [],
+   "blurb_en": "Teleoperated and supervised-autonomy forestry machines.",
+   "blurb_zh": "做遥操作和监督自主林业机械的公司。",
+   "lb": {}
+  },
+  {
+   "id": "limitless-labs",
+   "name": "Limitless Labs",
+   "also": [],
+   "blurb_en": "Physical-AI model for precision manufacturing, working from CAD/CAM.",
+   "blurb_zh": "面向精密制造的物理 AI 模型，直接基于 CAD/CAM 工作。",
+   "lb": {}
+  },
+  {
+   "id": "machina-labs",
+   "name": "Machina Labs",
+   "also": [],
+   "blurb_en": "Los Angeles company forming sheet metal with robot arms instead of dies.",
+   "blurb_zh": "洛杉矶公司，用机械臂代替模具进行钣金成形。",
+   "lb": {}
+  },
+  {
+   "id": "markov-robotics",
+   "name": "Markov Robotics",
+   "also": [],
+   "blurb_en": "Company (mr.inc) building a data-efficient generalist policy for dexterous manipulation across robot bodies.",
+   "blurb_zh": "公司（mr.inc），做跨本体、数据高效的通用灵巧操作策略。",
+   "lb": {}
+  },
+  {
+   "id": "matic",
+   "name": "Matic",
+   "also": [],
+   "blurb_en": "Maker of a vision-based autonomous home vacuum-and-mop robot.",
+   "blurb_zh": "做基于视觉的家用扫拖机器人的公司。",
+   "lb": {}
+  },
+  {
+   "id": "maven-robotics",
+   "name": "Maven Robotics",
+   "also": [],
+   "blurb_en": "Founded by former Apple engineers, building palletizing and general industrial robots.",
+   "blurb_zh": "由前 Apple 工程师创立，做码垛和通用工业机器人。",
+   "lb": {}
+  },
+  {
+   "id": "medra",
+   "name": "Medra",
+   "also": [],
+   "blurb_en": "San Francisco company building 'physical AI scientists' that run lab experiments with standard instruments.",
+   "blurb_zh": "旧金山公司，做能用标准仪器做实验的“物理 AI 科学家”。",
+   "lb": {}
+  },
+  {
+   "id": "mentee-robotics",
+   "name": "Mentee Robotics",
+   "also": [],
+   "blurb_en": "Israeli humanoid company (MenteeBot) co-founded by Mobileye's Amnon Shashua; Mobileye agreed to acquire it in 2026.",
+   "blurb_zh": "以色列人形机器人公司（MenteeBot），Mobileye 的 Amnon Shashua 联合创立，2026 年 Mobileye 同意收购。",
+   "lb": {}
+  },
+  {
+   "id": "microagi",
+   "name": "MicroAGI",
+   "also": [],
+   "blurb_en": "Munich company training robot policies from factory-floor and human-video data.",
+   "blurb_zh": "慕尼黑公司，用工厂现场和人类视频数据训练机器人策略。",
+   "lb": {}
+  },
+  {
+   "id": "minerva-humanoids",
+   "name": "Minerva Humanoids",
+   "also": [],
+   "blurb_en": "German humanoid startup that emerged from stealth in 2026.",
+   "blurb_zh": "德国人形机器人初创公司，2026 年公开亮相。",
+   "lb": {}
+  },
+  {
+   "id": "monumental",
+   "name": "Monumental",
+   "also": [],
+   "blurb_en": "Amsterdam company building autonomous bricklaying robots.",
+   "blurb_zh": "阿姆斯特丹公司，做自主砌砖机器人。",
+   "lb": {}
+  },
+  {
+   "id": "multiply-labs",
+   "name": "Multiply Labs",
+   "also": [],
+   "blurb_en": "Robotic manufacturing for cell and gene therapies.",
+   "blurb_zh": "为细胞和基因疗法做机器人化生产的公司。",
+   "lb": {}
+  },
+  {
+   "id": "nomagic",
+   "name": "Nomagic",
+   "also": [],
+   "blurb_en": "Polish company making AI-driven picking arms for e-commerce warehouses.",
+   "blurb_zh": "波兰公司，为电商仓库做 AI 拣选机械臂。",
+   "lb": {}
+  },
+  {
+   "id": "oversonic-robotics",
+   "name": "Oversonic Robotics",
+   "also": [],
+   "blurb_en": "Italian maker of RoBee, a humanoid for industrial and healthcare work.",
+   "blurb_zh": "意大利公司，做面向工业和医疗场景的人形机器人 RoBee。",
+   "lb": {}
+  },
+  {
+   "id": "path-robotics",
+   "name": "Path Robotics",
+   "also": [],
+   "blurb_en": "Ohio company building AI-driven welding robots.",
+   "blurb_zh": "俄亥俄州公司，做 AI 焊接机器人。",
+   "lb": {}
+  },
+  {
+   "id": "persona-ai",
+   "name": "Persona AI",
+   "also": [],
+   "blurb_en": "Houston company building humanoids for shipyard work, with an HD Hyundai partnership.",
+   "blurb_zh": "休斯敦公司，做造船厂用的人形机器人，与 HD 现代合作。",
+   "lb": {}
+  },
+  {
+   "id": "pickle-robot",
+   "name": "Pickle Robot",
+   "also": [],
+   "blurb_en": "Massachusetts company whose robots unload trucks.",
+   "blurb_zh": "马萨诸塞州公司，做卸货车机器人。",
+   "lb": {}
+  },
+  {
+   "id": "plus-one-robotics",
+   "name": "Plus One Robotics",
+   "also": [],
+   "blurb_en": "San Antonio company making vision-guided parcel-picking robots with remote human help.",
+   "blurb_zh": "圣安东尼奥公司，做视觉引导、可远程人工协助的包裹拣选机器人。",
+   "lb": {}
+  },
+  {
+   "id": "pollen-robotics",
+   "name": "Pollen Robotics",
+   "also": [],
+   "blurb_en": "French maker of the open-source Reachy humanoids; acquired by Hugging Face in 2025.",
+   "blurb_zh": "法国公司，做开源人形 Reachy，2025 年被 Hugging Face 收购。",
+   "lb": {}
+  },
+  {
+   "id": "prismax",
+   "name": "PrismaX",
+   "also": [],
+   "blurb_en": "Marketplace for teleoperation data.",
+   "blurb_zh": "遥操作数据交易平台。",
+   "lb": {}
+  },
+  {
+   "id": "proception",
+   "name": "Proception",
+   "also": [
+    "Proception Inc. (Proception AI)"
+   ],
+   "blurb_en": "Maker of the 22-DoF ProHand dexterous hand and data gloves.",
+   "blurb_zh": "做 22 自由度 ProHand 灵巧手和数据手套的公司。",
+   "lb": {}
+  },
+  {
+   "id": "ropedia",
+   "name": "Ropedia",
+   "also": [],
+   "blurb_en": "Singapore company making a head-mounted rig for capturing human demonstration data.",
+   "blurb_zh": "新加坡公司，做头戴式人类示范数据采集设备。",
+   "lb": {}
+  },
+  {
+   "id": "syncere",
+   "name": "SYNCERE",
+   "also": [],
+   "blurb_en": "Building LUME, a home robot in the form of a lamp.",
+   "blurb_zh": "做台灯造型家用机器人 LUME 的公司。",
+   "lb": {}
+  },
+  {
+   "id": "saga-robotics",
+   "name": "Saga Robotics",
+   "also": [],
+   "blurb_en": "Norwegian maker of the Thorvald agricultural robot.",
+   "blurb_zh": "挪威公司，做农业机器人 Thorvald。",
+   "lb": {}
+  },
+  {
+   "id": "sanctuary-ai",
+   "name": "Sanctuary AI",
+   "also": [],
+   "blurb_en": "Vancouver humanoid company focused on dexterous hydraulic hands (Phoenix).",
+   "blurb_zh": "温哥华的人形机器人公司，专注液压灵巧手（Phoenix）。",
+   "lb": {}
+  },
+  {
+   "id": "sharpa",
+   "name": "Sharpa",
+   "also": [
+    "Sharpa (Sharpa Robotics)"
+   ],
+   "blurb_en": "Singapore-based dexterous-hand company founded by Hesai co-founders, known for the tactile SharpaWave hand.",
+   "blurb_zh": "总部在新加坡的灵巧手公司，由禾赛科技联合创始人创立，以带触觉的 SharpaWave 灵巧手闻名。",
+   "lb": {}
+  },
+  {
+   "id": "simbe-robotics",
+   "name": "Simbe Robotics",
+   "also": [],
+   "blurb_en": "Maker of Tally, a robot that scans store shelves for stock and price errors.",
+   "blurb_zh": "做 Tally 货架扫描机器人的公司，检查缺货和价签错误。",
+   "lb": {}
+  },
+  {
+   "id": "swiss-mile",
+   "name": "Swiss-Mile",
+   "also": [],
+   "blurb_en": "ETH Zurich spin-out making wheeled-legged robots, later renamed RIVR.",
+   "blurb_zh": "苏黎世联邦理工分拆的轮足机器人公司，后更名为 RIVR。",
+   "lb": {}
+  },
+  {
+   "id": "telexistence",
+   "name": "Telexistence",
+   "also": [],
+   "blurb_en": "Tokyo company whose robots restock convenience-store shelves for FamilyMart.",
+   "blurb_zh": "东京公司，为全家便利店做补货机器人。",
+   "lb": {}
+  },
+  {
+   "id": "trener-robotics",
+   "name": "Trener Robotics",
+   "also": [],
+   "blurb_en": "Norwegian company (formerly T-Robotics) offering a pre-trained skills layer for industrial arms.",
+   "blurb_zh": "挪威公司（前身 T-Robotics），为工业机械臂提供预训练技能层。",
+   "lb": {}
+  },
+  {
+   "id": "ubitium",
+   "name": "Ubitium",
+   "also": [],
+   "blurb_en": "German company designing processors for physical AI.",
+   "blurb_zh": "德国公司，为物理 AI 设计处理器。",
+   "lb": {}
+  },
+  {
+   "id": "ultra",
+   "name": "Ultra",
+   "also": [
+    "Ultra Robotics Corp"
+   ],
+   "blurb_en": "Brooklyn company leasing OP1, a dual-arm packing robot.",
+   "blurb_zh": "布鲁克林公司，出租双臂包装机器人 OP1。",
+   "lb": {}
+  },
+  {
+   "id": "vayu-robotics",
+   "name": "Vayu Robotics",
+   "also": [],
+   "blurb_en": "Building a mobility foundation model and delivery robots.",
+   "blurb_zh": "做移动基础模型和配送机器人的公司。",
+   "lb": {}
+  },
+  {
+   "id": "walden-robotics",
+   "name": "Walden Robotics",
+   "also": [],
+   "blurb_en": "Company founded by researchers from TRI, MIT, Stanford and Amazon, building large behavior models for factory and logistics robots.",
+   "blurb_zh": "由来自 TRI、MIT、斯坦福和 Amazon 的研究者创立，做面向工厂和物流机器人的大型行为模型。",
+   "lb": {}
+  },
+  {
+   "id": "walmart-asr-unit",
+   "name": "Walmart ASR unit",
+   "also": [],
+   "blurb_en": "Walmart's Advanced Systems & Robotics micro-fulfilment unit, sold to Symbotic in 2025.",
+   "blurb_zh": "沃尔玛的先进系统与机器人微型履约业务，2025 年出售给 Symbotic。",
+   "lb": {}
+  },
+  {
+   "id": "wandercraft",
+   "name": "Wandercraft",
+   "also": [],
+   "blurb_en": "Paris maker of self-balancing exoskeletons, now also building the Calvin humanoid.",
+   "blurb_zh": "巴黎公司，做自平衡外骨骼，也在做 Calvin 人形机器人。",
+   "lb": {}
+  },
+  {
+   "id": "xdof",
+   "name": "XDOF",
+   "also": [],
+   "blurb_en": "Teleoperation data company from the team behind the GELLO teleop interface.",
+   "blurb_zh": "遥操作数据公司，团队来自 GELLO 遥操作接口项目。",
+   "lb": {}
+  },
+  {
+   "id": "mimic-robotics",
+   "name": "mimic robotics",
+   "also": [
+    "Mimic Robotics"
+   ],
+   "blurb_en": "Zurich company building AI-driven dexterous hands that mount on standard arms.",
+   "blurb_zh": "苏黎世公司，做可装在标准机械臂上的 AI 灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "boston-dynamics",
+   "name": "Boston Dynamics",
+   "also": [
+    "Boston Dynamics + TRI"
+   ],
+   "blurb_en": "Hyundai-owned pioneer of legged robots (Spot, Atlas) and the Stretch box-handling robot; trains Atlas behaviors with Toyota Research Institute's large behavior models.",
+   "blurb_zh": "现代汽车旗下的足式机器人先驱，产品有 Spot、Atlas 和搬箱机器人 Stretch；与丰田研究院合作，用大型行为模型训练 Atlas。",
+   "lb": {}
+  },
+  {
+   "id": "tesla",
+   "name": "Tesla",
+   "also": [],
+   "blurb_en": "Carmaker building the Optimus humanoid, trained end to end with the same approach as its driving stack.",
+   "blurb_zh": "特斯拉在做 Optimus 人形机器人，沿用其自动驾驶的端到端训练思路。",
+   "lb": {}
+  },
+  {
+   "id": "nvidia",
+   "name": "NVIDIA",
+   "also": [
+    "NVIDIA GEAR",
+    "NVIDIA GEAR + CMU",
+    "NVIDIA + Stanford"
+   ],
+   "blurb_en": "Supplies much of the robot-learning stack: Jetson Thor compute, Isaac Sim / Isaac Lab simulation, the Cosmos world models and the open GR00T humanoid foundation models from its GEAR lab.",
+   "blurb_zh": "提供机器人学习的大部分基础设施：Jetson Thor 算力、Isaac Sim / Isaac Lab 仿真、Cosmos 世界模型，以及 GEAR 实验室的开源 GR00T 人形基础模型。",
+   "lb": {
+    "gr00t-n17": {
+     "dojo": "GROOT-N1.7"
+    },
+    "gr00t-n16": {
+     "lab": "GR00T N1.6"
+    },
+    "cosmos3": {
+     "arena": "Cosmos3-Nano-Policy",
+     "lab": "Cosmos3-Nano-Policy"
+    },
+    "Cosmos3-Edge-Policy": {
+     "lab": "Cosmos3-Edge-Policy"
+    },
+    "dreamzero": {
+     "lab": "DreamZero"
+    },
+    "VoLo": {
+     "lab": "VoLo"
+    }
+   }
+  },
+  {
+   "id": "google-deepmind",
+   "name": "Google DeepMind",
+   "also": [
+    "DeepMind",
+    "Google",
+    "Open X-Embodiment (Google DeepMind + 30+ labs)"
+   ],
+   "blurb_en": "Google's AI lab, behind the RT-1 / RT-2 line, Open X-Embodiment and the Gemini Robotics models, which run on partner robots such as Apptronik's Apollo.",
+   "blurb_zh": "Google 的 AI 实验室，做过 RT-1 / RT-2 系列和 Open X-Embodiment，现推出 Gemini Robotics 模型，运行在 Apptronik Apollo 等合作方的机器人上。",
+   "lb": {}
+  },
+  {
+   "id": "toyota-research-institute",
+   "name": "Toyota Research Institute",
+   "also": [
+    "Toyota",
+    "Columbia + TRI + MIT"
+   ],
+   "blurb_en": "Toyota's research arm; co-developed Diffusion Policy and trains large behavior models (LBMs), including for Boston Dynamics' Atlas.",
+   "blurb_zh": "丰田的研究机构，参与提出 Diffusion Policy，训练大型行为模型（LBM），也为波士顿动力的 Atlas 提供模型。",
+   "lb": {}
+  },
+  {
+   "id": "meta-fair",
+   "name": "Meta FAIR",
+   "also": [],
+   "blurb_en": "Meta's AI research lab, publishing robot-relevant world models (V-JEPA 2) and behavior foundation models (Meta Motivo).",
+   "blurb_zh": "Meta 的 AI 研究院，发布了与机器人相关的世界模型 V-JEPA 2 和行为基础模型 Meta Motivo。",
+   "lb": {}
+  },
+  {
+   "id": "allen-institute-for-ai",
+   "name": "Allen Institute for AI (Ai2)",
+   "also": [],
+   "blurb_en": "Seattle non-profit AI institute releasing fully open robot models (MolmoAct, MolmoAct2) with their data.",
+   "blurb_zh": "西雅图的非营利 AI 研究所，发布数据和权重完全开放的机器人模型 MolmoAct 和 MolmoAct2。",
+   "lb": {
+    "molmoact2": {
+     "arena": "allenai/MolmoAct2-DROID",
+     "dojo": "MolmoAct2"
+    }
+   }
+  },
+  {
+   "id": "hugging-face",
+   "name": "Hugging Face (The Robot Studio)",
+   "also": [
+    "Hugging Face"
+   ],
+   "blurb_en": "Open-source AI platform that runs the LeRobot library, released SmolVLA and acquired Pollen Robotics in 2025.",
+   "blurb_zh": "开源 AI 平台，维护 LeRobot 库，发布 SmolVLA，2025 年收购 Pollen Robotics。",
+   "lb": {
+    "smolvla": {
+     "dojo": "SmolVLA (Single Task)"
+    }
+   }
+  },
+  {
+   "id": "xiaomi",
+   "name": "Xiaomi",
+   "also": [],
+   "blurb_en": "Consumer-electronics and carmaker with the CyberOne humanoid and its Xiaomi-Robotics VLA models, which appear on the RoboDojo leaderboard.",
+   "blurb_zh": "消费电子和汽车公司，有 CyberOne 人形和 Xiaomi-Robotics VLA 模型，后者参与了 RoboDojo 排行榜。",
+   "lb": {
+    "xiaomi-robotics-1": {
+     "dojo": "Xiaomi-Robotics-1"
+    },
+    "xiaomi-robotics-0": {
+     "dojo": "Xiaomi-Robotics-0"
+    }
+   }
+  },
+  {
+   "id": "bytedance-seed",
+   "name": "ByteDance Seed (ByteDance)",
+   "also": [
+    "ByteDance Research"
+   ],
+   "blurb_en": "ByteDance's research team behind the GR-series robot models (GR-1 to GR-3) and the ByteDexter hand.",
+   "blurb_zh": "字节跳动的研究团队，做 GR 系列机器人模型（GR-1 至 GR-3）和 ByteDexter 灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "robbyant",
+   "name": "Robbyant (Ant Group)",
+   "also": [],
+   "blurb_en": "Ant Group's embodied-AI unit, releasing the open LingBot-VLA models.",
+   "blurb_zh": "蚂蚁集团的具身智能业务，发布开源的 LingBot-VLA 模型。",
+   "lb": {
+    "lingbot-vla": {
+     "dojo": "LingBot-VLA"
+    }
+   }
+  },
+  {
+   "id": "tencent-robotics-x-hy-team",
+   "name": "Tencent Robotics X + Hy Team",
+   "also": [
+    "Tencent Hunyuan / Robotics X"
+   ],
+   "blurb_en": "Tencent's robotics lab working with its Hunyuan model team on embodied models (Hy-Embodied).",
+   "blurb_zh": "腾讯的机器人实验室，与混元团队合作做具身模型（Hy-Embodied）。",
+   "lb": {
+    "hy-vla-05": {
+     "dojo": "Hy-Embodied-0.5-VLA"
+    }
+   }
+  },
+  {
+   "id": "shanghai-ai-lab",
+   "name": "Shanghai AI Lab",
+   "also": [
+    "Shanghai AI Lab + ShanghaiTech",
+    "HKU + OpenDriveLab (Shanghai AI Lab)",
+    "EO-Robotics (Shanghai AI Lab, AgiBot et al.)"
+   ],
+   "blurb_en": "State-backed Shanghai research lab releasing the InternVLA models, the GRUtopia simulator and many open robot-learning projects.",
+   "blurb_zh": "上海的国家级研究机构，发布 InternVLA 系列模型、GRUtopia 仿真平台和许多开源机器人学习项目。",
+   "lb": {
+    "InternVLA-A1.5": {
+     "dojo": "InternVLA-A1.5"
+    },
+    "InternVLA-A1": {
+     "dojo": "InternVLA-A1"
+    },
+    "InternW0-Δ": {
+     "dojo": "InternW0-Δ"
+    }
+   }
+  },
+  {
+   "id": "baai",
+   "name": "BAAI",
+   "also": [],
+   "blurb_en": "Beijing Academy of Artificial Intelligence, publishing the RoboBrain embodied-reasoning models.",
+   "blurb_zh": "北京智源人工智能研究院，发布 RoboBrain 具身推理模型。",
+   "lb": {}
+  },
+  {
+   "id": "stanford",
+   "name": "Stanford",
+   "also": [
+    "Stanford + UC Berkeley + TRI",
+    "Stanford + Columbia + TRI",
+    "Stanford + Columbia",
+    "Stanford + NVIDIA",
+    "Stanford + Tsinghua + others"
+   ],
+   "blurb_en": "Stanford labs produced many widely used robot-learning methods: ACT and Mobile ALOHA, OpenVLA, UMI, VoxPoser and HumanPlus.",
+   "blurb_zh": "斯坦福的多个实验室提出了许多常用方法：ACT 与 Mobile ALOHA、OpenVLA、UMI、VoxPoser 和 HumanPlus。",
+   "lb": {
+    "openvla-oft": {
+     "dojo": "OpenVLA-OFT"
+    },
+    "act": {
+     "dojo": "ACT (Single Task)"
+    }
+   }
+  },
+  {
+   "id": "tsinghua-university",
+   "name": "Tsinghua University (TSAIL)",
+   "also": [
+    "Tsinghua AIR"
+   ],
+   "blurb_en": "Tsinghua groups behind the RDT diffusion foundation models and X-VLA.",
+   "blurb_zh": "清华大学的研究组，做 RDT 扩散基础模型和 X-VLA。",
+   "lb": {
+    "x-vla": {
+     "dojo": "X-VLA"
+    },
+    "rdt-1b": {
+     "dojo": "RDT"
+    }
+   }
+  },
+  {
+   "id": "uc-san-diego",
+   "name": "UC San Diego",
+   "also": [],
+   "blurb_en": "UCSD groups behind humanoid motion-tracking work such as ExBody2 and GMT.",
+   "blurb_zh": "加州大学圣地亚哥分校的研究组，做 ExBody2、GMT 等人形动作跟踪工作。",
+   "lb": {}
+  },
+  {
+   "id": "cmu",
+   "name": "CMU (LeCAR Lab)",
+   "also": [
+    "Carnegie Mellon University"
+   ],
+   "blurb_en": "Carnegie Mellon's LeCAR Lab, known for humanoid whole-body control (OmniH2O, BFM-Zero).",
+   "blurb_zh": "卡内基梅隆大学 LeCAR 实验室，以人形全身控制工作见长（OmniH2O、BFM-Zero）。",
+   "lb": {}
+  },
+  {
+   "id": "uc-berkeley",
+   "name": "UC Berkeley (Hybrid Robotics)",
+   "also": [],
+   "blurb_en": "Berkeley's Hybrid Robotics lab, behind BeyondMimic motion tracking and the open Berkeley Humanoid Lite.",
+   "blurb_zh": "伯克利 Hybrid Robotics 实验室，做 BeyondMimic 动作跟踪和开源的 Berkeley Humanoid Lite。",
+   "lb": {}
+  },
+  {
+   "id": "universal-robots",
+   "name": "Universal Robots",
+   "also": [],
+   "blurb_en": "Danish company that popularized the collaborative robot arm; the UR series is a common research and industry platform. Owned by Teradyne.",
+   "blurb_zh": "丹麦公司，把协作机械臂带入主流，UR 系列是常见的科研和工业平台，隶属 Teradyne。",
+   "lb": {}
+  },
+  {
+   "id": "franka-robotics",
+   "name": "Franka Robotics",
+   "also": [],
+   "blurb_en": "German maker of the Franka Panda / FR3 arm, the standard research arm behind DROID and many manipulation datasets.",
+   "blurb_zh": "德国机械臂公司，Franka Panda / FR3 是 DROID 和许多操作数据集使用的标准科研机械臂。",
+   "lb": {}
+  },
+  {
+   "id": "kinova",
+   "name": "Kinova",
+   "also": [],
+   "blurb_en": "Montreal maker of lightweight arms (Gen3) used widely in research and assistive robotics.",
+   "blurb_zh": "蒙特利尔公司，Gen3 等轻量机械臂广泛用于科研和辅助机器人。",
+   "lb": {}
+  },
+  {
+   "id": "kuka",
+   "name": "KUKA",
+   "also": [],
+   "blurb_en": "German industrial-robot maker (owned by Midea), whose LBR iiwa is a common force-sensitive research arm.",
+   "blurb_zh": "德国工业机器人公司（美的集团旗下），LBR iiwa 是常见的力敏感科研机械臂。",
+   "lb": {}
+  },
+  {
+   "id": "fanuc",
+   "name": "FANUC",
+   "also": [],
+   "blurb_en": "Japanese industrial-robot giant, with the CRX collaborative arm line.",
+   "blurb_zh": "日本工业机器人巨头，有 CRX 协作机械臂系列。",
+   "lb": {}
+  },
+  {
+   "id": "yaskawa",
+   "name": "Yaskawa",
+   "also": [],
+   "blurb_en": "Japanese industrial-robot maker (MOTOMAN series).",
+   "blurb_zh": "日本工业机器人公司（MOTOMAN 系列）。",
+   "lb": {}
+  },
+  {
+   "id": "kawasaki",
+   "name": "Kawasaki",
+   "also": [],
+   "blurb_en": "Japanese industrial group making industrial arms and the Kaleido humanoid.",
+   "blurb_zh": "日本工业集团，做工业机械臂和 Kaleido 人形机器人。",
+   "lb": {}
+  },
+  {
+   "id": "agilex",
+   "name": "AgileX",
+   "also": [],
+   "blurb_en": "Shenzhen maker of low-cost research robots: the PiPER arm, COBOT Magic (a Mobile ALOHA–style platform) and PiKA data-collection kits.",
+   "blurb_zh": "深圳公司，做低价科研机器人：PiPER 机械臂、COBOT Magic（类 Mobile ALOHA 平台）和 PiKA 数据采集套件。",
+   "lb": {}
+  },
+  {
+   "id": "i2rt",
+   "name": "i2rt",
+   "also": [],
+   "blurb_en": "Maker of the low-cost YAM arms widely used for teleoperation and bimanual data collection.",
+   "blurb_zh": "做低价 YAM 机械臂的公司，常用于遥操作和双臂数据采集。",
+   "lb": {}
+  },
+  {
+   "id": "arx",
+   "name": "ARX",
+   "also": [],
+   "blurb_en": "Chinese maker of low-cost research arms (X5, R5) used on many dual-arm data platforms.",
+   "blurb_zh": "国内低价科研机械臂厂商（X5、R5），用于许多双臂数据平台。",
+   "lb": {}
+  },
+  {
+   "id": "trossen-robotics",
+   "name": "Trossen Robotics",
+   "also": [],
+   "blurb_en": "US maker of the WidowX / ViperX arms and the ALOHA kits used in the original ALOHA work.",
+   "blurb_zh": "美国公司，做 WidowX / ViperX 机械臂和 ALOHA 套件，最初的 ALOHA 工作就用这套硬件。",
+   "lb": {}
+  },
+  {
+   "id": "inspire-robotics",
+   "name": "Inspire Robotics",
+   "also": [],
+   "blurb_en": "Beijing maker of the RH56 dexterous hands, one of the most common hands on Chinese humanoids.",
+   "blurb_zh": "北京的灵巧手公司，RH56 系列是国内人形机器人上最常见的灵巧手之一。",
+   "lb": {}
+  },
+  {
+   "id": "brainco",
+   "name": "BrainCo",
+   "also": [],
+   "blurb_en": "Hangzhou brain-computer-interface company that also makes the Revo dexterous hands.",
+   "blurb_zh": "杭州的脑机接口公司，也做 Revo 系列灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "wonik-robotics",
+   "name": "Wonik Robotics",
+   "also": [],
+   "blurb_en": "Korean maker of the Allegro Hand, a long-standing research dexterous hand.",
+   "blurb_zh": "韩国公司，做科研中长期使用的 Allegro 灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "tesollo",
+   "name": "Tesollo",
+   "also": [],
+   "blurb_en": "Korean maker of the DG-series dexterous grippers and hands.",
+   "blurb_zh": "韩国公司，做 DG 系列灵巧夹爪和灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "leap-hand",
+   "name": "LEAP Hand (CMU / ROBOTIS)",
+   "also": [],
+   "blurb_en": "Low-cost open-source dexterous hand from Carnegie Mellon, sold as kits with ROBOTIS.",
+   "blurb_zh": "卡内基梅隆大学的低成本开源灵巧手，与 ROBOTIS 合作以套件形式出售。",
+   "lb": {}
+  },
+  {
+   "id": "robotis",
+   "name": "Robotis",
+   "also": [],
+   "blurb_en": "Korean maker of Dynamixel servos and the OP3, AI Worker and other research robots.",
+   "blurb_zh": "韩国公司，做 Dynamixel 舵机和 OP3、AI Worker 等科研机器人。",
+   "lb": {}
+  },
+  {
+   "id": "pal-robotics",
+   "name": "PAL Robotics",
+   "also": [],
+   "blurb_en": "Barcelona maker of the TIAGo mobile manipulator and the TALOS and Kangaroo humanoids.",
+   "blurb_zh": "巴塞罗那公司，做 TIAGo 移动操作机器人和 TALOS、Kangaroo 人形。",
+   "lb": {}
+  },
+  {
+   "id": "iit",
+   "name": "IIT",
+   "also": [],
+   "blurb_en": "Italian Institute of Technology, home of the iCub and ergoCub humanoids.",
+   "blurb_zh": "意大利技术研究院，iCub 和 ergoCub 人形机器人的诞生地。",
+   "lb": {}
+  },
+  {
+   "id": "jaka-robotics",
+   "name": "JAKA Robotics",
+   "also": [],
+   "blurb_en": "Shanghai cobot maker listed on the STAR Market.",
+   "blurb_zh": "上海的协作机械臂公司，科创板上市。",
+   "lb": {}
+  },
+  {
+   "id": "ufactory",
+   "name": "UFACTORY",
+   "also": [],
+   "blurb_en": "Shenzhen maker of the low-cost xArm and Lite 6 arms.",
+   "blurb_zh": "深圳公司，做低价的 xArm 和 Lite 6 机械臂。",
+   "lb": {}
+  },
+  {
+   "id": "elephant-robotics",
+   "name": "Elephant Robotics",
+   "also": [],
+   "blurb_en": "Shenzhen maker of desktop educational arms (myCobot).",
+   "blurb_zh": "深圳公司，做桌面教育机械臂（myCobot）。",
+   "lb": {}
+  },
+  {
+   "id": "realman-robotics",
+   "name": "RealMan Robotics (睿尔曼智能科技（北京）有限公司)",
+   "also": [
+    "RealMan Robotics"
+   ],
+   "blurb_en": "Beijing maker of ultra-light arms and dual-arm platforms used for data collection.",
+   "blurb_zh": "北京公司，做超轻量机械臂和用于数据采集的双臂平台。",
+   "lb": {}
+  },
+  {
+   "id": "agile-robots",
+   "name": "Agile Robots",
+   "also": [],
+   "blurb_en": "Munich company spun out of DLR, making force-controlled Diana arms and the Agile One humanoid.",
+   "blurb_zh": "从德国宇航中心分拆的慕尼黑公司，做 Diana 力控机械臂和 Agile One 人形。",
+   "lb": {}
+  },
+  {
+   "id": "pudu-robotics",
+   "name": "Pudu Robotics",
+   "also": [],
+   "blurb_en": "Shenzhen service-robot maker (delivery and cleaning) that also builds the D7 / D9 humanoids.",
+   "blurb_zh": "深圳的服务机器人公司（送餐和清洁），也做 D7 / D9 人形。",
+   "lb": {}
+  },
+  {
+   "id": "k-scale-labs",
+   "name": "K-Scale Labs",
+   "also": [],
+   "blurb_en": "Open-source humanoid company (K-Bot, Z-Bot).",
+   "blurb_zh": "开源人形机器人公司（K-Bot、Z-Bot）。",
+   "lb": {}
+  },
+  {
+   "id": "engineered-arts",
+   "name": "Engineered Arts",
+   "also": [],
+   "blurb_en": "UK maker of Ameca, a humanoid known for realistic facial expressions.",
+   "blurb_zh": "英国公司，做以逼真面部表情著称的人形机器人 Ameca。",
+   "lb": {}
+  },
+  {
+   "id": "ti5-robot",
+   "name": "Ti5 ROBOT",
+   "also": [],
+   "blurb_en": "Chinese maker of humanoid joint modules and humanoid robots (T170, Yao Guang).",
+   "blurb_zh": "国内的人形关节模组和人形机器人厂商（T170、瑶光）。",
+   "lb": {}
+  },
+  {
+   "id": "robotics-center",
+   "name": "Robotics Center",
+   "also": [],
+   "blurb_en": "Supplier of research data-collection rigs such as Mobile ALOHA and OpenArm setups.",
+   "blurb_zh": "提供 Mobile ALOHA、OpenArm 等科研数据采集平台的公司。",
+   "lb": {}
+  },
+  {
+   "id": "lumos",
+   "name": "Lumos",
+   "also": [],
+   "blurb_en": "Maker of humanoids and FastUMI handheld data-collection grippers.",
+   "blurb_zh": "做人形机器人和 FastUMI 手持数据采集夹爪的公司。",
+   "lb": {}
+  },
+  {
+   "id": "dexrobot",
+   "name": "DexRobot",
+   "also": [],
+   "blurb_en": "Chinese dexterous-hand maker (DexHand021).",
+   "blurb_zh": "国内灵巧手厂商（DexHand021）。",
+   "lb": {}
+  },
+  {
+   "id": "seed-robotics",
+   "name": "Seed Robotics",
+   "also": [],
+   "blurb_en": "Portuguese maker of the RH8D research hands.",
+   "blurb_zh": "葡萄牙公司，做 RH8D 科研灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "microsoft-research",
+   "name": "Microsoft Research",
+   "also": [
+    "Microsoft Research Asia + Tsinghua"
+   ],
+   "blurb_en": "Microsoft's research labs, behind the Magma agent model and CogACT.",
+   "blurb_zh": "微软研究院，做 Magma 智能体模型和 CogACT。",
+   "lb": {}
+  },
+  {
+   "id": "alibaba",
+   "name": "Alibaba",
+   "also": [
+    "AMAP CV Lab (Alibaba)",
+    "Alibaba DAMO Academy",
+    "Alibaba Qwen"
+   ],
+   "blurb_en": "Alibaba teams (AMAP, DAMO, Qwen) releasing ABot, WorldVLA and Qwen-VLA robot models.",
+   "blurb_zh": "阿里巴巴旗下团队（高德、达摩院、通义千问），发布 ABot、WorldVLA 和 Qwen-VLA 机器人模型。",
+   "lb": {
+    "abot-m0": {
+     "dojo": "ABot-M0"
+    }
+   }
+  },
+  {
+   "id": "beingbeyond",
+   "name": "BeingBeyond",
+   "also": [],
+   "blurb_en": "Beijing startup building the Being-H models, which learn manipulation from human hand videos.",
+   "blurb_zh": "北京初创公司，做 Being-H 系列模型，从人手视频中学习操作。",
+   "lb": {}
+  },
+  {
+   "id": "faraday-future-intelligent-electric-inc",
+   "name": "Faraday Future Intelligent Electric Inc.",
+   "also": [],
+   "blurb_en": "US electric-car maker that announced the FF Futurist and FF Master humanoids.",
+   "blurb_zh": "美国电动车公司，发布了 FF Futurist 和 FF Master 人形机器人。",
+   "lb": {}
+  },
+  {
+   "id": "clone-robotics",
+   "name": "Clone Robotics",
+   "also": [],
+   "blurb_en": "Polish company building a musculoskeletal humanoid driven by artificial muscles.",
+   "blurb_zh": "波兰公司，做由人工肌肉驱动的肌肉骨骼型人形机器人。",
+   "lb": {}
+  },
+  {
+   "id": "realbotix",
+   "name": "Realbotix",
+   "also": [],
+   "blurb_en": "Maker of realistic social humanoids with lifelike faces.",
+   "blurb_zh": "做拟真面孔社交人形机器人的公司。",
+   "lb": {}
+  },
+  {
+   "id": "shadow-robot-company",
+   "name": "Shadow Robot Company",
+   "also": [],
+   "blurb_en": "London maker of the Shadow Dexterous Hand, a long-standing high-DoF research hand.",
+   "blurb_zh": "伦敦公司，做 Shadow 灵巧手，长期使用的高自由度科研灵巧手。",
+   "lb": {}
+  },
+  {
+   "id": "hello-robot",
+   "name": "Hello Robot",
+   "also": [],
+   "blurb_en": "Maker of Stretch, a lightweight mobile manipulator for home assistance and research.",
+   "blurb_zh": "做轻量移动操作机器人 Stretch 的公司，用于居家辅助和科研。",
+   "lb": {}
+  },
+  {
+   "id": "dexmate",
+   "name": "Dexmate",
+   "also": [],
+   "blurb_en": "Bay Area maker of the Vega semi-humanoid for mobile manipulation.",
+   "blurb_zh": "湾区公司，做用于移动操作的半人形机器人 Vega。",
+   "lb": {}
+  }
+ ]
 }

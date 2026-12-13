@@ -95,6 +95,7 @@ footer a{color:var(--accent)} footer ul{padding-left:18px;margin:4px 0}
   .links{flex-direction:row;flex-wrap:wrap;gap:12px;grid-column:1/-1}
   .tablewrap{overflow:visible}
 }
+.co a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}.co a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 </style>
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -220,6 +221,8 @@ const esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&g
 const q2=d=>encodeURIComponent((d.co.split(/[\s(（,]/)[0]+" "+d.n).replace(/（.*?）|\(.*?\)/g,"").trim());
 const st={country:"all",cat:"all",nw:false,s:"all",sort:"cat",q:""};
 let limit=150;
+/* Company names open the company page (same slug as company/index.html). */
+const slug=s=>String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9\u4e00-\u9fff]+/g,"-").replace(/^-+|-+$/g,"");
 function row(d){
   const src=d.im===1?`img/${d.id}.jpg`:(d.im===2&&BUNDLE[d.id])||"";
   const img=src?`<img src="${src}" alt="${esc(d.co+" "+d.n)}" loading="lazy" decoding="async">`:ICON[d.cat];
@@ -228,7 +231,7 @@ function row(d){
   const bili=d.c==="CN"||d.c==="CN/US"?`<a href="https://search.bilibili.com/all?keyword=${q2(d)}" target="_blank" rel="noopener">${tx("bili")}</a>`:"";
   return `<tr>
   <td class="ti"><div class="thumb${src?"":" noimg"}">${img}</div></td>
-  <td><div class="name">${esc(tr(d.n))}</div><div class="co">${esc(d.co)}</div>${d.zh?`<div class="zh">${esc(d.zh)}</div>`:""}<div class="chips">${flag}<span class="chip cat">${esc(catL(d.cat))}</span>${d.nw?`<span class="chip nw">${tx("nw")}</span>`:""}</div></td>
+  <td><div class="name">${esc(tr(d.n))}</div><div class="co"><a href="../company/?id=${encodeURIComponent(slug(d.co))}">${esc(d.co)}</a></div>${d.zh?`<div class="zh">${esc(d.zh)}</div>`:""}<div class="chips">${flag}<span class="chip cat">${esc(catL(d.cat))}</span>${d.nw?`<span class="chip nw">${tx("nw")}</span>`:""}</div></td>
   <td class="mono" data-l="${tx("l_y")}">${esc(tr(d.y))||'<span class="dim">—</span>'}</td>
   <td data-l="${tx("l_st")}">${esc(stL(d.st))||'<span class="dim">—</span>'}</td>
   <td class="mono" data-l="${tx("l_p")}">${esc(tr(d.p))||'<span class="dim">—</span>'}</td>

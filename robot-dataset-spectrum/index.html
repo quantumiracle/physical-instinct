@@ -129,6 +129,7 @@ td.nm{min-width:220px}
   .mods,.lic{max-width:none}
   .scale{white-space:normal}
 }
+.co a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}.co a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 </style>
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
@@ -285,6 +286,8 @@ function scale(d){
   if(d.tb!=null)out.push(`${esc(d.tb)}<span class="u">${tx("tb")}</span>`);
   return out.length?out.join("<br>"):dash;
 }
+/* Company names open the company page (same slug as company/index.html). */
+const slug=s=>String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9\u4e00-\u9fff]+/g,"-").replace(/^-+|-+$/g,"");
 function row(d){
   const zh=LANG==="zh";
   const hw=d.hwn.length?`<div class="hw">${d.hwn.map(x=>`<a href="../robot-hardware-spectrum/?q=${encodeURIComponent(x.n)}" title="${esc(x.l)}">${esc(x.l)}</a>`).join("")}</div>`:"";
@@ -293,7 +296,7 @@ function row(d){
     .map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${tx(k)}</a>`).join("");
   const note=zh?d.note_zh:d.note;
   return `<tr>
-  <td class="nm"><div class="name">${esc(d.n)}</div><div class="co">${esc(d.org)}</div>${d.zh?`<div class="zh">${esc(d.zh)}</div>`:""}<div class="chips"><span class="chip ${ccls(d.c)}">${esc(ctyL(d))}</span><span class="chip cat">${esc(TYPE_L[LANG][d.type])}</span>${d.d>="2026"?`<span class="chip nw">2026</span>`:""}${d.open?"":`<span class="chip cl">${tx("closed")}</span>`}</div>${note?`<div class="note">${esc(note)}</div>`:""}</td>
+  <td class="nm"><div class="name">${esc(d.n)}</div><div class="co"><a href="../company/?id=${encodeURIComponent(slug(d.org))}">${esc(d.org)}</a></div>${d.zh?`<div class="zh">${esc(d.zh)}</div>`:""}<div class="chips"><span class="chip ${ccls(d.c)}">${esc(ctyL(d))}</span><span class="chip cat">${esc(TYPE_L[LANG][d.type])}</span>${d.d>="2026"?`<span class="chip nw">2026</span>`:""}${d.open?"":`<span class="chip cl">${tx("closed")}</span>`}</div>${note?`<div class="note">${esc(note)}</div>`:""}</td>
   <td class="mono" data-l="${tx("l_d")}">${esc(d.d)}</td>
   <td class="mono scale" data-l="${tx("l_s")}">${scale(d)}</td>
   <td class="spec" data-l="${tx("l_e")}">${esc(zh?d.emb_zh:d.emb)||dash}${hw}</td>

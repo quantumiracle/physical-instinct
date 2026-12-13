@@ -90,6 +90,7 @@ footer a{color:var(--accent)} footer ul{padding-left:18px;margin:4px 0}
   .links{flex-direction:row;flex-wrap:wrap;gap:12px;grid-column:1/-1}
   .tablewrap{overflow:visible}
 }
+.co a{color:inherit;text-decoration:none;border-bottom:1px dotted var(--muted)}.co a:hover{color:var(--accent);border-bottom-color:var(--accent)}
 </style>
 <style>html{color-scheme:light}body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 <style>
@@ -257,13 +258,15 @@ const dash='<span class="dim">—</span>';
 const st={country:"all",type:"all",open:false,year:"all",sort:"new",q:""};
 const KEY="robot-atlas-models";
 
+/* Company names open the company page (same slug as company/index.html). */
+const slug=s=>String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9\u4e00-\u9fff]+/g,"-").replace(/^-+|-+$/g,"");
 function row(d){
   const flag=d.c==="US"?`<span class="chip us">${tx("c_US")}</span>`:d.c==="CN"?`<span class="chip cn">${tx("c_CN")}</span>`:`<span class="chip ot">${esc((LANG==="en"?CTY_EN[d.cty]:d.cty)||tx("c_OT"))}</span>`;
   const hw=(d.hwl||[]).map(([lab,n])=>`<a href="../robot-hardware-spectrum/?q=${encodeURIComponent(n)}">${esc(lab)}</a>`).join("");
   const L=[["paper",d.paper],["code",d.code],["site",d.site]].filter(x=>safeUrl(x[1])).map(([k,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${tx(k)}</a>`).join("");
   const note=LANG==="en"?d.note_en:(d.note_zh||d.note_en);
   return `<tr>
-  <td><div class="name">${esc(d.name)}</div><div class="co">${esc(d.org)}</div>${d.zh?`<div class="zh">${esc(d.zh)}</div>`:""}<div class="chips">${flag}<span class="chip t-${esc(d.type)}">${esc(TYPE[d.type][LANG])}</span><span class="chip op-${esc(d.open)}">${esc(OPEN[d.open][LANG])}</span></div></td>
+  <td><div class="name">${esc(d.name)}</div><div class="co"><a href="../company/?id=${encodeURIComponent(slug(d.org))}">${esc(d.org)}</a></div>${d.zh?`<div class="zh">${esc(d.zh)}</div>`:""}<div class="chips">${flag}<span class="chip t-${esc(d.type)}">${esc(TYPE[d.type][LANG])}</span><span class="chip op-${esc(d.open)}">${esc(OPEN[d.open][LANG])}</span></div></td>
   <td class="mono" data-l="${tx("l_d")}">${esc(d.date)}</td>
   <td class="mono" data-l="${tx("l_p")}">${esc(d.params)||dash}</td>
   <td class="arch" data-l="${tx("l_a")}">${esc(d.arch)||dash}${d.action?`<span class="act">${tx("act")}${esc(d.action)}</span>`:""}</td>

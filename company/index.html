@@ -183,7 +183,7 @@ const T={
     md:"模型",mdSub:"该公司发布的机器人模型。",ds:"数据集",dsSub:"该公司发布的数据集。",
     lb:"排行榜成绩",lbSub:"同一个模型在各排行榜上的排名。各榜的机器人、任务和评分方式都不同，名次只在同一列内可比。",
     lbArena:"RoboArena",lbArenaS:"真机 DROID · Elo 式分数 · 评测 ≥100 次才计入官方排名",lbDojo:"RoboDojo-Sim",lbDojoS:"仿真 42 任务 · 综合分",lbLab:"RoboLab-120",lbLabS:"仿真 120 任务 · 成功率",
-    under:"评测不足",nevals:"次评测",byTeam:"由榜单团队跑的基线",notOn:"未上榜",
+    under:"评测不足",agent:"智能体赛道（不排名）",nevals:"次评测",byTeam:"由榜单团队跑的基线",notOn:"未上榜",
     eco:"基于其硬件的工作",ecoSub:"其他机构在该公司机器人上训练的模型、采集的数据集、做的评测和仿真支持。按硬件 ID 自动关联。",
     ecoM:"模型",ecoD:"数据集",ecoB:"评测",ecoS:"仿真",on:"使用",
     open:{weights:"开源权重",code:"开源代码",paper:"仅论文",api:"API",closed:"闭源"},
@@ -199,7 +199,7 @@ const T={
     md:"Models",mdSub:"Robot models released by this company.",ds:"Datasets",dsSub:"Datasets released by this company.",
     lb:"Leaderboard standings",lbSub:"Where the same model ranks on each leaderboard. The boards differ in robot, tasks and scoring, so ranks compare only within a column.",
     lbArena:"RoboArena",lbArenaS:"Real DROID robots · Elo-style score · ≥100 evals to be ranked",lbDojo:"RoboDojo-Sim",lbDojoS:"Sim, 42 tasks · overall score",lbLab:"RoboLab-120",lbLabS:"Sim, 120 tasks · success rate",
-    under:"Too few evals",nevals:"evals",byTeam:"Baseline run by the board team",notOn:"Not listed",
+    under:"Too few evals",agent:"Agent track (unranked)",nevals:"evals",byTeam:"Baseline run by the board team",notOn:"Not listed",
     eco:"Built on its hardware",ecoSub:"Models trained, datasets collected, benchmarks run and simulators that ship support for this company's robots, by other groups. Linked automatically by hardware id.",
     ecoM:"Models",ecoD:"Datasets",ecoB:"Benchmarks",ecoS:"Simulators",on:"on",
     open:{weights:"Open weights",code:"Open code",paper:"Paper only",api:"API",closed:"Closed"},
@@ -256,6 +256,7 @@ function standing(board,name){
   if(board==="dojo"){
     const D=DB.dojo;if(!D)return null;const r=D.rows.find(x=>x.model===name);if(!r)return null;
     const ranked=D.rows.filter(x=>x.rank!=null),top=Math.max(...ranked.map(x=>x.avg[0]));
+    if(r.rank==null)return {agent:true,score:r.avg[0]};
     return {rank:r.rank,of:ranked.length,score:r.avg[0],unit:"",frac:r.avg[0]/top,team:r.contributor==="RoboDojo Team"};
   }
   if(board==="lab"){
@@ -316,19 +317,22 @@ function dataRows(ds){
 
 function lbMatrix(e,md){
   const ids=Object.keys(e.lb||{});if(!ids.length)return "";
-  const boards=[["arena","lbArena","lbArenaS"],["dojo","lbDojo","lbDojoS"],["lab","lbLab","lbLabS"]];
+  const boards=[["arena","lbArena","lbArenaS"],["dojo","lbDojo","lbDojoS"],["lab","lbLab","lbLabS"]].filter(([b])=>ids.some(id=>e.lb[id][b]));
+  let team=false;
   const BL={arena:"lbArena",dojo:"lbDojo",lab:"lbLab"};
   const name=id=>(md.find(m=>m.id===id)||{}).name||id;
   const cell=(b,n)=>{
     if(!n)return `<td class="cell dim" data-b="${esc(tx(BL[b]))}">—</td>`;
     const s=standing(b,n);if(!s)return `<td class="cell dim" data-b="${esc(tx(BL[b]))}">${tx("notOn")}</td>`;
+    if(s.team)team=true;
+    if(s.agent)return `<td class="cell" data-b="${esc(tx(BL[b]))}"><span class="dim">${tx("agent")}</span><span class="sc">${s.score}</span></td>`;
     if(s.under)return `<td class="cell" data-b="${esc(tx(BL[b]))}"><span class="dim">${tx("under")}</span><span class="sc">${s.score} · ${s.n} ${tx("nevals")}</span></td>`;
     return `<td class="cell" data-b="${esc(tx(BL[b]))}"><span class="rk">#${s.rank}<small>/ ${s.of}</small></span><span class="sc">${s.score}${s.unit}${s.n?` · ${s.n} ${tx("nevals")}`:""}${s.team?" · †":""}</span><div class="bar"><i style="width:${Math.max(2,Math.min(100,s.frac*100)).toFixed(1)}%"></i></div></td>`;
   };
+  const rows=ids.map(id=>`<tr><td><b style="font-family:var(--display)">${esc(name(id))}</b></td>${boards.map(([b])=>cell(b,e.lb[id][b])).join("")}</tr>`).join("");
   return `<section><h2>${tx("lb")}<a class="more" href="${P}robot-benchmark-spectrum/">${tx("seeAll")}</a></h2><p class="sub">${tx("lbSub")}</p>
   <div class="panel tw"><table class="lb"><thead><tr><th></th>${boards.map(([,a,s])=>`<th title="${esc(tx(s))}">${tx(a)}<div style="text-transform:none;letter-spacing:0;font-size:10px;margin-top:2px">${esc(tx(s))}</div></th>`).join("")}</tr></thead><tbody>${
-    ids.map(id=>`<tr><td><b style="font-family:var(--display)">${esc(name(id))}</b></td>${boards.map(([b])=>cell(b,e.lb[id][b])).join("")}</tr>`).join("")
-  }</tbody></table></div><p class="sub" style="margin-top:8px">† ${tx("byTeam")}</p></section>`;
+rows}</tbody></table></div>${team?`<p class="sub" style="margin-top:8px">† ${tx("byTeam")}</p>`:""}</section>`;
 }
 
 function ecoPanels(eco){
@@ -339,17 +343,24 @@ function ecoPanels(eco){
 }
 
 /* Registry entry first; otherwise build the entity from whatever tables mention the name. */
-function resolve(id){
-  const reg=DB.co.find(c=>c.id===id||slug(c.name)===id);
-  if(reg)return reg;
-  const fu=DB.fu.filter(r=>slug(r.company)===id),hw=DB.hw.filter(r=>slug(r.co)===id),md=DB.md.filter(r=>slug(r.org)===id),ds=DB.ds.filter(r=>slug(r.org)===id);
-  const name=(fu[0]||{}).company||(hw[0]||{}).co||(md[0]||{}).org||(ds[0]||{}).org;
-  if(!name)return null;
-  const k=ckey(name),uniq=a=>[...new Set(a)];
-  const f=DB.fu.filter(r=>ckey(r.company)===k),h=DB.hw.filter(r=>ckey(r.co)===k);
+function build(id,names){
+  const keys=new Set(names.map(ckey)),uniq=a=>[...new Set(a)],has=n=>keys.has(ckey(n));
+  const f=DB.fu.filter(r=>has(r.company)).sort((a,b)=>a.date.localeCompare(b.date)),h=DB.hw.filter(r=>has(r.co));
   const last=f[f.length-1]||{},hw0=h[0]||{};
-  return {id,name,zh:last.zh||hw0.zh||"",c:last.country||hw0.c||"",cty:last.cty||hw0.cty||"",site:last.website||hw0.u||"",
-    match:{co:uniq(h.map(r=>r.co)),org:uniq([...DB.md,...DB.ds].filter(r=>ckey(r.org)===k).map(r=>r.org)),company:uniq(f.map(r=>r.company))},lb:{},auto:true};
+  return {id,name:names[0],zh:last.zh||hw0.zh||"",c:last.country||hw0.c||"",cty:last.cty||hw0.cty||"",site:last.website||hw0.u||"",
+    match:{co:uniq(h.map(r=>r.co)),org:uniq([...DB.md,...DB.ds].filter(r=>has(r.org)).map(r=>r.org)),company:uniq(f.map(r=>r.company))},lb:{}};
+}
+/* Registry entry (by id, name or alias) on top of what the tables give; otherwise the tables alone. */
+function resolve(id){
+  const names=c=>[c.name,...(c.also||[])];
+  let reg=DB.co.find(c=>c.id===id||names(c).some(n=>slug(n)===id));
+  if(!reg){
+    const row=[...DB.fu.map(r=>r.company),...DB.hw.map(r=>r.co),...DB.md.map(r=>r.org),...DB.ds.map(r=>r.org)].find(n=>slug(n)===id);
+    if(!row)return null;
+    reg=DB.co.find(c=>names(c).some(n=>ckey(n)===ckey(row)));
+    if(!reg)return build(id,[row]);
+  }
+  return reg.match?reg:Object.assign(build(reg.id,names(reg)),reg);
 }
 
 function render(){
