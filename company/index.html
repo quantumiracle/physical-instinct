@@ -42,10 +42,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-off
 .seg button:last-child{border-right:0}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
 .picker{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;font:500 12px var(--mono);color:var(--muted);margin-bottom:22px}
-.picker a{border:1px solid var(--line);border-radius:999px;padding:3px 10px;color:var(--ink);background:var(--panel)}
-.picker a[aria-current=page]{border-color:var(--accent);color:var(--accent)}
-.picker a:hover{text-decoration:none;border-color:var(--accent)}
-.preview{font:500 11px var(--mono);color:var(--new);background:var(--new-bg);border-radius:4px;padding:2px 7px}
+.picker input{flex:0 1 280px;min-width:0;border:1px solid var(--line);background:var(--panel);color:var(--ink);border-radius:6px;padding:6px 10px;font:13px var(--body)}
+.picker input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 
 .hero{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:20px 32px;align-items:start;padding-bottom:22px;border-bottom:1px solid var(--line)}
 h1{font:700 clamp(28px,4.4vw,42px)/1.1 var(--display);letter-spacing:-.01em;margin:0;text-wrap:balance}
@@ -160,7 +158,7 @@ footer p{margin:0 0 6px}
     <a href="../robot-tech-routes/" data-zh="技术路线" data-en="Tech Routes">Tech Routes</a>
     <a href="../blog/" data-zh="博客" data-en="Blog">Blog</a>
   </nav>
-  <div class="picker" id="picker"></div>
+  <div class="picker"><label for="coQ" data-zh="公司" data-en="Company">Company</label><input id="coQ" list="coList" autocomplete="off" spellcheck="false"><datalist id="coList"></datalist></div>
   <main id="main"><div class="status">Loading…</div></main>
   <footer id="foot"></footer>
 </div>
@@ -179,7 +177,7 @@ const SRC={
   lab:"robot-benchmark-spectrum/data/robolab.json"
 };
 const T={
-  zh:{preview:"实体页预览",others:"公司：",hq:"总部",founded:"成立",site:"官网",raised:"已披露融资",val:"最新估值",hwN:"硬件",mdN:"模型",dsN:"数据集",ecoN:"基于其硬件的工作",
+  zh:{search:"搜索公司…",hq:"总部",founded:"成立",site:"官网",raised:"已披露融资",val:"最新估值",hwN:"硬件",mdN:"模型",dsN:"数据集",ecoN:"基于其硬件的工作",
     fund:"融资",fundSub:"按日期排列的已披露轮次。柱高为金额（美元，按披露日汇率折算）；虚线框表示媒体报道、未经公司确认的轮次。",date:"日期",round:"轮次",amt:"金额",valu:"估值",lead:"领投 / 投资方",src:"来源",
     hw:"硬件",hwSub:"硬件图谱中收录的该公司产品。点击进入硬件图谱查看完整参数。",
     md:"模型",mdSub:"该公司发布的机器人模型。",ds:"数据集",dsSub:"该公司发布的数据集。",
@@ -195,7 +193,7 @@ const T={
     foot1:"本页由站内各图谱的数据自动拼出：公司名在各表中对应的名称和模型在各排行榜上的名字记录在 company/data/companies.json，其余全部按名称和硬件 ID 关联。",
     foot2:"融资金额按披露时汇率折算为美元，估值为投后估值；排行榜数据为各图谱中的快照，日期见评测页。",
     missing:"没有找到这家公司。"},
-  en:{preview:"Entity page preview",others:"Companies:",hq:"HQ",founded:"Founded",site:"Website",raised:"Disclosed funding",val:"Latest valuation",hwN:"Hardware",mdN:"Models",dsN:"Datasets",ecoN:"Built on its hardware",
+  en:{search:"Search companies…",hq:"HQ",founded:"Founded",site:"Website",raised:"Disclosed funding",val:"Latest valuation",hwN:"Hardware",mdN:"Models",dsN:"Datasets",ecoN:"Built on its hardware",
     fund:"Funding",fundSub:"Disclosed rounds by date. Bar height is the amount in USD, converted at the rate on the announcement date; dashed outlines are rounds reported by the press but not confirmed by the company.",date:"Date",round:"Round",amt:"Amount",valu:"Valuation",lead:"Lead / investors",src:"Source",
     hw:"Hardware",hwSub:"This company's products in the hardware spectrum. Click through for full specs.",
     md:"Models",mdSub:"Robot models released by this company.",ds:"Datasets",dsSub:"Datasets released by this company.",
@@ -218,6 +216,12 @@ const PH_EN=[["（收录）"," (listed)"],["（开源）"," (open source)"],["�
 const CATO=["人形","轮式/移动操作","机械臂","灵巧手","数据采集"];
 const SEG={humanoid:["人形机器人","Humanoid"],foundation_model:["机器人大模型","Robot foundation model"],arms_mobile:["机械臂与移动操作","Arms & mobile manipulation"],hands_components:["灵巧手与零部件","Hands & components"],data_sim_teleop:["数据 / 仿真 / 遥操作","Data / sim / teleop"],applied:["垂直应用","Applied robotics"],quadruped_other:["四足及其他","Quadruped / other"]};
 const CTRY={CN:["中国","China"],US:["美国","USA"]};
+const CTY_EN={"日本":"Japan","韩国":"South Korea","德国":"Germany","瑞士":"Switzerland","加拿大":"Canada","英国":"UK","意大利":"Italy","丹麦":"Denmark","法国":"France","新加坡":"Singapore","西班牙":"Spain","印度":"India","中国台湾":"Taiwan","越南":"Vietnam","荷兰":"Netherlands","波兰":"Poland","以色列":"Israel","斯洛伐克":"Slovakia","葡萄牙":"Portugal","土耳其":"Turkey","澳大利亚":"Australia","俄罗斯":"Russia","瑞典":"Sweden","比利时":"Belgium","挪威":"Norway","匈牙利":"Hungary"};
+/* URL id for a company name; the funding tracker builds its links with the same function. */
+const slug=s=>String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9\u4e00-\u9fff]+/g,"-").replace(/^-+|-+$/g,"");
+/* Looser key for joining the same company across tables ("UBTech Robotics" = "UBTECH Robotics", "Fourier" = "Fourier Intelligence"). */
+const SUF=/\b(robotics?|robot|technolog(y|ies)|tech|inc|ltd|co|corp|ai|intelligence|labs?|group|limited|gmbh)\b/g;
+const ckey=s=>{const k=String(s||"").toLowerCase().replace(/&/g," ").replace(/\(.*?\)/g," ").replace(SUF," ").replace(/[^a-z0-9\u4e00-\u9fff]+/g,"");return k||slug(s)};
 
 let LANG="en",DB=null,ENT=null;
 const tx=k=>T[LANG][k];
@@ -334,6 +338,20 @@ function ecoPanels(eco){
   return `<section><h2>${tx("eco")}<span class="n">${tot}</span></h2><p class="sub">${tx("ecoSub")}</p><div class="eco">${g.map(([k,l])=>`<div class="panel"><h3>${tx(l)}<span>${eco[k].length}</span></h3><ul>${eco[k].map(x=>`<li>${x.url?link(x.url,x.name):esc(x.name)} <span class="o">· ${esc(x.org)}</span><span class="h">${esc(String(x.date).slice(0,7))} · ${tx("on")} ${esc(x.hw.join(", "))}</span></li>`).join("")}</ul></div>`).join("")}</div></section>`;
 }
 
+/* Registry entry first; otherwise build the entity from whatever tables mention the name. */
+function resolve(id){
+  const reg=DB.co.find(c=>c.id===id||slug(c.name)===id);
+  if(reg)return reg;
+  const fu=DB.fu.filter(r=>slug(r.company)===id),hw=DB.hw.filter(r=>slug(r.co)===id),md=DB.md.filter(r=>slug(r.org)===id),ds=DB.ds.filter(r=>slug(r.org)===id);
+  const name=(fu[0]||{}).company||(hw[0]||{}).co||(md[0]||{}).org||(ds[0]||{}).org;
+  if(!name)return null;
+  const k=ckey(name),uniq=a=>[...new Set(a)];
+  const f=DB.fu.filter(r=>ckey(r.company)===k),h=DB.hw.filter(r=>ckey(r.co)===k);
+  const last=f[f.length-1]||{},hw0=h[0]||{};
+  return {id,name,zh:last.zh||hw0.zh||"",c:last.country||hw0.c||"",cty:last.cty||hw0.cty||"",site:last.website||hw0.u||"",
+    match:{co:uniq(h.map(r=>r.co)),org:uniq([...DB.md,...DB.ds].filter(r=>ckey(r.org)===k).map(r=>r.org)),company:uniq(f.map(r=>r.company))},lb:{},auto:true};
+}
+
 function render(){
   document.documentElement.lang=LANG==="zh"?"zh-CN":"en";
   document.querySelectorAll("[data-en][data-zh]").forEach(el=>el.textContent=el.dataset[LANG]);
@@ -341,12 +359,12 @@ function render(){
   const main=document.getElementById("main");
   if(!DB){return}
   const id=new URLSearchParams(location.search).get("id")||DB.co[0].id;
-  const q=s=>`?id=${s}${new URLSearchParams(location.search).has("lang")?"&lang="+LANG:""}`;
-  document.getElementById("picker").innerHTML=`<span class="preview">${tx("preview")}</span><span>${tx("others")}</span>`+DB.co.map(c=>`<a href="${q(c.id)}"${c.id===id?' aria-current="page"':""}>${esc(LANG==="zh"&&c.zh?c.zh:c.name)}</a>`).join("");
-  ENT=DB.co.find(c=>c.id===id);
+  const qi=document.getElementById("coQ");qi.placeholder=tx("search");
+  ENT=resolve(id);
   if(!ENT){main.innerHTML=`<div class="status">${tx("missing")}</div>`;return}
   const e=ENT,J=joinEntity(e);
   document.title=`${e.name} · Physical Instinct`;
+  document.getElementById("coQ").value="";
   const raised=J.fu.reduce((s,r)=>s+(r.amount_usd_m||0),0);
   const lastVal=J.fu.filter(r=>r.valuation_usd_m!=null).pop();
   const seg=J.fu.length?SEG[J.fu[J.fu.length-1].segment]:null;
@@ -355,14 +373,14 @@ function render(){
   main.innerHTML=`
   <div class="hero"><div>
     <h1>${esc(e.name)}${e.zh?`<span class="zh">${esc(e.zh)}</span>`:""}</h1>
-    <div class="facts">${ct?`<span class="chip ${e.c.toLowerCase()}">${ct[LANG==="zh"?0:1]}</span>`:""}${seg?`<span class="chip">${seg[LANG==="zh"?0:1]}</span>`:""}<span>${tx("hq")} ${esc(LANG==="zh"?e.hq_zh:e.hq_en)}</span><span>${tx("founded")} ${esc(e.founded)}</span>${link(e.site,tx("site")+" ↗")}</div>
-    <p class="blurb">${esc(LANG==="zh"?e.blurb_zh:e.blurb_en)}</p>
+    <div class="facts">${ct?`<span class="chip ${e.c.toLowerCase()}">${ct[LANG==="zh"?0:1]}</span>`:e.cty?`<span class="chip">${esc(LANG==="zh"?e.cty:e.cty.split(" / ").map(c=>CTY_EN[c]||({"中国":"China","美国":"USA"})[c]||c).join(" / "))}</span>`:""}${seg?`<span class="chip">${seg[LANG==="zh"?0:1]}</span>`:""}${e.hq_en?`<span>${tx("hq")} ${esc(LANG==="zh"?e.hq_zh:e.hq_en)}</span>`:""}${e.founded?`<span>${tx("founded")} ${esc(e.founded)}</span>`:""}${link(e.site,tx("site")+" ↗")}</div>
+    ${e.blurb_en?`<p class="blurb">${esc(LANG==="zh"?e.blurb_zh:e.blurb_en)}</p>`:""}
   </div>
   <div class="kpis">
     ${kpi(tx("raised"),raised?money(raised):"—","#fund")}${kpi(tx("val"),lastVal?money(lastVal.valuation_usd_m):"—")}${kpi(tx("hwN"),J.hw.length,J.hw.length?"#hw":"")}
     ${kpi(tx("mdN"),J.md.length,J.md.length?"#md":"")}${kpi(tx("dsN"),J.ds.length,J.ds.length?"#ds":"")}${J.hw.length?kpi(tx("ecoN"),ecoN,ecoN?"#eco":""):""}
   </div></div>
-  <section id="fund"><h2>${tx("fund")}<span class="n">${J.fu.length}</span><a class="more" href="${P}robot-funding-tracker/?q=${encodeURIComponent(e.match.company[0]||e.name)}">${tx("seeAll")}</a></h2>
+  <section id="fund"><h2>${tx("fund")}<span class="n">${J.fu.length}</span><a class="more" href="${P}robot-funding-tracker/?q=${encodeURIComponent((e.match.company||[])[0]||e.name)}">${tx("seeAll")}</a></h2>
     ${J.fu.length?`<p class="sub">${tx("fundSub")}</p>${fundChart(J.fu)}${fundTable(J.fu)}`:`<div class="panel empty">${tx("noFund")}</div>`}</section>
   ${lbMatrix(e,J.md)}
   ${J.md.length?`<section id="md"><h2>${tx("md")}<span class="n">${J.md.length}</span><a class="more" href="${P}robot-model-spectrum/">${tx("seeAll")}</a></h2><p class="sub">${tx("mdSub")}</p>${modelRows(J.md)}</section>`:""}
@@ -399,6 +417,12 @@ const get=k=>fetch(P+SRC[k]).then(r=>{if(!r.ok)throw new Error(k+" "+r.status);r
 const opt=k=>get(k).catch(()=>null);
 Promise.all([get("co"),get("hw"),get("md"),get("ds"),get("fu"),get("bm"),get("sm"),opt("arena"),opt("dojo"),opt("lab")]).then(([co,hw,md,ds,fu,bm,sm,arena,dojo,lab])=>{
   DB={co:co.companies,hw,md:md.map(m=>Object.assign({},m,{date:String(m.date||"")})),ds,fu,bm,sm,arena,dojo,lab};
+  const names=new Map();
+  DB.co.forEach(c=>names.set(c.name,c.id));
+  [...fu.map(r=>r.company),...hw.map(r=>r.co)].forEach(n=>{if(n&&!names.has(n))names.set(n,slug(n))});
+  document.getElementById("coList").innerHTML=[...names.keys()].sort((a,b)=>a.localeCompare(b)).map(n=>`<option value="${esc(n)}">`).join("");
+  const qi=document.getElementById("coQ");
+  qi.addEventListener("change",()=>{const id=names.get(qi.value.trim());if(id)location.search="?id="+encodeURIComponent(id)});
   render();
 }).catch(err=>{document.getElementById("main").innerHTML=`<div class="status">Could not load data (${esc(err.message)}).</div>`});
 </script>
