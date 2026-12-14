@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en" data-title-en="Brain: Robot Foundation Models" data-title-zh="大脑：机器人基础模型">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Brain: Robot Foundation Models</title>
+<meta name="description" content="The humanoid's slow control loop: modular VLM agents versus end-to-end VLA and world-action models, a map of the end-to-end route, key work since SayCan, and live data on models, leaderboards and robot datasets.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<link rel="stylesheet" href="../assets/routes.css?v=2">
+<link rel="stylesheet" href="../assets/module.css?v=2">
+<style>
+/* Brain keeps the body map's magenta as its identity colour. */
+:root{--rc:#b03aa8;--brain:#b03aa8;--cere:#0b7f91;--joint:#2f8a4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rc:#ff3df2;--brain:#ff3df2;--cere:#3df2ff;--joint:#39ff88}}
+:root[data-theme="dark"]{--rc:#ff3df2;--brain:#ff3df2;--cere:#3df2ff;--joint:#39ff88}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sitebar"><a href="../../">← Physical Instinct</a>
+    <div class="seg" id="fLang" role="group" aria-label="Language / 语言"><button type="button" data-v="zh" aria-pressed="false">中文</button><button type="button" data-v="en" aria-pressed="true">EN</button></div></div>
+  <nav class="secnav" aria-label="Sections">
+    <a href="../../robot-hardware-spectrum/" data-zh="硬件" data-en="Hardware">Hardware</a>
+    <a href="../../robot-model-spectrum/" data-zh="模型" data-en="Models">Models</a>
+    <a href="../../robot-dataset-spectrum/" data-zh="数据集" data-en="Datasets">Datasets</a>
+    <a href="../../robot-funding-tracker/" data-zh="融资" data-en="Funding">Funding</a>
+    <a href="../../robot-sim-spectrum/" data-zh="仿真" data-en="Simulation">Simulation</a>
+    <a href="../../robot-benchmark-spectrum/" data-zh="评测" data-en="Benchmarks">Benchmarks</a>
+    <a href="../" aria-current="page" data-zh="技术路线" data-en="Tech Routes">Tech Routes</a>
+    <a href="../../blog/" data-zh="博客" data-en="Blog">Blog</a>
+  </nav>
+
+  <p class="crumb"><a href="../"><span class="en">Tech Routes</span><span class="zh">技术路线</span></a> / <a href="../../#bp"><span class="en">Body map</span><span class="zh">本体结构图</span></a> / 01</p>
+  <p class="kick"><span>01 · BRAIN · ~0.1–10 Hz</span><span class="ex"><span class="en">Module page · draft</span><span class="zh">模块页 · 草稿</span></span></p>
+  <h1><span class="en">Brain: robot foundation models</span><span class="zh">大脑：机器人基础模型</span></h1>
+  <p class="lede"><span class="en">The slow loop. It looks at the scene, reads the instruction, decides what to do and hands the cerebellum something it can execute: a plan, an action chunk, or a target. This is where VLMs, VLAs and world-action models live, and where most of the money in robot learning goes.</span><span class="zh">慢回路。它看场景、读指令、决定做什么，再交给小脑一个能执行的东西：一个计划、一段动作或一个目标。VLM、VLA 和世界-动作模型都在这一层，也是机器人学习里资金最集中的地方。</span></p>
+
+  <div class="hero">
+    <p><b class="en">Where it stands (Dec 2026).</b><b class="zh">现状（2026 年 12 月）。</b> <span class="en">End-to-end VLAs work across many tabletop and household tasks in demos and early pilots, but reliability outside the training distribution is still the gap. Since 2025 the end-to-end route has split two ways: models that also <em>reason in language</em> before acting (π0.5, Gemini Robotics 1.5), and <em>world-action models</em> that predict the future alongside the action (DreamZero → GR00T N2, Genie Envisioner, Cosmos Policy). In 2026 NVIDIA, Dyna and 1X moved flagship models to the world-action design.</span><span class="zh">端到端 VLA 在演示和早期试点中能完成大量桌面和家务任务，但训练分布之外的可靠性仍是短板。2025 年起端到端路线分出两支：行动前<em>先用语言推理</em>的模型（π0.5、Gemini Robotics 1.5），以及在输出动作的同时<em>预测未来</em>的世界-动作模型（DreamZero → GR00T N2、Genie Envisioner、Cosmos Policy）。2026 年 NVIDIA、Dyna、1X 都把旗舰模型换成了世界-动作架构。</span></p>
+  </div>
+
+  <figure class="stackfig"><div class="sc">
+    <svg viewBox="0 0 900 190" role="img" aria-labelledby="sfT">
+      <title id="sfT">Control stack: brain, cerebellum, joints, with feedback</title>
+      <defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--muted)"/></marker></defs>
+      <g font-family="var(--mono)" font-size="12">
+        <rect x="10" y="30" width="250" height="104" rx="8" fill="var(--panel)" stroke="var(--brain)" stroke-width="2.5"/>
+        <text x="26" y="56" fill="var(--brain)" font-weight="500">01 BRAIN · 0.1–10 Hz</text>
+        <text x="26" y="80" fill="var(--ink)" font-family="var(--body)" font-size="13" class="en">VLM / VLA / WAM: what to do</text>
+        <text x="26" y="80" fill="var(--ink)" font-family="var(--body)" font-size="13" class="zh">VLM / VLA / WAM：做什么</text>
+        <text x="26" y="100" fill="var(--muted)" font-size="11" class="en">camera + instruction</text>
+        <text x="26" y="100" fill="var(--muted)" font-size="11" class="zh">相机 + 指令</text>
+        <text x="26" y="118" fill="var(--muted)" font-size="11" class="en">this page</text>
+        <text x="26" y="118" fill="var(--muted)" font-size="11" class="zh">本页</text>
+
+        <rect x="355" y="40" width="230" height="84" rx="8" fill="var(--panel)" stroke="var(--cere)" stroke-width="1.5"/>
+        <text x="371" y="66" fill="var(--cere)" font-weight="500">02 CEREBELLUM · 10–100 Hz</text>
+        <text x="371" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="en">Whole-body control: how to move</text>
+        <text x="371" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="zh">全身控制：怎么动</text>
+        <text x="371" y="108" fill="var(--muted)" font-size="11" class="en">IMU + joints → joint targets</text>
+        <text x="371" y="108" fill="var(--muted)" font-size="11" class="zh">IMU + 关节 → 关节目标</text>
+
+        <rect x="680" y="40" width="210" height="84" rx="8" fill="var(--panel)" stroke="var(--joint)" stroke-width="1.5"/>
+        <text x="696" y="66" fill="var(--joint)" font-weight="500">07 JOINTS · 0.1–1 kHz</text>
+        <text x="696" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="en">PD / torque loop</text>
+        <text x="696" y="88" fill="var(--ink)" font-family="var(--body)" font-size="13" class="zh">PD / 力矩回路</text>
+
+        <line x1="262" y1="72" x2="351" y2="72" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <text x="270" y="62" fill="var(--muted)" font-size="11" class="en">plan / actions</text><text x="270" y="62" fill="var(--muted)" font-size="11" class="zh">计划 / 动作</text>
+        <line x1="587" y1="72" x2="676" y2="72" stroke="var(--muted)" stroke-width="1.5" marker-end="url(#ah)"/>
+        <path d="M785,126 V166 H470 V128" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+        <path d="M470,166 H135 V138" fill="none" stroke="var(--muted)" stroke-width="1.2" stroke-dasharray="4 3" marker-end="url(#ah)"/>
+        <text x="560" y="182" fill="var(--muted)" font-size="11" class="en">state feedback</text>
+        <text x="560" y="182" fill="var(--muted)" font-size="11" class="zh">状态反馈</text>
+      </g>
+    </svg></div>
+    <figcaption><span class="en">Arms on today's humanoids are often driven straight from the brain's action chunks, with the cerebellum handling legs and balance; a whole-body controller in between is the newer pattern (see the <a href="../cerebellum/">Cerebellum</a> page).</span><span class="zh">今天的人形机器人，手臂常常直接执行大脑输出的动作块，小脑只管腿和平衡；中间加一个全身控制器是更新的做法（见<a href="../cerebellum/">小脑</a>页）。</span></figcaption>
+  </figure>
+
+  <h2><span class="en">Two routes</span><span class="zh">两条路线</span></h2>
+  <p class="sub"><span class="en">These are Routes 01 and 02 on the Tech Routes page, seen from the robot's body. Maturity: 1 lab / sim only, 2 real-robot demos, 3 pilot deployments, 4 in production.</span><span class="zh">即技术路线页的路线 01 和 02，换成从机器人身体的角度看。成熟度：1 实验室 / 仅仿真，2 真机演示，3 小规模试点，4 量产在用。</span></p>
+  <div class="fam two">
+    <article class="fcard">
+      <div class="top"><span class="n"><span class="en">MODULAR · ROUTE 01</span><span class="zh">模块化 · 路线 01</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">VLM brain &amp; agents</span><span class="zh">VLM 大脑 / Agent</span></h3>
+      <p><span class="en">A general vision-language model understands the scene, plans in language and calls skills, tools or code. It never emits motor commands; lower layers do. Embodied-reasoning models add spatial skills: pointing, affordances, trajectories.</span><span class="zh">通用视觉语言模型理解场景、用语言规划，再调用技能、工具或代码，本身不输出电机指令，交给下层执行。具身推理模型在此之上加了空间能力：指点、可供性、轨迹。</span></p>
+      <dl><dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Open-ended instructions, long horizons, reuses frontier models as they improve</span><span class="zh">开放指令、长程任务，前沿大模型一升级就能直接受益</span></dd>
+          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Only as good as the skill library; latency and cost per call</span><span class="zh">上限取决于技能库；每次调用的延迟和成本</span></dd></dl>
+      <div class="eg">SayCan · VoxPoser · Gemini Robotics-ER · RoboBrain · <a href="../../robot-benchmark-spectrum/#cdojo">CurrentDojo</a></div>
+    </article>
+    <article class="fcard">
+      <div class="top"><span class="n"><span class="en">END-TO-END · ROUTE 02</span><span class="zh">端到端 · 路线 02</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+      <h3><span class="en">VLA &amp; world-action models</span><span class="zh">VLA 与世界-动作模型</span></h3>
+      <p><span class="en">One network maps pixels and language straight to action chunks: a pretrained VLM backbone, an action head (tokens, diffusion or flow matching), and co-training on large teleoperation datasets. Variants add language reasoning or future prediction, mapped below.</span><span class="zh">一个网络从图像和语言直接输出动作块：预训练 VLM 主干，加动作头（token、扩散或 flow matching），再用大规模遥操作数据联合训练。加语言推理或预测未来的变体见下方地图。</span></p>
+      <dl><dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Dexterous, contact-aware behavior that is hard to script; many tasks in one model</span><span class="zh">难以手写的灵巧、接触类行为；一个模型覆盖大量任务</span></dd>
+          <dt><span class="en">Weak at</span><span class="zh">短板</span></dt><dd><span class="en">Data-hungry; brittle off-distribution; hard to evaluate fairly</span><span class="zh">数据需求大；分布外脆弱；难以公平评测</span></dd></dl>
+      <div class="eg">π0 / π0.5 · GR00T · Helix · Gemini Robotics · GE · DreamZero</div>
+    </article>
+  </div>
+
+  <h2><span class="en">Map of the end-to-end route</span><span class="zh">端到端路线的地图</span></h2>
+  <p class="sub"><span class="en">End-to-end models differ on two choices. <b>Down</b>: what the model predicts besides the action: nothing, its own reasoning in language, or the future (video or latent). <b>Right</b>: whether one network runs at one rate, or a slow part plans while a fast part acts. "VLA" usually means the top row; "WAM" means the bottom row.</span><span class="zh">端到端模型在两个选择上不同。<b>纵向</b>：除了动作还预测什么：什么都不预测、用语言写出自己的推理，还是预测未来（视频或隐空间）。<b>横向</b>：一个网络单一频率运行，还是慢的部分负责规划、快的部分负责执行。通常说的 VLA 指第一行，WAM 指最后一行。</span></p>
+  <div class="grid3 c2">
+    <div class="gh"></div>
+    <div class="gh"><span class="en">One network, one rate</span><span class="zh">单网络、单频率</span></div>
+    <div class="gh"><span class="en">Slow planner + fast actor</span><span class="zh">慢规划 + 快执行</span></div>
+
+    <div class="rh"><b><span class="en">Actions only</span><span class="zh">只预测动作</span></b><small>VLA</small></div>
+    <div class="cell" data-c="One network, one rate" data-cz="单网络、单频率"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Classic VLA</span><span class="zh">经典 VLA</span></b><p><span class="en">VLM backbone with an action head that outputs ~0.5–1 s action chunks.</span><span class="zh">VLM 主干加动作头，一次输出约 0.5–1 秒的动作块。</span></p><span class="w">RT-2 · Octo · OpenVLA · π0</span></div>
+    <div class="cell" data-c="Slow planner + fast actor" data-cz="慢规划 + 快执行"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Dual-system VLA</span><span class="zh">双系统 VLA</span></b><p><span class="en">A VLM "System 2" at a few Hz feeds a latent to a small "System 1" policy at up to 200 Hz.</span><span class="zh">VLM“系统 2”以几 Hz 运行，把隐变量交给小型“系统 1”策略，后者最高 200 Hz。</span></p><span class="w">Helix · GR00T N1–N1.7</span></div>
+
+    <div class="rh"><b><span class="en">+ Reasoning</span><span class="zh">+ 语言推理</span></b><small><span class="en">subtasks, plans, chain of thought</span><span class="zh">子任务、计划、思维链</span></small></div>
+    <div class="cell" data-c="One network, one rate" data-cz="单网络、单频率"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Think-then-act VLA</span><span class="zh">先想后做的 VLA</span></b><p><span class="en">The same model writes a subtask or short reasoning, then decodes actions for it.</span><span class="zh">同一个模型先写出子任务或简短推理，再为它解码动作。</span></p><span class="w">π0.5 · Gemini Robotics 1.5 · GEN-0</span></div>
+    <div class="cell" data-c="Slow planner + fast actor" data-cz="慢规划 + 快执行"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Reasoner + VLA</span><span class="zh">推理模型 + VLA</span></b><p><span class="en">A separate reasoning model talks to a VLA in language; the bridge between Route 01 and Route 02.</span><span class="zh">独立的推理模型用语言指挥 VLA，是路线 01 和路线 02 之间的桥。</span></p><span class="w">Hi Robot + π0 · Gemini Robotics-ER 1.5 + 1.5</span></div>
+
+    <div class="rh"><b><span class="en">+ Future</span><span class="zh">+ 预测未来</span></b><small><span class="en">world-action models (WAM)</span><span class="zh">世界-动作模型（WAM）</span></small></div>
+    <div class="cell" data-c="One network, one rate" data-cz="单网络、单频率"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Joint video–action models</span><span class="zh">视频-动作联合模型</span></b><p><span class="en">A video model denoises future frames and actions together; pretrained on video, so robot data goes further.</span><span class="zh">视频模型同时去噪未来画面和动作；在视频上预训练，机器人数据的效率更高。</span></p><span class="w">UVA · GE · Cosmos Policy · DreamZero / GR00T N2 · DYNA-2</span></div>
+    <div class="cell" data-c="Slow planner + fast actor" data-cz="慢规划 + 快执行"><span class="meter" data-s="1"><i></i><i></i><i></i><i></i></span><b><span class="en">Video planner + inverse dynamics</span><span class="zh">视频规划 + 逆动力学</span></b><p><span class="en">Generate a video of the task, then a small model reads actions off the frames.</span><span class="zh">先生成完成任务的视频，再由小模型从画面中反推动作。</span></p><span class="w">Vidar · 1XWM</span></div>
+  </div>
+  <div class="side"><b><span class="en">World models beside the brain</span><span class="zh">大脑旁边的世界模型</span></b><p><span class="en">Not every world model is a policy. Cosmos, Genie 3 and GE-Sim are also used to generate training data, evaluate policies and replace parts of simulation; those uses are tracked in <a href="../../robot-sim-spectrum/">Simulation</a> (world models) and in <a href="../../robot-benchmark-spectrum/">Benchmarks</a> (world-model evaluation).</span><span class="zh">并不是所有世界模型都直接当策略用。Cosmos、Genie 3、GE-Sim 也被用来生成训练数据、评测策略、替代部分仿真，这些用途收录在<a href="../../robot-sim-spectrum/">仿真</a>（世界模型）和<a href="../../robot-benchmark-spectrum/">评测</a>（世界模型评测）板块。</span></p></div>
+
+  <h2><span class="en">Key work</span><span class="zh">关键工作</span></h2>
+  <p class="sub"><span class="en">A short lineage, not a survey. Tags give the row of the map, or the modular route.</span><span class="zh">一条简短的脉络，不是综述。标签对应地图的行，或模块化路线。</span></p>
+  <ol class="tl">
+    <li><span class="y">2022</span><div><div class="t"><b>SayCan</b><span class="k"><span class="en">Modular</span><span class="zh">模块化</span></span></div><p><span class="en">An LLM proposes steps, learned value functions score which skills are feasible: language planning on a real robot.</span><span class="zh">LLM 提出步骤，学习到的价值函数判断哪些技能可行：在真机上用语言做规划。</span></p></div></li>
+    <li><span class="y">2023</span><div><div class="t"><b>RT-2</b><span class="k"><span class="en">Actions only</span><span class="zh">只预测动作</span></span></div><p><span class="en">A web-pretrained VLM fine-tuned to output actions as tokens; the term "VLA" starts here.</span><span class="zh">把互联网预训练的 VLM 微调成以 token 形式输出动作，“VLA”这个说法由此开始。</span></p></div></li>
+    <li><span class="y">2023</span><div><div class="t"><b>ACT · Diffusion Policy</b><span class="k"><span class="en">Action heads</span><span class="zh">动作头</span></span></div><p><span class="en">Action chunking and diffusion over action sequences; both became standard action heads inside VLAs.</span><span class="zh">动作分块和对动作序列做扩散，两者后来都成了 VLA 内部的标准动作头。</span></p></div></li>
+    <li><span class="y">2024</span><div><div class="t"><b>Octo · OpenVLA · π0</b><span class="k"><span class="en">Actions only</span><span class="zh">只预测动作</span></span></div><p><span class="en">Open generalist policies on Open X-Embodiment data; π0 adds a flow-matching action expert to a VLM and sets the template most VLAs follow.</span><span class="zh">基于 Open X-Embodiment 数据的开源通用策略；π0 在 VLM 上加了 flow matching 动作专家，成为多数 VLA 沿用的模板。</span></p></div></li>
+    <li><span class="y">2025</span><div><div class="t"><b>Helix · GR00T N1 · Hi Robot</b><span class="k"><span class="en">Slow + fast</span><span class="zh">慢 + 快</span></span></div><p><span class="en">Dual-system designs for humanoids (Figure, NVIDIA) and a language-level split between a reasoner and a VLA (Physical Intelligence).</span><span class="zh">面向人形的双系统设计（Figure、NVIDIA），以及推理模型和 VLA 在语言层面的分工（Physical Intelligence）。</span></p></div></li>
+    <li><span class="y">2025</span><div><div class="t"><b>π0.5 · Gemini Robotics 1.5</b><span class="k"><span class="en">+ Reasoning</span><span class="zh">+ 语言推理</span></span></div><p><span class="en">Predict a subtask or think before acting; π0.5 shows cleaning in homes it was never trained in.</span><span class="zh">行动前先预测子任务或推理；π0.5 能在从未训练过的家里做清洁。</span></p></div></li>
+    <li><span class="y">2025–26</span><div><div class="t"><b>UVA · GE · Cosmos Policy · DreamZero</b><span class="k"><span class="en">+ Future</span><span class="zh">+ 预测未来</span></span></div><p><span class="en">Video models turned into policies; by 2026 NVIDIA's GR00T N2 preview and Cosmos 3, Dyna's DYNA-2 and 1X's world-model policy all use the world-action design.</span><span class="zh">视频模型被改造成策略；到 2026 年，NVIDIA 的 GR00T N2 预览版和 Cosmos 3、Dyna 的 DYNA-2、1X 的世界模型策略都采用了世界-动作架构。</span></p></div></li>
+  </ol>
+
+  <h2><span class="en">Open questions</span><span class="zh">悬而未决的问题</span></h2>
+  <div class="q">
+    <div class="qcard"><b><span class="en">Is language the right interface?</span><span class="zh">语言是合适的接口吗？</span></b><p><span class="en">Modular stacks pass language between layers; end-to-end models keep everything latent. Reasoning VLAs try to have both.</span><span class="zh">模块化方案在层之间传语言，端到端模型全程用隐变量，带推理的 VLA 想两者兼得。</span></p></div>
+    <div class="qcard"><b><span class="en">Does predicting the future help acting?</span><span class="zh">预测未来对行动有帮助吗？</span></b><p><span class="en">WAMs reuse video pretraining and need less robot data, but cost far more compute per step. Head-to-head evidence on the same robot is still thin.</span><span class="zh">WAM 复用视频预训练、所需机器人数据更少，但每步计算量大得多。在同一台机器人上的正面对比证据还很少。</span></p></div>
+    <div class="qcard"><b><span class="en">Where does the data come from?</span><span class="zh">数据从哪来？</span></b><p><span class="en">Teleoperation is accurate but slow to scale; UMI-style handhelds, egocentric human video and simulation are the cheaper bets. See the counts below.</span><span class="zh">遥操作准确但扩展慢；UMI 类手持设备、第一视角人类视频和仿真是更便宜的方向。数量见下方。</span></p></div>
+    <div class="qcard"><b><span class="en">How do we compare models?</span><span class="zh">如何比较模型？</span></b><p><span class="en">Leaderboards disagree because robots, tasks and submitters differ; shared baselines (π0.5, π0, GR00T) are the only fixed points.</span><span class="zh">各排行榜结论不一，因为机器人、任务和提交者都不同；共同的基线（π0.5、π0、GR00T）是仅有的参照点。</span></p></div>
+  </div>
+
+  <h2><span class="en">On this site</span><span class="zh">站内相关数据</span></h2>
+  <p class="sub"><span class="en">Pulled live from the other sections, so this list grows as they do.</span><span class="zh">从站内其他板块实时读取，会随它们一起更新。</span></p>
+  <div class="data" id="data"><p class="status">Loading…</p></div>
+
+  <h2><span class="en">Related</span><span class="zh">相关页面</span></h2>
+  <div class="xlinks">
+    <a href="../cerebellum/"><span class="en">Cerebellum</span><span class="zh">小脑</span> <small>02</small></a>
+    <a href="../"><span class="en">Tech Routes 01 · 02</span><span class="zh">技术路线 01 · 02</span></a>
+    <a href="../../robot-model-spectrum/"><span class="en">Models</span><span class="zh">模型</span></a>
+    <a href="../../robot-dataset-spectrum/"><span class="en">Datasets</span><span class="zh">数据集</span></a>
+    <a href="../../robot-benchmark-spectrum/"><span class="en">Benchmarks</span><span class="zh">评测</span></a>
+  </div>
+
+  <footer class="page">
+    <p><span class="en">Module page drafted from the site's data and the cited lines of work; placements on the map and maturity ratings are editorial and open to revision.</span><span class="zh">模块页根据站内数据和所列工作整理；地图上的归类和成熟度评级属于编辑判断，欢迎修改。</span></p>
+  </footer>
+</div>
+<script src="../assets/routes.js?v=2"></script>
+<script>
+// Live lists: latest brain-layer models by type, leaderboard leaders, robot-data sources, and the most-funded model companies.
+(()=>{
+const P="../../",box=document.getElementById("data");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const slug=s=>String(s||"").toLowerCase().replace(/\(.*?\)/g," ").replace(/[^a-z0-9一-鿿]+/g,"-").replace(/^-+|-+$/g,"");
+const bi=(en,zh)=>`<span class="en">${esc(en)}</span><span class="zh">${esc(zh)}</span>`;
+const get=p=>fetch(P+p).then(r=>{if(!r.ok)throw new Error(r.status);return r.json()});
+const opt=p=>get(p).catch(()=>null);
+const B="robot-benchmark-spectrum/data/";
+Promise.all([get("robot-model-spectrum/data/models.json"),get("robot-dataset-spectrum/data/datasets.json"),get("robot-funding-tracker/data/funding.json"),opt(B+"roboarena.json"),opt(B+"robodojo_sim.json"),opt(B+"robolab.json"),opt(B+"currentdojo.json")])
+.then(([M,D,F,AR,DJ,RL,CD])=>{
+  const link=(u,t)=>u?`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)}</a>`:esc(t);
+  const co=n=>`<a href="${P}company/?id=${encodeURIComponent(slug(n))}">${esc(String(n).split(" (")[0])}</a>`;
+  const card=(title,href,n,items)=>`<div class="dcard"><h3>${title} <a href="${P}${href}">${n} →</a></h3><ul>${items}</ul></div>`;
+  const byDate=(a,b)=>String(b.date).localeCompare(String(a.date));
+  const latest=t=>M.filter(m=>m.type===t).sort(byDate);
+  const mrow=m=>`<li><span>${link(m.paper||m.code||m.site,m.name)}</span><span class="o">${co(m.org)} · ${esc(m.date)}</span></li>`;
+  const vla=latest("vla"),wam=latest("world"),er=latest("er");
+  // leaderboard leaders, each by its board's own ranking rule
+  const lb=[];
+  if(AR){const r=AR.board.filter(x=>x.num_evals>=(AR.official_min_evals||0)).sort((a,b)=>b.score-a.score)[0];if(r)lb.push(["RoboArena",r.policy,r.score+""]);}
+  if(DJ){const r=DJ.rows.filter(x=>x.rank!=null).sort((a,b)=>a.rank-b.rank)[0];if(r)lb.push(["RoboDojo-Sim",r.model,r.avg[0]+""]);}
+  if(RL){const sr=x=>x.res&&x.res.default?x.res.default.sr:-1;const r=RL.rows.slice().sort((a,b)=>sr(b)-sr(a))[0];if(r)lb.push(["RoboLab-120",r.model,sr(r)+"%"]);}
+  if(CD&&CD.models){const m=CD.models[0];lb.push(["CurrentDojo",typeof m==="string"?m:(m.name||m.model||""),""]);}
+  // robot data by source type
+  const TY={teleop:["Teleoperation","遥操作"],umi:["UMI / handheld","UMI / 手持"],ego:["Egocentric human video","第一视角人类视频"],sim:["Simulation","仿真"],agg:["Aggregated","聚合"],auto:["Autonomous collection","自主采集"]};
+  const dc=Object.keys(TY).map(k=>[k,D.filter(d=>d.type===k).length]).filter(x=>x[1]),dmx=Math.max(...dc.map(x=>x[1]));
+  // most-funded foundation-model companies
+  const tot={};F.filter(f=>f.segment==="foundation_model"&&f.round_type!=="ma"&&f.amount_usd_m!=null).forEach(f=>tot[f.company]=(tot[f.company]||0)+f.amount_usd_m);
+  const top=Object.entries(tot).sort((a,b)=>b[1]-a[1]).slice(0,8);
+  const fm=v=>v>=1000?`$${(v/1000).toFixed(1)}B`:`$${Math.round(v)}M`;
+  box.innerHTML=
+    card(bi("Latest VLAs","最新 VLA"),"robot-model-spectrum/",vla.length,vla.slice(0,8).map(mrow).join(""))+
+    card(bi("World-action & world models","世界-动作 / 世界模型"),"robot-model-spectrum/",wam.length,wam.slice(0,8).map(mrow).join(""))+
+    card(bi("Embodied reasoning models","具身推理模型"),"robot-model-spectrum/",er.length,er.slice(0,8).map(mrow).join(""))+
+    card(bi("Leaderboard leaders","排行榜第一名"),"robot-benchmark-spectrum/",lb.length,lb.map(([b,m,s])=>`<li><span>${esc(m)}</span><span class="o">${esc(b)}${s?" · "+esc(s):""}</span></li>`).join(""))+
+    card(bi("Robot data by source","机器人数据来源"),"robot-dataset-spectrum/",D.length,dc.map(([k,n])=>`<li><span>${bi(TY[k][0],TY[k][1])}</span><span class="o" style="display:flex;gap:8px;align-items:center;min-width:120px"><span class="bar" style="width:${Math.round(70*n/dmx)}px"></span>${n}</span></li>`).join(""))+
+    card(bi("Most-funded model companies","融资最多的模型公司"),"robot-funding-tracker/",top.length,top.map(([c,v])=>`<li><span>${co(c)}</span><span class="o">${fm(v)}</span></li>`).join(""));
+}).catch(e=>{box.innerHTML=`<p class="status">Could not load data (${esc(e.message)}).</p>`});
+})();
+</script>
+</body>
+</html>

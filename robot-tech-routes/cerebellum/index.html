@@ -9,64 +9,12 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="../assets/routes.css?v=2">
+<link rel="stylesheet" href="../assets/module.css?v=2">
 <style>
-/* Module page: one body-map module. Cerebellum keeps the body map's cyan as its identity colour. */
-:root{--rc:#0b7f91;--brain:#b03aa8;--joint:#2f8a4f}
-@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rc:#3df2ff;--brain:#ff3df2;--joint:#39ff88}}
-:root[data-theme="dark"]{--rc:#3df2ff;--brain:#ff3df2;--joint:#39ff88}
-.kick{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font:500 12px var(--mono);color:var(--rc);margin:0 0 8px}
-.kick .ex{color:var(--muted);border:1px dashed var(--line);border-radius:4px;padding:1px 6px}
-.stackfig{margin:20px 0 0;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px 10px}
-.stackfig .sc{overflow-x:auto}
-.stackfig svg{display:block;width:100%;min-width:680px;height:auto}
-.stackfig figcaption{font-size:12px;color:var(--muted);margin-top:6px}
-.fam{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
-.fcard{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--rc);border-radius:8px;padding:14px 16px;display:flex;flex-direction:column;gap:8px}
-.fcard .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
-.fcard .n{font:500 11px var(--mono);color:var(--rc);letter-spacing:.06em}
-.fcard h3{font-size:17px}
-.fcard p{margin:0;font-size:13px}
-.fcard dl{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 10px;font-size:12px}
-.fcard dt{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.04em;padding-top:1px}
-.fcard dd{margin:0}
-.fcard .eg{font:500 12px var(--mono);color:var(--muted);margin-top:auto;padding-top:8px;border-top:1px dashed var(--line)}
-.q{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
-.qcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:14px 16px}
-.qcard b{font:700 15px var(--display)}
-.qcard p{margin:4px 0 0;font-size:13px}
-.qcard .opt{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
-.data{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:12px}
-.dcard{background:var(--panel);border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.dcard h3{display:flex;justify-content:space-between;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
-.dcard h3 a{font:500 12px var(--mono);text-decoration:none}
-.dcard ul{list-style:none;margin:0;padding:4px 0}
-.dcard li{padding:6px 14px;font-size:13px;display:flex;justify-content:space-between;gap:10px}
-.dcard li .o{color:var(--muted);font-size:12px;text-align:right}
-.dcard li a{text-decoration:none}
-.dcard .bar{height:6px;border-radius:3px;background:var(--rc);opacity:.8;align-self:center}
-.fam.two{grid-template-columns:repeat(auto-fit,minmax(min(100%,380px),1fr))}
-.fcard .n .zh,.fcard .n .en{letter-spacing:.06em}
-.grid3{display:grid;grid-template-columns:150px repeat(3,minmax(0,1fr));gap:8px}
-.gh{font:500 11px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em;padding:0 4px 2px;align-self:end}
-.rh{display:flex;flex-direction:column;justify-content:center;gap:2px;padding:4px 4px}
-.rh b{font:700 14px var(--display)}
-.rh small{font-size:11px;color:var(--muted);line-height:1.35}
-.cell{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--rc);border-radius:0 8px 8px 0;padding:10px 12px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.cell b{font:700 14px/1.3 var(--display)}
-.cell p{margin:0;font-size:12.5px;line-height:1.5}
-.cell .w{margin-top:auto;padding-top:4px;font:500 11px/1.45 var(--mono);color:var(--muted)}
-.cell .meter i{width:12px;height:5px}
-.cell.empty{border-left:1px dashed var(--line);border-style:dashed;background:transparent;border-radius:8px;justify-content:center}
-.cell.empty p{color:var(--muted)}
-@media (max-width:760px){
-  .grid3{grid-template-columns:1fr}
-  .grid3 .gh{display:none}
-  .rh{flex-direction:row;justify-content:flex-start;align-items:baseline;gap:8px;margin-top:10px;border-bottom:1px solid var(--line);padding-bottom:4px}
-  .cell::before{content:attr(data-c);font:500 10px var(--mono);color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
-  html[lang^="zh"] .cell::before{content:attr(data-cz)}
-}
-.status{color:var(--muted);font:500 12px var(--mono)}
-.tl .t a{text-decoration:none}
+/* Cerebellum keeps the body map's cyan as its identity colour. */
+:root{--rc:#0b7f91;--brain:#b03aa8;--cere:#0b7f91;--joint:#2f8a4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--rc:#3df2ff;--brain:#ff3df2;--cere:#3df2ff;--joint:#39ff88}}
+:root[data-theme="dark"]{--rc:#3df2ff;--brain:#ff3df2;--cere:#3df2ff;--joint:#39ff88}
 </style>
 </head>
 <body>
@@ -105,8 +53,8 @@
         <text x="26" y="108" fill="var(--muted)" font-size="11" class="en">camera + instruction</text>
         <text x="26" y="108" fill="var(--muted)" font-size="11" class="zh">相机 + 指令</text>
 
-        <rect x="335" y="30" width="250" height="104" rx="8" fill="var(--panel)" stroke="var(--rc)" stroke-width="2.5"/>
-        <text x="351" y="56" fill="var(--rc)" font-weight="500">02 CEREBELLUM · 10–100 Hz</text>
+        <rect x="335" y="30" width="250" height="104" rx="8" fill="var(--panel)" stroke="var(--cere)" stroke-width="2.5"/>
+        <text x="351" y="56" fill="var(--cere)" font-weight="500">02 CEREBELLUM · 10–100 Hz</text>
         <text x="351" y="80" fill="var(--ink)" font-family="var(--body)" font-size="13" class="en">Whole-body controller: how to move</text>
         <text x="351" y="80" fill="var(--ink)" font-family="var(--body)" font-size="13" class="zh">全身控制器：怎么动</text>
         <text x="351" y="100" fill="var(--muted)" font-size="11" class="en">IMU + joint states → joint targets</text>

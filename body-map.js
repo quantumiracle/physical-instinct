@@ -12,7 +12,7 @@ const MODULES=[
              {en:"World models & world-action models",zh:"世界模型与世界-动作模型 (WAM)"}],
     train:{en:"Web-scale VLM pretraining → co-training on robot data (teleop, UMI, egocentric video) → post-training with RL or human feedback.",
            zh:"互联网规模 VLM 预训练 → 机器人数据联合训练（遥操作、UMI、第一视角视频）→ RL 或人类反馈后训练。"},
-    links:[{en:"Tech Routes",zh:"技术路线",href:"robot-tech-routes/"},{en:"Models",zh:"模型",href:"robot-model-spectrum/"},{en:"Datasets",zh:"数据集",href:"robot-dataset-spectrum/"}]},
+    links:[{en:"Brain module page",zh:"大脑模块页",href:"robot-tech-routes/brain/"},{en:"Tech Routes",zh:"技术路线",href:"robot-tech-routes/"},{en:"Models",zh:"模型",href:"robot-model-spectrum/"},{en:"Datasets",zh:"数据集",href:"robot-dataset-spectrum/"}]},
   {id:"cere",n:"02",en:"Cerebellum",zh:"小脑",layer:"cere",hz:"~10–100 Hz",a:null,inset:1,side:"R",
     role:{en:"Fast, reflexive loop. Turns intent from the brain into stable whole-body motion: keeps balance, coordinates limbs, absorbs contact.",
           zh:"快回路，负责运动与平衡：把大脑的意图变成稳定的全身动作，保持平衡、协调四肢、吸收接触冲击。"},
