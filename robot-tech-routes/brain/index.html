@@ -80,10 +80,10 @@
   </figure>
 
   <h2><span class="en">Two routes</span><span class="zh">两条路线</span></h2>
-  <p class="sub"><span class="en">These are Routes 01 and 02 on the Tech Routes page, seen from the robot's body. Maturity: 1 lab / sim only, 2 real-robot demos, 3 pilot deployments, 4 in production.</span><span class="zh">即技术路线页的路线 01 和 02，换成从机器人身体的角度看。成熟度：1 实验室 / 仅仿真，2 真机演示，3 小规模试点，4 量产在用。</span></p>
+  <p class="sub"><span class="en">Maturity: 1 lab / sim only, 2 real-robot demos, 3 pilot deployments, 4 in production.</span><span class="zh">成熟度：1 实验室 / 仅仿真，2 真机演示，3 小规模试点，4 量产在用。</span></p>
   <div class="fam two">
     <article class="fcard">
-      <div class="top"><span class="n"><span class="en">MODULAR · ROUTE 01</span><span class="zh">模块化 · 路线 01</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+      <div class="top"><span class="n"><span class="en">MODULAR</span><span class="zh">模块化</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
       <h3><span class="en">VLM brain &amp; agents</span><span class="zh">VLM 大脑 / Agent</span></h3>
       <p><span class="en">A general vision-language model understands the scene, plans in language and calls skills, tools or code. It never emits motor commands; lower layers do. Embodied-reasoning models add spatial skills: pointing, affordances, trajectories.</span><span class="zh">通用视觉语言模型理解场景、用语言规划，再调用技能、工具或代码，本身不输出电机指令，交给下层执行。具身推理模型在此之上加了空间能力：指点、可供性、轨迹。</span></p>
       <dl><dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Open-ended instructions, long horizons, reuses frontier models as they improve</span><span class="zh">开放指令、长程任务，前沿大模型一升级就能直接受益</span></dd>
@@ -91,7 +91,7 @@
       <div class="eg">SayCan · VoxPoser · Gemini Robotics-ER · RoboBrain · <a href="../../robot-benchmark-spectrum/#cdojo">CurrentDojo</a></div>
     </article>
     <article class="fcard">
-      <div class="top"><span class="n"><span class="en">END-TO-END · ROUTE 02</span><span class="zh">端到端 · 路线 02</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+      <div class="top"><span class="n"><span class="en">END-TO-END</span><span class="zh">端到端</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
       <h3><span class="en">VLA &amp; world-action models</span><span class="zh">VLA 与世界-动作模型</span></h3>
       <p><span class="en">One network maps pixels and language straight to action chunks: a pretrained VLM backbone, an action head (tokens, diffusion or flow matching), and co-training on large teleoperation datasets. Variants add language reasoning or future prediction, mapped below.</span><span class="zh">一个网络从图像和语言直接输出动作块：预训练 VLM 主干，加动作头（token、扩散或 flow matching），再用大规模遥操作数据联合训练。加语言推理或预测未来的变体见下方地图。</span></p>
       <dl><dt><span class="en">Strong at</span><span class="zh">长处</span></dt><dd><span class="en">Dexterous, contact-aware behavior that is hard to script; many tasks in one model</span><span class="zh">难以手写的灵巧、接触类行为；一个模型覆盖大量任务</span></dd>
@@ -113,7 +113,7 @@
 
     <div class="rh"><b><span class="en">+ Reasoning</span><span class="zh">+ 语言推理</span></b><small><span class="en">subtasks, plans, chain of thought</span><span class="zh">子任务、计划、思维链</span></small></div>
     <div class="cell" data-c="One network, one rate" data-cz="单网络、单频率"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Think-then-act VLA</span><span class="zh">先想后做的 VLA</span></b><p><span class="en">The same model writes a subtask or short reasoning, then decodes actions for it.</span><span class="zh">同一个模型先写出子任务或简短推理，再为它解码动作。</span></p><span class="w">π0.5 · Gemini Robotics 1.5 · GEN-0</span></div>
-    <div class="cell" data-c="Slow planner + fast actor" data-cz="慢规划 + 快执行"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Reasoner + VLA</span><span class="zh">推理模型 + VLA</span></b><p><span class="en">A separate reasoning model talks to a VLA in language; the bridge between Route 01 and Route 02.</span><span class="zh">独立的推理模型用语言指挥 VLA，是路线 01 和路线 02 之间的桥。</span></p><span class="w">Hi Robot + π0 · Gemini Robotics-ER 1.5 + 1.5</span></div>
+    <div class="cell" data-c="Slow planner + fast actor" data-cz="慢规划 + 快执行"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Reasoner + VLA</span><span class="zh">推理模型 + VLA</span></b><p><span class="en">A separate reasoning model talks to a VLA in language; the bridge between the modular and end-to-end routes.</span><span class="zh">独立的推理模型用语言指挥 VLA，是模块化和端到端两条路线之间的桥。</span></p><span class="w">Hi Robot + π0 · Gemini Robotics-ER 1.5 + 1.5</span></div>
 
     <div class="rh"><b><span class="en">+ Future</span><span class="zh">+ 预测未来</span></b><small><span class="en">world-action models (WAM)</span><span class="zh">世界-动作模型（WAM）</span></small></div>
     <div class="cell" data-c="One network, one rate" data-cz="单网络、单频率"><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span><b><span class="en">Joint video–action models</span><span class="zh">视频-动作联合模型</span></b><p><span class="en">A video model denoises future frames and actions together; pretrained on video, so robot data goes further.</span><span class="zh">视频模型同时去噪未来画面和动作；在视频上预训练，机器人数据的效率更高。</span></p><span class="w">UVA · GE · Cosmos Policy · DreamZero / GR00T N2 · DYNA-2</span></div>
@@ -148,7 +148,7 @@
   <h2><span class="en">Related</span><span class="zh">相关页面</span></h2>
   <div class="xlinks">
     <a href="../cerebellum/"><span class="en">Cerebellum</span><span class="zh">小脑</span> <small>02</small></a>
-    <a href="../"><span class="en">Tech Routes 01 · 02</span><span class="zh">技术路线 01 · 02</span></a>
+    <a href="../"><span class="en">All modules</span><span class="zh">全部模块</span></a>
     <a href="../../robot-model-spectrum/"><span class="en">Models</span><span class="zh">模型</span></a>
     <a href="../../robot-dataset-spectrum/"><span class="en">Datasets</span><span class="zh">数据集</span></a>
     <a href="../../robot-benchmark-spectrum/"><span class="en">Benchmarks</span><span class="zh">评测</span></a>

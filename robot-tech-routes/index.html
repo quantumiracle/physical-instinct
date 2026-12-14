@@ -4,11 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Robot Tech Routes</title>
-<meta name="description" content="Where the main technical routes in robot learning stand: VLM agents, VLA / world-action models, sim-to-real, and skill policies.">
+<meta name="description" content="Robot learning organized by the robot's body: brain, cerebellum, sensors, hands and actuators, each with its method families, maturity and bottlenecks, plus cross-cutting method notes such as sim-to-real.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700&family=Noto+Sans+SC:wght@400;500;700&family=JetBrains+Mono:wght@400;500&display=swap">
 <link rel="stylesheet" href="assets/routes.css?v=2">
+<style>
+/* Module colours follow the home body map: brain magenta, cerebellum cyan, body green. */
+:root{--m-brain:#b03aa8;--m-cere:#0b7f91;--m-body:#2f8a4f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--m-brain:#ff3df2;--m-cere:#3df2ff;--m-body:#39ff88}}
+:root[data-theme="dark"]{--m-brain:#ff3df2;--m-cere:#3df2ff;--m-body:#39ff88}
+.card.m-brain{--rc:var(--m-brain)} .card.m-cere{--rc:var(--m-cere)} .card.m-body{--rc:var(--m-body)} .card.x{--rc:var(--r3)}
+.card .hz{font:500 11px var(--mono);color:var(--muted);margin-left:8px;letter-spacing:0;text-transform:none}
+.card .also{font:500 11px var(--mono);color:var(--muted);margin:0}
+.ladder{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:18px 0 0;font:500 12px var(--mono);color:var(--muted)}
+.ladder a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--ink);background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--c);border-radius:6px;padding:5px 10px}
+.ladder a:hover{border-color:var(--c)}
+.ladder small{color:var(--muted)}
+thead th .sw{background:var(--c)}
+</style>
 </head>
 <body>
 <div class="wrap">
@@ -22,10 +36,18 @@
     <a href="../robot-sim-spectrum/" data-zh="仿真" data-en="Simulation">Simulation</a>
     <a href="../robot-benchmark-spectrum/" data-zh="评测" data-en="Benchmarks">Benchmarks</a>
     <a href="./" aria-current="page" data-zh="技术路线" data-en="Tech Routes">Tech Routes</a>
+    <a href="../blog/" data-zh="博客" data-en="Blog">Blog</a>
   </nav>
 
   <h1><span class="en">Robot Tech Routes</span><span class="zh">机器人技术路线</span></h1>
-  <p class="lede"><span class="en">Four routes to getting robots to do useful work, compared on the same terms: what the model outputs, where its data comes from, how far real-robot evidence goes, and what still blocks deployment. Each route has a page with a timeline, and in-depth notes sit under the route they belong to.</span><span class="zh">让机器人干活的四条主流路线，用同一组维度对比：模型输出什么、数据从哪来、真机证据到哪一步、离落地还差什么。每条路线有自己的页面和时间线，深度笔记挂在所属路线下面。</span></p>
+  <p class="lede"><span class="en">Robot learning organized by the robot's body, the same modules as the <a href="../#bp">body map</a> on the home page. Each module page covers what that layer controls, its method families with maturity ratings, key work, open questions and live data from the rest of the site. Methods that span several layers, such as sim-to-real, get their own notes below.</span><span class="zh">按机器人身体来组织机器人学习，模块和首页的<a href="../#bp">本体结构图</a>一致。每个模块页讲这一层控制什么、有哪几类方法及其成熟度、关键工作、悬而未决的问题，以及站内其他板块的实时数据。横跨多个层级的方法（比如 sim2real）单独写成专题，放在下方。</span></p>
+
+  <nav class="ladder" aria-label="Control stack">
+    <span><span class="en">Control stack</span><span class="zh">控制层级</span></span>
+    <a href="brain/" style="--c:var(--m-brain)">01 <span class="en">Brain</span><span class="zh">大脑</span> <small>0.1–10 Hz</small></a><span>→</span>
+    <a href="cerebellum/" style="--c:var(--m-cere)">02 <span class="en">Cerebellum</span><span class="zh">小脑</span> <small>10–100 Hz</small></a><span>→</span>
+    <a href="#m-act" style="--c:var(--m-body)">07 <span class="en">Joints</span><span class="zh">关节</span> <small>0.1–1 kHz</small></a>
+  </nav>
 
   <div class="scale" aria-label="Maturity scale">
     <span><b class="en">Maturity</b><b class="zh">成熟度</b></span>
@@ -35,120 +57,151 @@
     <span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span><span class="en">4 In production</span><span class="zh">4 量产在用</span></span>
   </div>
 
-  <section class="cards" aria-label="Routes">
-    <article class="card r1 todo">
-      <div><div class="no">Route 01</div>
-        <h3><span class="en">VLM brain &amp; agents</span><span class="zh">VLM 大脑 / Agent</span></h3>
-        <p class="eg"><span class="en">e.g. Astra-style assistants, Claude-driven agents</span><span class="zh">例：Astra 类助手、Claude 驱动的 Agent</span></p></div>
-      <p class="thesis"><span class="en">A general vision-language model understands the scene and the instruction, plans, and calls skills or writes code. It does not emit motor commands itself.</span><span class="zh">通用视觉语言模型负责理解场景和指令、做规划，再调用技能或写代码；它本身不直接输出电机指令。</span></p>
-      <p class="stub"><span class="en">Mapped with Route 02 on the <a href="brain/">Brain module page</a>. Route notes coming.</span><span class="zh">和路线 02 一起整理在<a href="brain/">大脑模块页</a>。路线笔记待补。</span></p>
-      <div class="foot"><span class="pill"><span class="en">Notes: 0</span><span class="zh">笔记：0</span></span><a href="brain/"><span class="en">Brain module →</span><span class="zh">大脑模块 →</span></a></div>
-    </article>
-
-    <article class="card r2 todo">
-      <div><div class="no">Route 02</div>
-        <h3><span class="en">VLA &amp; world-action models</span><span class="zh">VLA / WAM</span></h3>
-        <p class="eg"><span class="en">Vision-language-action models; world-action models that predict the future and the action together</span><span class="zh">视觉-语言-动作模型；同时预测未来画面和动作的世界-动作模型</span></p></div>
-      <p class="thesis"><span class="en">One model maps pixels and language straight to actions, trained on large teleoperation datasets on top of web-scale pretraining. WAMs add video or world prediction to the same model.</span><span class="zh">一个模型从图像和语言直接输出动作，在大规模遥操作数据和互联网预训练的基础上训练；WAM 在同一个模型里再加上视频或世界预测。</span></p>
-      <p class="stub"><span class="en">Map, timeline and open questions on the <a href="brain/">Brain module page</a>; individual models in <a href="../robot-model-spectrum/">Models</a>.</span><span class="zh">地图、时间线和关键问题见<a href="brain/">大脑模块页</a>；具体模型见「<a href="../robot-model-spectrum/">模型</a>」板块。</span></p>
-      <div class="foot"><span class="pill"><span class="en">Notes: 0</span><span class="zh">笔记：0</span></span><a href="brain/"><span class="en">Brain module →</span><span class="zh">大脑模块 →</span></a></div>
-    </article>
-
-    <article class="card r3">
-      <div><div class="no">Route 03</div>
-        <h3>Sim2Real</h3>
-        <p class="eg"><span class="en">RL in GPU-parallel simulation, zero-shot transfer to the real robot</span><span class="zh">在 GPU 并行仿真里做强化学习，零样本迁移到真机</span></p></div>
-      <p class="thesis"><span class="en">The RL algorithm has barely changed since 2023. Progress came from engineering that aligns sim with reality: contact simulation, system identification, reset distributions and teacher→RGB-student distillation.</span><span class="zh">2023 年以来 RL 算法本身几乎没变，进展来自让仿真对齐现实的工程：接触仿真、系统辨识、reset 分布、教师→RGB 学生蒸馏。</span></p>
+  <h2><span class="en">By body module</span><span class="zh">按本体模块</span></h2>
+  <p class="sub"><span class="en">Torso (04) and legs (08) are covered under the cerebellum; arm control splits between the brain (what to reach for) and hands (how to grasp it).</span><span class="zh">躯干（04）和腿（08）归入小脑；手臂控制分在大脑（够取什么）和灵巧手（怎么抓）两页。</span></p>
+  <section class="cards" aria-label="Modules">
+    <article class="card m-brain">
+      <div><div class="no">01 · <span class="en">Brain</span><span class="zh">大脑</span><span class="hz">0.1–10 Hz</span></div>
+        <h3><span class="en">Robot foundation models</span><span class="zh">机器人基础模型</span></h3>
+        <p class="eg"><span class="en">VLM agents, VLAs, reasoning VLAs, world-action models</span><span class="zh">VLM Agent、VLA、带推理的 VLA、世界-动作模型</span></p></div>
+      <p class="thesis"><span class="en">Two routes: a modular VLM that plans and calls skills, or one end-to-end network from pixels and language to actions. The end-to-end route has split into models that reason in language first and models that also predict the future.</span><span class="zh">两条路线：模块化的 VLM 负责规划和调用技能，或一个端到端网络从图像和语言直接输出动作。端到端路线又分出先用语言推理的模型，和同时预测未来的模型。</span></p>
       <div><p class="lbl"><span class="en">Sub-tracks</span><span class="zh">细分方向</span></p>
         <div class="tracks">
-          <div><span><span class="en">Legged locomotion</span><span class="zh">足式运动</span></span><span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></span></div>
-          <div><span><span class="en">Contact-rich assembly</span><span class="zh">接触式装配</span></span><span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></span></div>
-          <div><span><span class="en">Dexterous in-hand</span><span class="zh">灵巧手在手操作</span></span><span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></span></div>
+          <div><span><span class="en">Modular VLM agents</span><span class="zh">模块化 VLM Agent</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+          <div><span><span class="en">End-to-end VLA</span><span class="zh">端到端 VLA</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+          <div><span><span class="en">World-action models</span><span class="zh">世界-动作模型</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+        </div></div>
+      <div><p class="lbl"><span class="en">Latest</span><span class="zh">最新进展</span></p>
+        <ul class="ms">
+          <li><span class="y">2026</span><span><span class="en">GR00T N2 preview and DYNA-2 adopt the world-action design</span><span class="zh">GR00T N2 预览版和 DYNA-2 采用世界-动作架构</span></span></li>
+          <li><span class="y">2026</span><span><span class="en">Gemini Robotics 2: whole-body control from one VLA</span><span class="zh">Gemini Robotics 2：一个 VLA 控制全身</span></span></li>
+          <li><span class="y">2025</span><span><span class="en">π0.5 cleans homes it was never trained in</span><span class="zh">π0.5 在从未训练过的家里做清洁</span></span></li>
+        </ul></div>
+      <p class="bn"><b class="en">Bottleneck:</b><b class="zh">瓶颈：</b> <span class="en">reliability off the training distribution, and no fair way to compare models across leaderboards.</span><span class="zh">训练分布之外的可靠性，以及缺少跨排行榜公平比较模型的方法。</span></p>
+      <div class="foot"><span class="pill live"><span class="en">Module page</span><span class="zh">模块页</span></span><a href="brain/"><span class="en">Open module →</span><span class="zh">进入模块 →</span></a></div>
+    </article>
+
+    <article class="card m-cere">
+      <div><div class="no">02 · <span class="en">Cerebellum</span><span class="zh">小脑</span><span class="hz">10–100 Hz</span></div>
+        <h3><span class="en">Whole-body control</span><span class="zh">全身运动控制</span></h3>
+        <p class="eg"><span class="en">Model-based WBC / MPC, RL locomotion, motion tracking, behavior foundation models</span><span class="zh">基于模型的 WBC / MPC、强化学习运动控制、动作跟踪、行为基础模型</span></p></div>
+      <p class="thesis"><span class="en">Learned controllers share one engine (sim2real RL) and differ in where behavior comes from (task reward, human motion, both) and how general one policy is. Walking ships; whole-body tracking scaled into general controllers in 2025.</span><span class="zh">学习型控制器共用一台引擎（sim2real 强化学习），区别在于行为从哪来（任务奖励、人体动作或两者结合）以及一个策略有多通用。行走已经量产，全身动作跟踪在 2025 年扩展成了通用控制器。</span></p>
+      <div><p class="lbl"><span class="en">Sub-tracks</span><span class="zh">细分方向</span></p>
+        <div class="tracks">
+          <div><span><span class="en">Legged locomotion (RL, MPC)</span><span class="zh">足式运动（RL、MPC）</span></span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
+          <div><span><span class="en">Whole-body motion tracking</span><span class="zh">全身动作跟踪</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+          <div><span><span class="en">Behavior foundation models</span><span class="zh">行为基础模型</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+        </div></div>
+      <div><p class="lbl"><span class="en">Latest</span><span class="zh">最新进展</span></p>
+        <ul class="ms">
+          <li><span class="y">2025</span><span><span class="en">SONIC: tracking scaled into a general humanoid controller</span><span class="zh">SONIC：把跟踪扩展成通用人形控制器</span></span></li>
+          <li><span class="y">2025</span><span><span class="en">BFM-Zero: promptable behavior model on a real G1</span><span class="zh">BFM-Zero：在真实 G1 上运行的可提示行为模型</span></span></li>
+          <li><span class="y">2025</span><span><span class="en">ASAP: real-robot data corrects sim dynamics</span><span class="zh">ASAP：用真机数据修正仿真动力学</span></span></li>
+        </ul></div>
+      <p class="bn"><b class="en">Bottleneck:</b><b class="zh">瓶颈：</b> <span class="en">contact with objects, and what interface the brain should command it through.</span><span class="zh">与物体的接触，以及大脑该通过什么接口给它下指令。</span></p>
+      <div class="foot"><span class="pill live"><span class="en">Module page</span><span class="zh">模块页</span></span><a href="cerebellum/"><span class="en">Open module →</span><span class="zh">进入模块 →</span></a></div>
+    </article>
+
+    <article class="card m-body todo">
+      <div><div class="no">05–06 · <span class="en">Arms &amp; hands</span><span class="zh">手臂与灵巧手</span></div>
+        <h3><span class="en">Manipulation &amp; dexterity</span><span class="zh">操作与灵巧性</span></h3>
+        <p class="eg"><span class="en">Grasping and skill policies, contact-rich assembly, dexterous in-hand control, tactile sensing</span><span class="zh">抓取与技能策略、接触式装配、灵巧手在手操作、触觉感知</span></p></div>
+      <p class="thesis"><span class="en">Where precision and contact matter more than breadth. Specialist skill models wrapped in planning still win on reliability; sim-to-real RL now handles insertion zero-shot but not yet grasp-plus-insert from vision.</span><span class="zh">精度和接触比广度更重要的地方。专用技能模型加规划在可靠性上仍占优；sim2real 强化学习已能零样本完成插入，但还做不到从视觉端到端地先抓再插。</span></p>
+      <div><p class="lbl"><span class="en">Sub-tracks</span><span class="zh">细分方向</span></p>
+        <div class="tracks">
+          <div><span><span class="en">Grasping &amp; pick-and-place</span><span class="zh">抓取与 pick-and-place</span></span><small><span class="en">to rate</span><span class="zh">待评级</span></small></div>
+          <div><span><span class="en">Contact-rich assembly</span><span class="zh">接触式装配</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+          <div><span><span class="en">Dexterous in-hand</span><span class="zh">灵巧手在手操作</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
         </div></div>
       <div><p class="lbl"><span class="en">Latest</span><span class="zh">最新进展</span></p>
         <ul class="ms">
           <li><span class="y">2026</span><span><span class="en">RebarSim: 91.3% on real factory rebar from 8-view RGB</span><span class="zh">RebarSim：8 视角 RGB，真实工厂钢筋 91.3%</span></span></li>
           <li><span class="y">2026</span><span><span class="en">OmniReset: RGB policies, peg 85.4%, drawer 15.4%</span><span class="zh">OmniReset：RGB 策略，插销 85.4%，抽屉 15.4%</span></span></li>
-          <li><span class="y">2024</span><span><span class="en">AutoMate: 20 assemblies, generalist 84.5%</span><span class="zh">AutoMate：20 种装配体，通才策略 84.5%</span></span></li>
         </ul></div>
-      <p class="bn"><b class="en">Bottleneck:</b><b class="zh">瓶颈：</b> <span class="en">grasping and in-hand slip. No vision policy yet does grasp + insert end to end.</span><span class="zh">抓取与在手滑移。还没有视觉策略能端到端完成抓取加插入。</span></p>
-      <div class="foot"><span class="pill live"><span class="en">Notes: 1</span><span class="zh">笔记：1</span></span><a href="sim2real/"><span class="en">Open route →</span><span class="zh">进入路线 →</span></a></div>
+      <p class="bn"><b class="en">Bottleneck:</b><b class="zh">瓶颈：</b> <span class="en">grasping and in-hand slip.</span><span class="zh">抓取与在手滑移。</span></p>
+      <div class="foot"><span class="pill"><span class="en">Page coming</span><span class="zh">模块页待补</span></span><a href="sim2real/"><span class="en">Assembly note →</span><span class="zh">装配笔记 →</span></a></div>
     </article>
 
-    <article class="card r4 todo">
-      <div><div class="no">Route 04</div>
-        <h3><span class="en">Skill policies</span><span class="zh">技能策略</span></h3>
-        <p class="eg"><span class="en">Grasping, pick-and-place and other single skills</span><span class="zh">抓取、pick-place 等单项技能</span></p></div>
-      <p class="thesis"><span class="en">A specialist model per skill, tuned for reliability rather than breadth, usually wrapped in classical planning. Defined by method and goal, not by task: a VLA that also picks things up belongs to Route 02.</span><span class="zh">每个技能一个专用模型，追求可靠性而不是广度，通常外面套经典规划。按方法和定位划分而不是按任务：同样会抓取的 VLA 归第 02 条。</span></p>
-      <p class="stub"><span class="en">Timeline and notes coming. Maturity not rated yet.</span><span class="zh">时间线和笔记待补，成熟度暂不评级。</span></p>
-      <div class="foot"><span class="pill"><span class="en">Notes: 0</span><span class="zh">笔记：0</span></span><span class="dim"><span class="en">Coming soon</span><span class="zh">即将上线</span></span></div>
+    <article class="card m-body todo">
+      <div><div class="no">03 · <span class="en">Head sensors</span><span class="zh">头部感知</span><span class="hz">cams 30–90 fps</span></div>
+        <h3><span class="en">Perception &amp; state estimation</span><span class="zh">感知与状态估计</span></h3>
+        <p class="eg"><span class="en">Visual representations, state estimation &amp; SLAM, active perception</span><span class="zh">视觉表征学习、状态估计与 SLAM、主动感知</span></p></div>
+      <p class="thesis"><span class="en">What the brain and cerebellum see: cameras, depth, IMU and joint encoders, and how that becomes a representation a policy can use.</span><span class="zh">大脑和小脑看到的东西：相机、深度、IMU 和关节编码器，以及这些信号怎样变成策略可用的表征。</span></p>
+      <p class="stub"><span class="en">Module page coming.</span><span class="zh">模块页待补。</span></p>
+      <div class="foot"><span class="pill"><span class="en">Page coming</span><span class="zh">模块页待补</span></span><a href="../robot-hardware-spectrum/"><span class="en">Hardware →</span><span class="zh">硬件 →</span></a></div>
+    </article>
+
+    <article class="card m-body todo" id="m-act">
+      <div><div class="no">07 · <span class="en">Joint actuators</span><span class="zh">关节执行器</span><span class="hz">0.1–1 kHz</span></div>
+        <h3><span class="en">Actuation &amp; low-level control</span><span class="zh">驱动与底层控制</span></h3>
+        <p class="eg"><span class="en">Torque / current control, actuator modeling &amp; system ID, joint PD tracking</span><span class="zh">力矩 / 电流控制、执行器建模与系统辨识、关节 PD 跟踪</span></p></div>
+      <p class="thesis"><span class="en">Motor, gearbox and driver at each joint. Torque density and backdrivability set what every layer above can do, and actuator models are a key part of sim-to-real transfer.</span><span class="zh">每个关节的电机、减速器和驱动器。扭矩密度和反驱性决定了上面每一层能做到什么，执行器建模也是 sim2real 迁移的关键一环。</span></p>
+      <p class="stub"><span class="en">Module page coming.</span><span class="zh">模块页待补。</span></p>
+      <div class="foot"><span class="pill"><span class="en">Page coming</span><span class="zh">模块页待补</span></span><a href="../robot-hardware-insights/"><span class="en">Hardware insights →</span><span class="zh">硬件洞察 →</span></a></div>
     </article>
   </section>
 
-  <h2><span class="en">By body module</span><span class="zh">按本体模块</span></h2>
-  <p class="sub"><span class="en">The same methods seen from the robot's body: one page per module of the <a href="../#bp">body map</a>, covering what it controls, the method families, key work and the site's related data.</span><span class="zh">从机器人身体的角度看同一批方法：<a href="../#bp">本体结构图</a>上每个模块一页，讲它控制什么、有哪几类方法、关键工作和站内相关数据。</span></p>
-  <div class="notes">
-    <a class="notecard" href="brain/" style="--rc:#b03aa8"><b><span class="en">01 Brain: robot foundation models</span><span class="zh">01 大脑：机器人基础模型</span></b><p><span class="en">Modular VLM agents vs end-to-end VLAs, and a map of VLA, reasoning VLA and world-action models.</span><span class="zh">模块化 VLM Agent 与端到端 VLA，以及 VLA、带推理的 VLA 和世界-动作模型的地图。</span></p><span class="go"><span class="en">Open module →</span><span class="zh">进入模块 →</span></span></a>
-    <a class="notecard" href="cerebellum/" style="--rc:#0b7f91"><b><span class="en">02 Cerebellum: whole-body control</span><span class="zh">02 小脑：全身运动控制</span></b><p><span class="en">Model-based WBC, RL locomotion, motion tracking and behavior foundation models; what the brain should send it.</span><span class="zh">基于模型的 WBC、强化学习运动控制、动作跟踪和行为基础模型；大脑该给它发什么。</span></p><span class="go"><span class="en">Open module →</span><span class="zh">进入模块 →</span></span></a>
-  </div>
-  <p class="sub" style="margin-top:10px"><span class="en">Sensors, hands and joint actuators to follow.</span><span class="zh">感知、灵巧手和关节执行器待补。</span></p>
+  <h2><span class="en">Cross-cutting methods</span><span class="zh">跨模块方法</span></h2>
+  <p class="sub"><span class="en">Notes on methods that serve several modules at once. Maturity is rated per sub-track, because one method can ship in one area and still be a lab result in another.</span><span class="zh">同时服务多个模块的方法专题。成熟度按细分方向评级，因为同一种方法可能在某个方向已经量产、在另一个方向还停在实验室。</span></p>
+  <section class="cards" aria-label="Methods">
+    <article class="card x">
+      <div><div class="no"><span class="en">Method note</span><span class="zh">方法专题</span></div>
+        <h3>Sim2Real</h3>
+        <p class="eg"><span class="en">RL in GPU-parallel simulation, zero-shot transfer to the real robot</span><span class="zh">在 GPU 并行仿真里做强化学习，零样本迁移到真机</span></p>
+        <p class="also"><span class="en">Serves: 02 Cerebellum · 05–06 Arms &amp; hands</span><span class="zh">服务于：02 小脑 · 05–06 手臂与灵巧手</span></p></div>
+      <p class="thesis"><span class="en">The RL algorithm has barely changed since 2023. Progress came from engineering that aligns sim with reality: contact simulation, system identification, reset distributions and teacher→RGB-student distillation.</span><span class="zh">强化学习算法自 2023 年以来几乎没变，进展来自让仿真贴近现实的工程：接触仿真、系统辨识、重置分布和教师→RGB 学生蒸馏。</span></p>
+      <div><p class="lbl"><span class="en">Sub-tracks</span><span class="zh">细分方向</span></p>
+        <div class="tracks">
+          <div><span><span class="en">Legged locomotion</span><span class="zh">足式运动</span></span><span class="meter" data-s="4"><i></i><i></i><i></i><i></i></span></div>
+          <div><span><span class="en">Contact-rich assembly</span><span class="zh">接触式装配</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+          <div><span><span class="en">Dexterous in-hand</span><span class="zh">灵巧手在手操作</span></span><span class="meter" data-s="2"><i></i><i></i><i></i><i></i></span></div>
+        </div></div>
+      <p class="bn"><b class="en">Bottleneck:</b><b class="zh">瓶颈：</b> <span class="en">teacher→RGB-student distillation is the largest loss in manipulation (OmniReset: student ~50% vs teacher 90–95% in sim). Blind whole-body policies avoid it, which is why humanoid control transfers well.</span><span class="zh">在操作任务里，教师→RGB 学生蒸馏损失最大（OmniReset 仿真中学生约 50%，教师 90–95%）。不用视觉的全身控制策略绕开了这一步，这也是人形控制迁移效果好的原因。</span></p>
+      <div class="foot"><span class="pill live"><span class="en">Notes: 1</span><span class="zh">笔记：1</span></span><a href="sim2real/"><span class="en">Open note →</span><span class="zh">进入专题 →</span></a></div>
+    </article>
+  </section>
 
   <h2><span class="en">Side by side</span><span class="zh">横向对比</span></h2>
-  <p class="sub"><span class="en">The first four rows describe how each route works. The rows below them need evidence and are filled in as each route's notes land.</span><span class="zh">前四行描述各路线的做法；下面几行需要证据支撑，随各路线的笔记补齐。</span></p>
+  <p class="sub"><span class="en">One column per module page. Columns for modules without a page yet are filled as those pages land.</span><span class="zh">每列一个模块。还没有模块页的列，随页面上线补齐。</span></p>
   <div class="tablewrap">
   <table>
     <thead><tr><th scope="col"><span class="en">Dimension</span><span class="zh">维度</span></th>
-      <th scope="col"><span class="sw" style="background:var(--r1)"></span><span class="en">VLM brain</span><span class="zh">VLM 大脑</span></th>
-      <th scope="col"><span class="sw" style="background:var(--r2)"></span>VLA / WAM</th>
-      <th scope="col"><span class="sw" style="background:var(--r3)"></span>Sim2Real</th>
-      <th scope="col"><span class="sw" style="background:var(--r4)"></span><span class="en">Skill policies</span><span class="zh">技能策略</span></th></tr></thead>
+      <th scope="col" style="--c:var(--m-brain)"><span class="sw"></span>01 <span class="en">Brain</span><span class="zh">大脑</span></th>
+      <th scope="col" style="--c:var(--m-cere)"><span class="sw"></span>02 <span class="en">Cerebellum</span><span class="zh">小脑</span></th>
+      <th scope="col" style="--c:var(--m-body)"><span class="sw"></span>05–06 <span class="en">Arms &amp; hands</span><span class="zh">手臂与灵巧手</span></th></tr></thead>
     <tbody>
-      <tr><th scope="row"><span class="en">What outputs actions</span><span class="zh">谁输出动作</span></th>
-        <td><span class="en">Skill APIs or generated code; low-level control is a separate controller</span><span class="zh">调用技能 API 或生成代码，底层控制由独立控制器负责</span></td>
-        <td><span class="en">The model itself: action tokens or action chunks</span><span class="zh">模型本身：动作 token 或动作块</span></td>
-        <td><span class="en">An RL policy (state or RGB in, joint or end-effector commands out)</span><span class="zh">RL 策略（输入状态或 RGB，输出关节或末端指令）</span></td>
-        <td><span class="en">A skill model (grasp poses, short action sequences) plus a planner</span><span class="zh">技能模型（抓取位姿、短动作序列）加规划器</span></td></tr>
+      <tr><th scope="row"><span class="en">Rate</span><span class="zh">频率</span></th>
+        <td>0.1–10 Hz</td><td>10–100 Hz</td><td><span class="en">10–50 Hz policy over a faster impedance loop</span><span class="zh">10–50 Hz 策略，下接更快的阻抗回路</span></td></tr>
+      <tr><th scope="row"><span class="en">What it outputs</span><span class="zh">输出什么</span></th>
+        <td><span class="en">Plans and skill calls (modular), or action chunks (end-to-end)</span><span class="zh">计划和技能调用（模块化），或动作块（端到端）</span></td>
+        <td><span class="en">Joint targets for the whole body</span><span class="zh">全身关节目标</span></td>
+        <td><span class="en">Grasp poses, end-effector or finger commands</span><span class="zh">抓取位姿、末端或手指指令</span></td></tr>
       <tr><th scope="row"><span class="en">Main data</span><span class="zh">主要数据</span></th>
-        <td><span class="en">Web-scale vision-language data plus embodied-reasoning data</span><span class="zh">互联网规模视觉语言数据，加具身推理数据</span></td>
-        <td><span class="en">Teleoperation datasets; video for WAMs</span><span class="zh">遥操作数据集；WAM 另加视频</span></td>
-        <td><span class="en">Simulation only, plus real-robot trajectory measurements for system identification</span><span class="zh">只用仿真，外加真机轨迹测量做系统辨识</span></td>
-        <td><span class="en">Task-specific: synthetic grasp sets, small demo sets</span><span class="zh">任务专用：合成抓取数据、小规模示教</span></td></tr>
+        <td><span class="en">Web-scale vision-language data, teleoperation, video for WAMs</span><span class="zh">互联网规模视觉语言数据、遥操作，WAM 另加视频</span></td>
+        <td><span class="en">Simulation, plus human motion capture for tracking</span><span class="zh">仿真，动作跟踪另加人体动捕</span></td>
+        <td><span class="en">Simulation, synthetic grasp sets, small demo sets</span><span class="zh">仿真、合成抓取数据、小规模示教</span></td></tr>
       <tr><th scope="row"><span class="en">Generalization comes from</span><span class="zh">泛化来源</span></th>
-        <td><span class="en">World and language knowledge in the VLM</span><span class="zh">VLM 里的世界知识和语言知识</span></td>
-        <td><span class="en">Scale of robot data and pretrained priors</span><span class="zh">机器人数据规模和预训练先验</span></td>
-        <td><span class="en">Randomization over geometry, dynamics and appearance</span><span class="zh">对几何、动力学、外观做随机化</span></td>
-        <td><span class="en">Object coverage within one skill</span><span class="zh">单一技能内的物体覆盖面</span></td></tr>
-      <tr><th scope="row"><span class="en">Typical strength</span><span class="zh">典型长处</span></th>
-        <td><span class="en">Open-ended instructions, long-horizon planning</span><span class="zh">开放指令、长程规划</span></td>
-        <td><span class="en">Many everyday tasks in one model</span><span class="zh">一个模型覆盖大量日常任务</span></td>
-        <td><span class="en">Precise contact, robust recovery behaviour</span><span class="zh">精确接触、稳健的恢复行为</span></td>
-        <td><span class="en">High reliability on a narrow skill</span><span class="zh">单项技能可靠性高</span></td></tr>
-      <tr><th scope="row"><span class="en">Real-robot evidence</span><span class="zh">真机证据</span></th>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td><span class="en">Zero-shot, no real training data: 85–91% single-step insertion; 15–56% multi-step</span><span class="zh">零样本、不用真机训练数据：单步插入 85–91%；多步 15–56%</span></td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td></tr>
-      <tr><th scope="row"><span class="en">Distance to deployment</span><span class="zh">离落地距离</span></th>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td><span class="en">Locomotion ships; assembly ready for fixed-station product demos</span><span class="zh">运动控制已量产；装配可做固定工位的产品 demo</span></td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td></tr>
+        <td><span class="en">World and language knowledge in the pretrained model; scale of robot data</span><span class="zh">预训练模型里的世界和语言知识；机器人数据规模</span></td>
+        <td><span class="en">Randomized dynamics; breadth of the motion library</span><span class="zh">动力学随机化；动作库的覆盖面</span></td>
+        <td><span class="en">Randomized geometry and appearance; object coverage within a skill</span><span class="zh">几何和外观随机化；单一技能内的物体覆盖面</span></td></tr>
+      <tr><th scope="row"><span class="en">Most mature</span><span class="zh">最成熟</span></th>
+        <td><span class="en">VLAs in demos and early pilots (2)</span><span class="zh">VLA 在演示和早期试点（2）</span></td>
+        <td><span class="en">Locomotion in production (4)</span><span class="zh">运动控制已量产（4）</span></td>
+        <td><span class="en">Zero-shot single-step insertion, 85–91% (2)</span><span class="zh">零样本单步插入 85–91%（2）</span></td></tr>
       <tr><th scope="row"><span class="en">Main bottleneck</span><span class="zh">主要瓶颈</span></th>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td><span class="en">Grasping and in-hand slip; teacher→RGB-student distillation is the largest loss (OmniReset: student ~50% vs teacher 90–95% in sim)</span><span class="zh">抓取与在手滑移；教师→RGB 学生蒸馏损失最大（OmniReset 仿真中学生约 50%，教师 90–95%）</span></td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td></tr>
+        <td><span class="en">Off-distribution reliability; evaluation</span><span class="zh">分布外可靠性；评测</span></td>
+        <td><span class="en">Object contact; interface to the brain</span><span class="zh">与物体接触；与大脑的接口</span></td>
+        <td><span class="en">Grasping and in-hand slip; vision distillation</span><span class="zh">抓取与在手滑移；视觉蒸馏</span></td></tr>
       <tr><th scope="row"><span class="en">Representative work</span><span class="zh">代表工作</span></th>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td>
-        <td>IndustReal, AutoMate, OmniReset, RebarSim</td>
-        <td class="tbd"><span class="en">To fill</span><span class="zh">待补</span></td></tr>
+        <td>π0 / π0.5, GR00T, Helix, Gemini Robotics, DreamZero</td>
+        <td>OmniH2O, BeyondMimic, SONIC, BFM-Zero</td>
+        <td>IndustReal, AutoMate, OmniReset, RebarSim</td></tr>
     </tbody>
   </table>
   </div>
 
   <footer class="page">
-    <p><span class="en">How to read this section: maturity is rated per sub-track, because one route can ship in one area and still be a lab result in another (Sim2Real locomotion versus assembly). Figures quoted on cards come from the notes linked under each route, with sources there.</span><span class="zh">阅读说明：成熟度按细分方向评级，因为同一条路线可能在某个方向已经量产、在另一个方向还停在实验室（比如 Sim2Real 的运动控制和装配）。卡片上引用的数字来自各路线下的笔记，出处见笔记。</span></p>
+    <p><span class="en">How to read this section: modules follow the robot's control stack, so the same method can appear in more than one place (sim-to-real RL trains both the cerebellum and assembly skills); such methods get a cross-cutting note instead of being split. Maturity is rated per sub-track. Figures on cards come from the module pages and notes, with sources there.</span><span class="zh">阅读说明：模块按机器人的控制层级排列，所以同一种方法可能出现在多处（sim2real 强化学习既训练小脑也训练装配技能），这类方法单独写成跨模块专题，而不是拆开。成熟度按细分方向评级。卡片上的数字来自模块页和专题笔记，出处见原页。</span></p>
     <p><span class="en">Source:</span><span class="zh">源码：</span> <a href="https://github.com/quantumiracle/physical-instinct">github.com/quantumiracle/physical-instinct</a></p>
   </footer>
 </div>
